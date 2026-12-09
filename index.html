@@ -51,7 +51,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 <div class="hud" id="cross"></div>
 <div class="hud" id="comp"><div id="heading">N</div><div id="place">Área aberta</div></div>
 <div class="hud" id="toast"></div>
-<div class="hud" id="ammo"><div id="wname" style="color:#f2c21b">VESPA</div><b id="an">30</b><span id="wres"> / 90</span><div id="slots"><button id="slot0" class="slot on">1 VESPA</button><button id="slot1" class="slot">2 —</button></div></div>
+<div class="hud" id="ammo"><div id="wname" style="color:#f2c21b">VESPA</div><b id="an">30</b><span id="wres"> / 90</span></div>
 <div class="hud" id="bars"><div class="bar"><div id="shB" class="bb"></div><div id="shF" class="bf"></div></div><div class="bar hp"><div id="hpF" class="bf"></div></div><div id="healBar"><div id="healF"></div><span id="healTx"></span></div></div>
 <div class="hud" id="bPick" role="button">PEGAR</div>
 <div class="hud" id="dbg"></div>
@@ -70,6 +70,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #bSprint{width:56px;height:56px;left:calc(max(16px,env(safe-area-inset-left)) + 2px);top:calc(36% + 70px);border-color:#ffd24a;font-size:11px}
 #bSprint.lock{background:#d8a21add;color:#1b120a;border-color:#fff}
 #ctl.drop .btn,#ctl.drop #hintMove{display:none}
+#bSlot0,#bSlot1{width:118px;height:50px;border-radius:8px;bottom:36px;flex-direction:column;gap:0;padding:2px 4px;border-width:2px;font-size:10px;line-height:1.1}
+#bSlot0{left:calc(50% - 124px)}#bSlot1{left:calc(50% + 6px)}
+.wslot img{width:100px;height:30px;object-fit:contain;display:block;pointer-events:none}.wslot span{pointer-events:none;white-space:nowrap}.wslot.on{background:#ffffff38!important;box-shadow:0 0 0 2px #fff6 inset}.wslot.empty img{visibility:hidden}
 #bHeal{width:50px;height:50px;left:calc(max(16px,env(safe-area-inset-left)) + 2px);top:calc(36% + 134px);font-size:10px;border-color:#3fdc6a;line-height:1.15}
 #bHolster{width:50px;height:50px;right:max(14px,env(safe-area-inset-right));bottom:178px;font-size:10px;border-color:#ffd24a}
 #bReload{width:50px;height:50px;right:max(14px,env(safe-area-inset-right));bottom:118px}
@@ -100,6 +103,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   <div class="btn" id="bReload" data-act="reload">RECAR.</div>
   <div class="btn" id="bHolster" data-act="holster">GUARDAR</div>
   <div class="btn" id="bHeal" data-act="heal">✚</div>
+  <div class="btn wslot" id="bSlot0" data-act="slot0"><img alt=""><span></span></div>
+  <div class="btn wslot" id="bSlot1" data-act="slot1"><img alt=""><span></span></div>
   <div class="btn" id="bSprint" data-act="sprint">»<br>CORRER</div>
 </div>
 
@@ -957,7 +962,7 @@ function camFollow(mv,dt){let d=((mv-camYaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;if(Math.a
 function input(){let ix=joy.x+((keys.KeyD?1:0)-(keys.KeyA?1:0)),iy=joy.y+((keys.KeyW?1:0)-(keys.KeyS?1:0));const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
   let mag=Math.min(1,l);if(!isTouch&&l>0)mag=keys.ShiftLeft||keys.ShiftRight?.4:1;return {ix,iy,mag}}
 function doAct(a){
-  if(DROP.mode){if(a==='jump')jumpShip();if(['jump','slide','jet','aim','reload','optic','sprint','holster'].includes(a))return}
+  if(DROP.mode){if(a==='jump')jumpShip();if(['jump','slide','jet','aim','reload','optic','sprint','holster','slot0','slot1','heal'].includes(a))return}
   if(a==='holster'){P.hol=!P.hol;if(P.hol){aiming=false;$('bAim').classList.remove('down')}$('bHolster').textContent=P.hol?'SACAR':'GUARDAR';sfx(P.hol?600:900,.08,.15);return}
   if(a==='sprint'){P.sprint=!P.sprint;$('bSprint').classList.toggle('lock',!!P.sprint);return}
   if(a==='map'){openMap();return}
@@ -967,6 +972,7 @@ function doAct(a){
   if(a==='aim'){if(running){aiming=!aiming;$('bAim').classList.toggle('down',aiming)}return}
   if(a==='optic'){const ol=[...INV.optics].sort((x,y)=>x-y),s=curW();if(!s)return;const i=ol.indexOf(s.opt);s.opt=ol[(i+1)%ol.length];S.optic=s.opt;updOptic();return}
   if(a==='heal'){startHeal();return}
+  if(a==='slot0'||a==='slot1'){switchSlot(+a[4]);return}
   if(P.climb||P.hop)return;
   if(!running)return;
   if(a==='jump'){const d=moveDir();const cl=climbCheck(d.x,d.z);
@@ -1028,6 +1034,13 @@ function buildWeapon(id,g){const K=wm(0x1c1c1f),add=(geo,m,x,y,z,rx=0,ry=0,rz=0)
   add(boxg(.055,.12,.24),A,0,-.01,-.32);add(boxg(.057,.02,.2),Rd,0,.05,-.32);add(boxg(.012,.16,.012),K,.03,-.1,.36,0,0,.3);add(boxg(.012,.16,.012),K,-.03,-.1,.36,0,0,-.3)}
  else if(id==='cobra'){const A=wm(0xc9ccd2),Gn=wm(0x2f6b3f);add(boxg(.045,.06,.3),A,0,.03,.06);add(cyl(.016,.06),K,0,.03,.23);add(boxg(.04,.13,.06),Gn,0,-.06,-.04,-.25);add(boxg(.03,.03,.04),wm(0xd02020,1),0,.075,-.02)}}
 const VESPA_PARTS=gun.children.filter(c=>c!==muzzle).map(c=>c.clone());
+// ícones das armas (renderizados uma vez a partir dos modelos 3D)
+const WICON={};
+function weaponIcon(id){if(WICON[id])return WICON[id];try{const W=200,Hh=60,rr=weaponIcon.r||(weaponIcon.r=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true}));rr.setSize(W,Hh,false);rr.setClearColor(0,0);
+  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x555566,1.1));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(1,2,3);sc.add(dl);
+  const g=new THREE.Group();buildWeapon(id,g);g.rotation.y=-PI/2;sc.add(g);const bb=new THREE.Box3().setFromObject(g),c=bb.getCenter(new V3()),sz=bb.getSize(new V3());g.position.sub(c);
+  const cam=new THREE.OrthographicCamera(-sz.x*.55,sz.x*.55,sz.x*.55*Hh/W,-sz.x*.55*Hh/W,.01,10);const mx=Math.max(sz.x/2,sz.y/2*W/Hh)*1.08;cam.left=-mx;cam.right=mx;cam.top=mx*Hh/W;cam.bottom=-mx*Hh/W;cam.updateProjectionMatrix();cam.position.set(0,0,3);cam.lookAt(0,0,0);
+  rr.render(sc,cam);WICON[id]=rr.domElement.toDataURL('image/png')}catch(e){WICON[id]=''}return WICON[id]}
 // inventário
 const INV={slots:[{id:'vespa',mag:30,opt:1},null],cur:0,ammo:{leve:90,pesada:0,energia:0,precisao:0},sering:0,kit:0,cel:0,bat:0,optics:new Set([1]),hp:100,sh:0,shMax:0,colete:0};
 const curW=()=>INV.slots[INV.cur];
@@ -1091,7 +1104,7 @@ function startHeal(){if(healT>0){healT=0;healItem=null;toastMsg('Cura cancelada'
 function healUpdate(dt){if(healT<=0)return;if(firing||P.speed>3.2&&false){}healT-=dt;if(healT<=0){const h=HEAL[healItem];INV[healItem]--;if(h.hp)INV.hp=Math.min(100,INV.hp+h.hp);if(h.sh)INV.sh=Math.min(INV.shMax,INV.sh+h.sh);healItem=null;sfx(1200,.12,.2);updInvHud()}}
 function updInvHud(){const s=curW(),W=s&&WPN[s.id];
   $('wname').textContent=W?W.n:'SEM ARMA';$('wname').style.color=W?W.c:'#aaa';$('wres').textContent=W?' / '+INV.ammo[W.am]:'';
-  for(let i=0;i<2;i++){const e=$('slot'+i),sl=INV.slots[i];e.textContent=(i+1)+' '+(sl?WPN[sl.id].n:'—');e.classList.toggle('on',i===INV.cur);e.style.borderColor=sl?WPN[sl.id].c:'#555'}
+  for(let i=0;i<2;i++){const e=$('bSlot'+i),sl=INV.slots[i];e.querySelector('span').textContent=(i+1)+' · '+(sl?WPN[sl.id].n:'vazio');const im=e.querySelector('img');if(sl){const u=weaponIcon(sl.id);if(im.getAttribute('src')!==u)im.src=u}e.classList.toggle('empty',!sl);e.classList.toggle('on',i===INV.cur&&!!sl);e.style.borderColor=sl?WPN[sl.id].c:'#666'}
   $('hpF').style.width=INV.hp+'%';$('shF').style.width=(INV.shMax?INV.sh/100*100:0)+'%';$('shF').style.background=['#888','#e8eef5','#3a8dff','#b04dff'][INV.colete];$('shB').style.width=INV.shMax+'%';
   $('bHeal').innerHTML='✚<br>'+(INV.sering+INV.kit)+' | '+(INV.cel+INV.bat);
   const ol=[...INV.optics].sort((a,b)=>a-b);$('bOptic').style.opacity=ol.length>1?1:.5}
@@ -1455,7 +1468,7 @@ function retSVG(st,c,px){const g=e=>'<g stroke="rgba(0,0,0,.55)" stroke-width="4
   else if(st==='circp')b=g('<circle cx="32" cy="32" r="13"/>')+dot(2);else if(st==='holo')b=g('<circle cx="32" cy="32" r="15"/><path d="M32 12V19M32 45V52M12 32H19M45 32H52"/>')+dot(2);
   else if(st==='chev')b=g('<path d="M23 41L32 31L41 41"/>')+dot(1.6);else b=g('<path d="M17 32H27M37 32H47M32 37V47"/>')+dot(1.8);
   return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 64 64" aria-hidden="true">'+b+'</svg>'}
-const BTN_IDS=['bFire','bAim','bOptic','bFire2','bJump','bJet','bReload','bHolster','bHeal','bSprint','bMap','bInfo','bCam','bSet'];
+const BTN_IDS=['bFire','bAim','bOptic','bFire2','bJump','bJet','bReload','bHolster','bHeal','bSlot0','bSlot1','bSprint','bMap','bInfo','bCam','bSet'];
 let layout={};try{layout=JSON.parse(localStorage.getItem('ilha_hud')||'{}')}catch(e){}
 function applyLayout(){for(const id of BTN_IDS){const el=$(id),L=layout[id],sc=((L&&L.s)||1)*S.btnScale;
   if(L){el.style.left=(L.x*100)+'%';el.style.top=(L.y*100)+'%';el.style.right='auto';el.style.bottom='auto';el.style.transform='translate(-50%,-50%) scale('+sc+')'}
@@ -1589,8 +1602,7 @@ function loop(t){requestAnimationFrame(loop);if(S.fpsCap===30&&t-lastR<30)return
 requestAnimationFrame(loop);
 window.__ilha={P,teleport,get camYaw(){return camYaw},set camYaw(v){camYaw=v},set camPitch(v){camPitch=v},set camMode(v){camMode=v},doAct,joy,goLoc,EMB,testBox(x,z,w,h,d){const y=H(x,z);const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:0x4466aa}));m.position.set(x,y+h/2,z);scene.add(m);addCol(new THREE.Box3(new V3(x-w/2,y,z-d/2),new V3(x+w/2,y+h,z+d/2)));return y},climbCheck,startClimb,boxes2:boxes,openSet,showTab,S,boxes,LOCS,SPAWNS,setRun(v){running=v}};
 try{spawnLoot();equipVisual()}catch(e){console.error(e)}
-$('slot0').addEventListener('click',e=>{e.stopPropagation();switchSlot(0)});$('slot1').addEventListener('click',e=>{e.stopPropagation();switchSlot(1)});
-for(const id of ['slot0','slot1','bPick'])$(id).addEventListener('touchstart',e=>{e.stopPropagation()},{passive:true});
+for(const id of ['bPick'])$(id).addEventListener('touchstart',e=>{e.stopPropagation()},{passive:true});
 $('bPick').addEventListener('click',e=>{e.stopPropagation();if(nearIt)take(nearIt)});
 addEventListener('keydown',e=>{if(e.code==='KeyE'&&nearIt)take(nearIt);if(e.code==='Digit1')switchSlot(0);if(e.code==='Digit2')switchSlot(1);if(e.code==='KeyH')startHeal()});
 $('play').disabled=false;$('playDrop').disabled=false;$('menuSet').disabled=false;$('play').textContent='EXPLORAR';$('load').textContent='Ilha pronta: 8 locais, '+boxes.length+' objetos com colisão.';
