@@ -49,7 +49,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 <div class="hud" id="scope"></div>
 <div class="hud" id="optic"></div>
 <div class="hud" id="climb">⤒ ESCALAR</div>
-<div class="hud" id="cross"></div><div id="hitm" aria-hidden="true"></div><div id="rgPop" role="dialog"><b>CAMPO DE TIRO</b><span id="rgStats2"></span><button class="sbtn" id="rgReset">ZERAR PLACAR</button><button class="sbtn" id="rgHide">ESCONDER PLACAR</button><button class="sbtn" id="rgExit">VOLTAR À ILHA</button><button class="sbtn" id="rgClose">FECHAR</button></div>
+<div class="hud" id="cross"></div><div id="hitm" aria-hidden="true"></div><div id="rgPop" role="dialog"><b>CAMPO DE TIRO</b><span id="rgStats2"></span><button class="sbtn" id="rgReset">ZERAR PLACAR</button><button class="sbtn" id="rgHide">ESCONDER PLACAR</button><button class="sbtn" id="rgExit">VOLTAR AO LOBBY</button><button class="sbtn" id="rgClose">FECHAR</button></div>
 <div class="hud" id="comp"><div id="heading">N</div><div id="place">Área aberta</div></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="bPick" role="button">PEGAR</div>
@@ -66,7 +66,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #bGren{width:54px;height:54px;right:calc(max(14px,env(safe-area-inset-right)) + 160px);bottom:24px;font-size:20px;border-color:#ff8a1a}#bGren small{position:absolute;right:4px;bottom:2px;font-size:11px;font-weight:700}
 #hitm{position:fixed;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;z-index:3;opacity:0;background:linear-gradient(45deg,transparent 46%,#fff 46%,#fff 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,#fff 46%,#fff 54%,transparent 54%);-webkit-mask:radial-gradient(circle,transparent 7px,#000 8px);mask:radial-gradient(circle,transparent 7px,#000 8px)}#hitm.on{opacity:1}#hitm.crit{filter:sepia(1) saturate(9) hue-rotate(-20deg)}
 .dmgn{position:fixed;left:0;top:0;z-index:3;pointer-events:none;font:800 20px 'Chakra Petch',sans-serif;color:#fff;text-shadow:0 2px 3px #000}.dmgn.crit{color:#ff9a2a;font-size:24px}.dmgn.sh{color:#7cc8ff}
-#bRange{display:none;width:auto;height:auto;min-height:26px;padding:3px 10px;border-radius:8px;top:46px;left:50%;transform:translateX(-50%);font:700 11px 'Chakra Petch',sans-serif;border-color:#f2c21b;white-space:nowrap}body.inrange #bRange{display:grid}body.inrange.rghide #bRange{display:none}.editing #bRange{display:grid!important}
+#bRange{display:none;width:auto;height:auto;min-height:26px;padding:3px 10px;border-radius:8px;top:46px;left:50%;transform:translateX(-50%);font:700 11px 'Chakra Petch',sans-serif;border-color:#f2c21b;white-space:nowrap}body.inrange #bRange,body.inrange .rgb{display:grid}body.inrange.rghide #bRange{display:none}.editing #bRange,.editing .rgb{display:grid!important}
+.rgb{display:none;width:58px;height:34px;border-radius:8px;font:700 11px 'Chakra Petch',sans-serif;border-color:#f2c21b}#bRgReset{top:46px;left:calc(50% + 110px)}#bRgLobby{top:46px;left:calc(50% + 176px)}
 #rgPop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;display:none;flex-direction:column;gap:8px;background:#121418f2;border:1px solid #f2c21b;border-radius:12px;padding:14px 18px;color:#fff;font:700 13px 'Chakra Petch',sans-serif;min-width:220px;text-align:center}#rgPop.on{display:flex}#rgPop .sbtn{padding:8px}
 #bCar{display:none;width:70px;height:46px;right:calc(max(14px,env(safe-area-inset-right)) + 170px);top:56%;font-size:12px;font-weight:700;border-color:#5fe0ff;border-radius:10px}#bCar.show{display:grid}.editing #bCar,.editing #bBoost{display:grid!important}
 #bBoost{display:none;width:66px;height:66px;right:calc(max(14px,env(safe-area-inset-right)) + 90px);bottom:20px;font-size:11px;font-weight:700;border-color:#ff8a2a;background:conic-gradient(#ff8a2acc var(--f,100%),#121010cc 0)}#ctl.incar #bBoost{display:grid}
@@ -117,6 +118,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   <div class="btn" id="bJet" data-act="jet">▲<br>JATO</div>
   <div class="btn" id="bJump" data-act="jump">PULAR</div>
   <div class="btn" id="bRange" data-act="rgmenu" data-name="Placar do campo de tiro"><span id="rgStats">Dano 0</span></div>
+  <div class="btn rgb" id="bRgReset" data-act="rgreset" data-name="Zerar placar">ZERAR</div>
+  <div class="btn rgb" id="bRgLobby" data-act="rglobby" data-name="Voltar ao lobby">LOBBY</div>
   <div class="btn" id="bGren" data-act="gren" data-name="Granada">💣<small id="grenN">1</small></div>
   <div class="btn" id="bCar" data-act="car" data-name="Entrar / sair do veículo">ENTRAR</div>
   <div class="btn" id="bBoost" data-act="boost" data-name="Turbo do veículo">TURBO</div>
@@ -851,6 +854,7 @@ function explode(p){for(let i=0;i<14;i++)emit('fire',p.x+(Math.random()-.5)*2,p.
   for(const d of DUM){if(d.dead)continue;const dd=Math.hypot(d.g.position.x-p.x,d.z-p.z);if(dd<7){const v=110*(1-dd/7);let sh=Math.min(d.sh,v);d.sh-=sh;d.hp-=v-sh;RG.dmg+=v;dmgNum(new V3(d.g.position.x,RG.y+2,d.z),v,false,sh>0);if(d.hp<=0)d.dead=2.2}}
   for(const t of TGT){const c=t.box.getCenter(_v2);if(c.distanceTo(p)<5){t.flip=1;const v=110*(1-c.distanceTo(p)/5);RG.dmg+=v;dmgNum(c,v,false)}}}
 const SHAKE={t:0};
+function toLobby(){if(P.car)exitVeh();aiming=false;firing=false;running=false;$('rgPop').classList.remove('on');closeBag();document.body.classList.remove('inrange');RG.on=false;teleport(4,-128,PI);$('ctl').classList.remove('on');$('menu').style.display='grid';for(const n in SND.lp)loopV(n,0)}
 function enterRange(){INV.ammo={leve:240,pesada:240,energia:240,precisao:120};INV.gren=4;INV.sering=3;INV.cel=3;teleport(RG.x,RG.z+80,PI);camYaw=PI;RG.dmg=0;RG.hits=0;RG.shots=0;updInvHud();toastMsg('Campo de tiro · pegue armas e itens nas bancadas')}
 
 // lotes → malhas
@@ -1270,6 +1274,8 @@ function doAct(a){
   if(a==='map'){openMap();return}
   if(a==='gren'){throwGren();return}
   if(a==='rgmenu'){$('rgPop').classList.add('on');return}
+  if(a==='rgreset'){RG.dmg=0;RG.hits=0;RG.shots=0;toastMsg('Placar zerado');return}
+  if(a==='rglobby'){toLobby();return}
   if(a==='bag'){if($('bag').classList.contains('on'))closeBag();else openBag();return}
   if(a==='info'){info=!info;S.info=info;saveS();$('dbg').style.display=info?'block':'none';syncUI();return}
   if(a==='cam'){camMode=(camMode+1)%CAMS.length;return}
@@ -1851,7 +1857,7 @@ function updMe(){const me=$('me');me.style.left=((P.x/MAPW+.5)*100)+'%';me.style
 function goLoc(l){const s=SPAWNS[l.n];teleport(s[0],s[1],Math.atan2(l.x-s[0],l.z-s[1]))}
 function closeMap(){$('mapv').classList.remove('on')}
 $('mapClose').addEventListener('click',closeMap);const rgPop=$('rgPop'),rgClose=()=>rgPop.classList.remove('on');$('rgClose').addEventListener('click',rgClose);$('rgHide').addEventListener('click',()=>{S.rgHud='off';saveS();rgClose();toastMsg('Placar escondido · volte em Ajustes → Básico')});
-$('rgExit').addEventListener('click',e=>{e.stopPropagation();rgClose();teleport(4,-128,PI)});$('rgReset').addEventListener('click',e=>{e.stopPropagation();rgClose();RG.dmg=0;RG.hits=0;RG.shots=0});$('bagClose').addEventListener('click',e=>{e.stopPropagation();closeBag()});
+$('rgExit').addEventListener('click',e=>{e.stopPropagation();rgClose();toLobby()});$('rgReset').addEventListener('click',e=>{e.stopPropagation();rgClose();RG.dmg=0;RG.hits=0;RG.shots=0});$('bagClose').addEventListener('click',e=>{e.stopPropagation();closeBag()});
 $('bagBody').addEventListener('click',e=>{const o=e.target.closest('[data-opt]'),h=e.target.closest('[data-heal]'),w=e.target.closest('[data-slot]');
   if(o){const s=curW();if(s){s.opt=+o.dataset.opt;S.optic=s.opt;updOptic();play('cock',.5,1.2)}return}if(h){healWith(h.dataset.heal);return}if(w){switchSlot(+w.dataset.slot);renderBag()}});$('bMark').addEventListener('click',e=>{e.stopPropagation();openMap()});
 
@@ -1986,7 +1992,7 @@ function vehAct(a){const v=P.car;
   if(a==='jump'){if(!v.air){v.vy=7.5;v.air=true;play('jump',.7,.8)}return true}
   return ['jet','aim','fire','reload','optic','sprint','holster','slot0','slot1','heal','slide'].includes(a)}
 
-const BTN_IDS=['bRange','bGren','bBag','bCar','bBoost','bFire','bAim','bOptic','bFire2','bJump','bJet','bReload','bHolster','bHeal','bSlot0','bSlot1','bAmmo','bBars','bSprint','bMap','bInfo','bCam','bSet'];
+const BTN_IDS=['bRgReset','bRgLobby','bRange','bGren','bBag','bCar','bBoost','bFire','bAim','bOptic','bFire2','bJump','bJet','bReload','bHolster','bHeal','bSlot0','bSlot1','bAmmo','bBars','bSprint','bMap','bInfo','bCam','bSet'];
 let layout={};try{layout=JSON.parse(localStorage.getItem('ilha_hud')||'{}')}catch(e){}
 if(!layout._v32){delete layout.bAmmo;layout._v32=1;try{localStorage.setItem('ilha_hud',JSON.stringify(layout))}catch(e){}}
 function applyLayout(){for(const id of BTN_IDS){const el=$(id),L=layout[id],sc=((L&&L.s)||1)*S.btnScale;
