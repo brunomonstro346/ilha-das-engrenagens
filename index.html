@@ -1009,7 +1009,7 @@ function buildJetpack(){const g=new THREE.Group(),M=(c,m=.35,r=.5)=>new THREE.Me
     const r=new THREE.Mesh(new THREE.TorusGeometry(.055,.012,6,14),GL);r.rotation.x=PI/2;r.position.set(x,-.31,-.12);g.add(r);
     const c=new THREE.Mesh(new THREE.CircleGeometry(.045,12),GL);c.rotation.x=PI/2;c.position.set(x,-.312,-.12);g.add(c);
     const e=new THREE.Object3D();e.position.set(x,-.33,-.12);g.add(e);JET.noz.push(e)}
-  g.scale.setScalar(.82);return g}
+  g.scale.setScalar(.58);return g}
 function makeRibbon(){const N=26,geo=new THREE.BufferGeometry(),pos=new Float32Array(N*2*3),col=new Float32Array(N*2*3),idx=[];
   for(let i=0;i<N-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}geo.setIndex(idx);geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
   const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.frustumCulled=false;scene.add(m);return {m,pts:[],N}}
@@ -1018,7 +1018,7 @@ function placePack(){const B=EMB.B,s2=B.Spine2||B.Spine1,lo=B.Spine||B.Hips,hd=B
   s2.getWorldPosition(_v1);lo.getWorldPosition(_v2);(hd||s2).getWorldPosition(_v3);_py.subVectors(_v3,_v2).normalize();
   if(B.LeftArm&&B.RightArm){B.LeftArm.getWorldPosition(_px);B.RightArm.getWorldPosition(_pz);_px.sub(_pz)}else _px.set(1,0,0).applyQuaternion(EMB.holder.quaternion);_px.addScaledVector(_py,-_px.dot(_py)).normalize();_pz.crossVectors(_px,_py);
   _pm.makeBasis(_px,_py,_pz);JET.pack.quaternion.setFromRotationMatrix(_pm);
-  JET.pack.position.copy(_v1).addScaledVector(_py,-.07).addScaledVector(_pz,-.03);JET.pack.updateMatrixWorld(true)}
+  JET.pack.position.copy(_v1).addScaledVector(_py,-.03).addScaledVector(_pz,-.06);JET.pack.updateMatrixWorld(true)}
 function updJet(dt){if(!JET.pack&&EMB.ok){JET.pack=buildJetpack();scene.add(JET.pack);JET.rib=[makeRibbon(),makeRibbon()]}
   if(!JET.pack)return;JET.pack.visible=EMB.ok&&EMB.holder.visible&&EMB.root.visible&&!(adsT>.5&&(S.adsView==='luneta'||S.optic>2));placePack();
   const on=(P.jetHold&&P.fuel>0&&!P.ground)||JET.burst>0;if(JET.burst>0)JET.burst-=dt;
