@@ -166,7 +166,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #ePad{display:grid;grid-template-columns:repeat(4,30px);gap:4px}#ePad button{height:28px;background:#24302f;border:1px solid #3e5a52;color:#fff;border-radius:5px;font-size:11px;cursor:pointer}
 .ebtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ebtns button{font:700 12px "Chakra Petch",sans-serif;height:30px;border-radius:5px;border:0;cursor:pointer;background:#1f5f74;color:#fff}.ebtns #eSave{background:#3fe0c5;color:#06201b}
 #scope{inset:0;opacity:0;transition:opacity .2s;background:radial-gradient(circle at 50% 44%,transparent 0 21vh,rgba(0,0,0,.3) 28vh,rgba(0,0,0,.72) 80vh)}#scope.on{opacity:1}
-#cross{transition:transform .2s}#cross.ads{transform:translate(-50%,-50%) scale(1.4)}
+#cross{transition:transform .2s,top .2s}#cross.ads{transform:translate(-50%,-50%) scale(1.4)}#cross.adsc{top:50%;transform:translate(-50%,-50%) scale(1.15)}
 #bAim{width:60px;height:60px;right:calc(max(14px,env(safe-area-inset-right)) + 92px);bottom:200px;border-color:#2ee6ff}
 #bOptic{width:46px;height:34px;border-radius:8px;right:calc(max(14px,env(safe-area-inset-right)) + 100px);bottom:268px;font-size:14px;border-color:#2ee6ff}
 #optic{inset:0;display:none}#optic.on{display:block}#optic svg{position:absolute;inset:0;width:100%;height:100%}
@@ -230,7 +230,7 @@ else setTimeout(init,30);
 
 function init(){
 const V3=THREE.Vector3,PI=Math.PI;
-const DEF={preset:'auto',res:.85,shadows:true,view:420,parts:.7,grass:.45,fpsCap:60,btnAlpha:.85,btnScale:1,ret:'holo',retColor:'#2ee6ff',retSize:1,info:false,gyro:'off',gyroSens:1,gyroSensAds:.7,gyroInv:false,sens:5,sensAds:4,leftFire:true,aimMode:'toggle',jumpCam:false,climbMode:'trad',optic:1,sensX1:.9,sensX2:.7,sensX3:.55,sensX4:.45,sensX5:.38,sensX6:.32,climbHint:true,joyMode:'float',vol:.8};
+const DEF={preset:'auto',res:.85,shadows:true,view:420,parts:.7,grass:.45,fpsCap:60,btnAlpha:.85,btnScale:1,ret:'holo',retColor:'#2ee6ff',retSize:1,info:false,gyro:'off',gyroSens:1,gyroSensAds:.7,gyroInv:false,sens:5,sensAds:4,leftFire:true,aimMode:'toggle',jumpCam:false,climbMode:'trad',adsView:'ombro',optic:1,sensX1:.9,sensX2:.7,sensX3:.55,sensX4:.45,sensX5:.38,sensX6:.32,climbHint:true,joyMode:'float',vol:.8};
 const S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('ilha_set')||'{}'))}catch(e){}
 if((S._v||0)<2){S.climbMode='trad';S._v=2}
 const saveS=()=>{try{localStorage.setItem('ilha_set',JSON.stringify(S))}catch(e){}};
@@ -912,7 +912,14 @@ function updEmber(dt){
   EMB.hT=clamp((EMB.hT||0)+((P.hol?1:0)>(EMB.hT||0)?1:-1)*dt/.42,0,1);{const rt=((!aiming&&!firing&&P.aimT<=0)||EMB.hT>0)&&!P.climb&&!DROP.mode&&adsT<.1?1:0;EMB.rw=(EMB.rw||0)+(rt-(EMB.rw||0))*Math.min(1,dt*(rt?5:14))}
   {const ru=EMB.rw*(1-cw);if(EMB.upB&&cw<.99){for(const [bn,q] of EMB.upB){const k=bn.name.indexOf('Spine')>=0?(1-cw):ru;if(k<.01)continue;if(!EMB.saved.has(bn))EMB.saved.set(bn,bn.quaternion.clone());bn.quaternion.slerp(q,k)}h.updateMatrixWorld(true)}
    if(Math.abs(EMB.hipY||0)>.01&&cw<.5&&!DROP.mode){rotM(b.Hips,BY,EMB.hipY);rotM(b.Spine,BY,-EMB.hipY*.5);rotM(b.Spine1,BY,-EMB.hipY*.5)}
-   alignGun((1-cw)*(1-ru))}
+   alignGun((1-cw)*(1-ru));
+   if(cw<.5&&!DROP.mode){const spd=Math.min(1,P.speed/6.4),rA=A.run&&A.run.weight>.3?A.run:A.walk,ph=rA?rA.time/rA.getClip().duration*2*PI:0,g=P.ground?1:0;
+     const yr=((P.face-(EMB.lf??P.face)+PI)%(2*PI)+2*PI)%(2*PI)-PI;EMB.lf=P.face;EMB.turn=(EMB.turn||0)+(clamp(yr/Math.max(dt,1e-3),-4,4)-(EMB.turn||0))*Math.min(1,dt*6);
+     const acc=(P.speed-(EMB.ls??P.speed))/Math.max(dt,1e-3);EMB.ls=P.speed;EMB.acc=(EMB.acc||0)+(clamp(acc,-20,20)-(EMB.acc||0))*Math.min(1,dt*5);
+     if(!P.ground&&EMB.wg)EMB.air0=now;if(P.ground&&!EMB.wg&&now-(EMB.air0||now)>250)EMB.land=1;EMB.wg=P.ground;EMB.land=Math.max(0,(EMB.land||0)-dt*4);
+     const lean=(.07*spd+.006*EMB.acc)*g,tw=Math.sin(ph)*.09*spd*g,roll=clamp(-EMB.turn*.06*spd,-.16,.16),br=Math.sin(now*.0021)*.018*(1-spd);
+     rotM(b.Spine,BX,lean+br+.18*EMB.land);rotM(b.Spine1,BY,tw);rotM(b.Spine,BZ,roll);rotM(b.Head,BX,-lean*.6-.12*EMB.land);rotM(b.Head,BY,-tw*.7);
+     if(EMB.land>.01)h.position.y-=.1*EMB.land*EMB.land}}
   {const rw=EMB.rw*(1-cw);
    if(rw>.01){const sw=Math.sin(now*.009)*.35*Math.min(1,P.speed/4);
      const hT=EMB.hT||0,reach=Math.sin(Math.min(1,hT)*PI),stow=hT>=.5?1:0;
@@ -1011,7 +1018,7 @@ function placePack(){const B=EMB.B,s2=B.Spine2||B.Spine1,lo=B.Spine||B.Hips,hd=B
   _pm.makeBasis(_px,_py,_pz);JET.pack.quaternion.setFromRotationMatrix(_pm);
   JET.pack.position.copy(_v1).addScaledVector(_py,-.07).addScaledVector(_pz,-.03);JET.pack.updateMatrixWorld(true)}
 function updJet(dt){if(!JET.pack&&EMB.ok){JET.pack=buildJetpack();scene.add(JET.pack);JET.rib=[makeRibbon(),makeRibbon()]}
-  if(!JET.pack)return;JET.pack.visible=EMB.ok&&EMB.holder.visible&&EMB.root.visible&&!(adsT>.5);placePack();
+  if(!JET.pack)return;JET.pack.visible=EMB.ok&&EMB.holder.visible&&EMB.root.visible&&!(adsT>.5&&(S.adsView==='luneta'||S.optic>2));placePack();
   const on=(P.jetHold&&P.fuel>0&&!P.ground)||JET.burst>0;if(JET.burst>0)JET.burst-=dt;
   if(!P.jetHold||P.ground)P.jetIdle+=dt;if(P.jetIdle>.8)P.fuel=Math.min(100,P.fuel+(P.ground?30:14)*dt);
   const b=$('bJet');b.style.setProperty('--f',P.fuel.toFixed(0));b.classList.toggle('low',P.fuel<12);
@@ -1195,20 +1202,20 @@ function step(dt){
   if(reload>0){reload-=dt;if(reload<=0){reload=0;ammo=30;sfx(4500,.05,.2)}}
 
   // câmera
-  camDist+=((DROP.mode==='ship'?58:DROP.mode?8:CAMS[camMode])*(1+.25*clamp((innerWidth/innerHeight-1.78)/.6,0,1))-camDist)*Math.min(1,dt*8);adsT+=((aiming&&!P.climb?1:0)-adsT)*Math.min(1,dt*12);
-  const fB=baseFov(),fovT=aiming?fB/(S.optic===1?1.25:S.optic):fB;if(Math.abs(camera.fov-fovT)>.05){camera.fov+=(fovT-camera.fov)*Math.min(1,dt*12);camera.updateProjectionMatrix()}
-  const ads=adsT>.5;$('optic').classList.toggle('on',ads);$('cross').style.display=ads?'none':'';vmGun.visible=ads;if(EMB.ok){EMB.root.visible=!ads}gun.visible=!ads&&!P.climb&&!DROP.mode&&(EMB.hT||0)<.5;if(EMB.ok)EMB.holder.visible=DROP.mode!=='ship';
-  const tH=P.slide>0?.95:1.5,tx=P.x,ty=P.y+tH,tz=P.z;
+  const SHO=S.adsView!=='luneta'&&S.optic<=2;camDist+=((DROP.mode==='ship'?58:DROP.mode?8:(aiming&&SHO&&!P.climb)?2.0:CAMS[camMode])*(1+.25*clamp((innerWidth/innerHeight-1.78)/.6,0,1))-camDist)*Math.min(1,dt*8);adsT+=((aiming&&!P.climb?1:0)-adsT)*Math.min(1,dt*12);
+  const fB=baseFov(),fovT=aiming?fB/(SHO?(S.optic===1?1.2:1+(S.optic-1)*.55):(S.optic===1?1.25:S.optic)):fB;if(Math.abs(camera.fov-fovT)>.05){camera.fov+=(fovT-camera.fov)*Math.min(1,dt*12);camera.updateProjectionMatrix()}
+  const ads=adsT>.5,adsL=ads&&!SHO;$('optic').classList.toggle('on',adsL);$('cross').style.display=adsL?'none':'';$('cross').classList.toggle('adsc',ads&&SHO);vmGun.visible=adsL;if(EMB.ok){EMB.root.visible=!adsL}gun.visible=!adsL&&!P.climb&&!DROP.mode&&(EMB.hT||0)<.5;if(EMB.ok)EMB.holder.visible=DROP.mode!=='ship';
+  const tH=(P.slide>0?.95:1.5)+.12*(SHO?adsT:0),tx=P.x,ty=P.y+tH,tz=P.z;
   const ld=new V3(Math.sin(camYaw)*Math.cos(camPitch),-Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
-  const sh=DROP.mode?0:aiming?.75:camMode===0?.55:.35;const base=new V3(tx+r.x*sh,ty,tz+r.z*sh);
+  const sh=DROP.mode?0:aiming?(SHO?.78:.75):camMode===0?.55:.35;const base=new V3(tx+r.x*sh,ty,tz+r.z*sh);
   let dist=camDist;
   for(let t=.3;t<=camDist;t+=camDist>12?1:.25){const px=base.x-ld.x*t,py=base.y-ld.y*t,pz=base.z-ld.z*t;let hit=py<H(px,pz)+.35;
     if(!hit)for(const i of near(px,pz,.3)){const b=boxes[i];if(px>b.min.x-.2&&px<b.max.x+.2&&pz>b.min.z-.2&&pz<b.max.z+.2&&py>b.min.y-.2&&py<b.max.y+.2){hit=true;break}}
     if(!hit&&inRoof(px,py,pz,.04))hit=true;
     if(hit){dist=Math.max(.6,t-.3);break}}
   camera.position.set(base.x-ld.x*dist,base.y-ld.y*dist,base.z-ld.z*dist);{const gy=H(camera.position.x,camera.position.z)+.45;if(camera.position.y<gy)camera.position.y=gy}
-  if(adsT>.01){const e=new V3();if(EMB.ok&&EMB.B.Head){EMB.B.Head.getWorldPosition(e);e.y+=.07}else e.set(P.x,P.y+1.55,P.z);e.x+=f.x*.12;e.z+=f.z*.12;camera.position.lerp(e,adsT)}
-  {const lp=camera.position.clone().addScaledVector(ld,10);if(adsT<.5)lp.set(base.x+ld.x*10,base.y+ld.y*10,base.z+ld.z*10);camera.lookAt(lp)}
+  if(adsT>.01&&!SHO){const e=new V3();if(EMB.ok&&EMB.B.Head){EMB.B.Head.getWorldPosition(e);e.y+=.07}else e.set(P.x,P.y+1.55,P.z);e.x+=f.x*.12;e.z+=f.z*.12;camera.position.lerp(e,adsT)}
+  {const lp=camera.position.clone().addScaledVector(ld,10);if(adsT<.5||SHO)lp.set(base.x+ld.x*10,base.y+ld.y*10,base.z+ld.z*10);camera.lookAt(lp)}
   sun.position.set(P.x+SUN_DIR.x*40,P.y+SUN_DIR.y*40,P.z+SUN_DIR.z*40);sun.target.position.set(P.x,P.y,P.z);
   hud(dt);
 }
@@ -1394,7 +1401,7 @@ const TABS=[
    {k:'res',l:'Resolução',r:[.5,1,.05],f:'p'},{k:'view',l:'Distância de visão',r:[200,650,10],f:'m'},{k:'parts',l:'Efeitos',r:[.2,1,.05],f:'p'},{k:'grass',l:'Grama',r:[0,1,.05],f:'p'},
    {k:'shadows',l:'Sombras dinâmicas',o:ON},{k:'fpsCap',l:'Limite de FPS',o:[[30,'30'],[60,'60']]},{h:'Áudio'},{k:'vol',l:'Volume geral',r:[0,1,.05],f:'p'}]},
  {id:'mira',n:'Mira',mira:1}];
-TABS.find(t=>t.id==='basico').rows.splice(4,0,{k:'optic',l:'Mira óptica da VESPA',o:[[1,'1x'],[2,'2x'],[3,'3x'],[4,'4x'],[5,'5x'],[6,'6x']]});
+TABS.find(t=>t.id==='basico').rows.splice(4,0,{k:'optic',l:'Mira óptica da VESPA',o:[[1,'1x'],[2,'2x'],[3,'3x'],[4,'4x'],[5,'5x'],[6,'6x']]},{k:'adsView',l:'Visão ao mirar',o:[['ombro','Por cima do ombro'],['luneta','Luneta (1ª pessoa)']]});
 const QN={auto:'Automático: começa no Médio e ajusta sozinho pelo FPS.',baixo:'Baixo: para celulares fracos. Sem sombras e sem grama.',medio:'Médio: equilíbrio entre visual e desempenho.',alto:'Alto: para celulares fortes.',custom:'Personalizado: você mudou os itens abaixo.'};
 let gyText='Gire o celular para mirar. Funciona com o celular deitado.';
 const fmtV=(f,v)=>f==='p'?Math.round(v*100)+'%':f==='m'?v+' m':f==='x'?(v*10).toFixed(0):String(v);
