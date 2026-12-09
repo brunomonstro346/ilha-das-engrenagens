@@ -943,7 +943,8 @@ function sfx(f,dur,vol){if(!ac)return;try{const t=ac.currentTime,s=ac.createBuff
 
 // ================= AÇÕES =================
 const camFwd=()=>new V3(Math.sin(camYaw),0,Math.cos(camYaw)),camRight=()=>new V3(-Math.cos(camYaw),0,Math.sin(camYaw));
-function camFollow(mv,dt){let d=((mv-camYaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;if(Math.abs(d)>2.6)return;camYaw+=d*Math.min(1,dt*2.4*Math.abs(Math.sin(d))+dt*.6)}
+function camFollow(mv,dt){let d=((mv-camYaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;if(Math.abs(d)>2.6)return;camYaw+=d*Math.min(1,dt*(3.2+2.5*Math.abs(Math.sin(d))));
+  const fd=((P.face-camYaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;if(Math.abs(fd)>.9&&Math.abs(fd)<2.6)camYaw+=fd-Math.sign(fd)*.9}
 function input(){let ix=joy.x+((keys.KeyD?1:0)-(keys.KeyA?1:0)),iy=joy.y+((keys.KeyW?1:0)-(keys.KeyS?1:0));const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
   let mag=Math.min(1,l);if(!isTouch&&l>0)mag=keys.ShiftLeft||keys.ShiftRight?.4:1;return {ix,iy,mag}}
 function doAct(a){
