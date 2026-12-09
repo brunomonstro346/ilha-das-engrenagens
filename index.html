@@ -36,13 +36,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #place{font-size:13px;margin-top:4px;opacity:.9}
 #toast{left:50%;top:22%;transform:translateX(-50%);font-weight:700;font-size:clamp(22px,5vw,36px);color:var(--br);opacity:0;transition:opacity .6s;white-space:nowrap;letter-spacing:.02em}
 #toast.on{opacity:1}
-#ammo{right:max(14px,env(safe-area-inset-right));top:8px;text-align:right;font-weight:700;pointer-events:auto;z-index:6}
+.hudbox{border-radius:6px!important;background:transparent!important;border:none!important;display:block!important;padding:2px 4px;text-shadow:0 1px 3px #000c}
+#bAmmo{right:max(14px,env(safe-area-inset-right));top:8px;text-align:right;font-weight:700;width:auto;height:auto;min-width:90px}
 #slots{display:flex;gap:4px;justify-content:flex-end;margin-top:4px}.slot{font:700 10px "Chakra Petch",sans-serif;color:#fff;background:#0008;border:2px solid #555;border-radius:6px;padding:4px 7px;cursor:pointer}.slot.on{background:#ffffff30}
-#bars{left:50%;bottom:10px;transform:translateX(-50%);width:min(300px,34vw);pointer-events:none}
+#bBars{left:calc(50% - 150px);bottom:10px;width:300px;height:auto}#bBars .bar,#bBars #healBar{width:100%;display:block}#bBars #healBar{display:none}#bBars #healBar.on{display:block}
 .bar{position:relative;height:7px;background:#0007;margin-top:3px;border-radius:2px;overflow:hidden}.bar .bf{position:absolute;left:0;top:0;bottom:0;background:#e8eef5;transition:width .2s}.bar.hp .bf{background:#f2f2f2}.bar .bb{position:absolute;left:0;top:0;bottom:0;background:#ffffff22}
 #healBar{display:none;margin-top:5px;height:5px;background:#0007;position:relative}#healBar.on{display:block}#healF{height:100%;background:#3fdc6a;width:0}#healTx{position:absolute;left:0;right:0;top:-18px;text-align:center;font-size:11px;font-weight:700}
 #bPick{display:none;place-items:center;right:calc(max(14px,env(safe-area-inset-right)) + 170px);top:44%;padding:8px 14px;background:#121010d9;border:2px solid var(--br);border-radius:8px;font-weight:700;font-size:13px;pointer-events:auto;cursor:pointer;max-width:240px;text-align:center;z-index:6}
-#ammo b{font-size:28px}#ammo span{opacity:.7;font-size:14px}
+#bAmmo b{font-size:28px}#bAmmo span{opacity:.7;font-size:14px}#bAmmo div{font-size:14px}
 #dbg{left:max(12px,env(safe-area-inset-left));top:56px;font:12px/1.35 ui-monospace,monospace;background:#000b;padding:6px 8px;display:none;white-space:pre}
 </style>
 <div class="hud" id="scope"></div>
@@ -51,8 +52,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 <div class="hud" id="cross"></div>
 <div class="hud" id="comp"><div id="heading">N</div><div id="place">Área aberta</div></div>
 <div class="hud" id="toast"></div>
-<div class="hud" id="ammo"><div id="wname" style="color:#f2c21b">VESPA</div><b id="an">30</b><span id="wres"> / 90</span></div>
-<div class="hud" id="bars"><div class="bar"><div id="shB" class="bb"></div><div id="shF" class="bf"></div></div><div class="bar hp"><div id="hpF" class="bf"></div></div><div id="healBar"><div id="healF"></div><span id="healTx"></span></div></div>
 <div class="hud" id="bPick" role="button">PEGAR</div>
 <div class="hud" id="dbg"></div>
 
@@ -103,6 +102,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   <div class="btn" id="bReload" data-act="reload">RECAR.</div>
   <div class="btn" id="bHolster" data-act="holster">GUARDAR</div>
   <div class="btn" id="bHeal" data-act="heal">✚</div>
+  <div class="btn hudbox" id="bAmmo" data-name="Arma e munição"><div id="wname" style="color:#f2c21b">VESPA</div><b id="an">30</b><span id="wres"> / 90</span></div>
+  <div class="btn hudbox" id="bBars" data-name="Vida e escudo"><div class="bar"><div id="shB" class="bb"></div><div id="shF" class="bf"></div></div><div class="bar hp"><div id="hpF" class="bf"></div></div><div id="healBar"><div id="healF"></div><span id="healTx"></span></div></div>
   <div class="btn wslot" id="bSlot0" data-act="slot0"><img alt=""><span></span></div>
   <div class="btn wslot" id="bSlot1" data-act="slot1"><img alt=""><span></span></div>
   <div class="btn" id="bSprint" data-act="sprint">»<br>CORRER</div>
@@ -1468,15 +1469,15 @@ function retSVG(st,c,px){const g=e=>'<g stroke="rgba(0,0,0,.55)" stroke-width="4
   else if(st==='circp')b=g('<circle cx="32" cy="32" r="13"/>')+dot(2);else if(st==='holo')b=g('<circle cx="32" cy="32" r="15"/><path d="M32 12V19M32 45V52M12 32H19M45 32H52"/>')+dot(2);
   else if(st==='chev')b=g('<path d="M23 41L32 31L41 41"/>')+dot(1.6);else b=g('<path d="M17 32H27M37 32H47M32 37V47"/>')+dot(1.8);
   return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 64 64" aria-hidden="true">'+b+'</svg>'}
-const BTN_IDS=['bFire','bAim','bOptic','bFire2','bJump','bJet','bReload','bHolster','bHeal','bSlot0','bSlot1','bSprint','bMap','bInfo','bCam','bSet'];
+const BTN_IDS=['bFire','bAim','bOptic','bFire2','bJump','bJet','bReload','bHolster','bHeal','bSlot0','bSlot1','bAmmo','bBars','bSprint','bMap','bInfo','bCam','bSet'];
 let layout={};try{layout=JSON.parse(localStorage.getItem('ilha_hud')||'{}')}catch(e){}
 function applyLayout(){for(const id of BTN_IDS){const el=$(id),L=layout[id],sc=((L&&L.s)||1)*S.btnScale;
   if(L){el.style.left=(L.x*100)+'%';el.style.top=(L.y*100)+'%';el.style.right='auto';el.style.bottom='auto';el.style.transform='translate(-50%,-50%) scale('+sc+')'}
-  else{el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';el.style.transform='scale('+sc+')'}el.style.opacity=(L&&L.o!=null)?L.o:S.btnAlpha;if(id==='bFire2')el.style.display=S.leftFire?'':'none'}}
+  else{el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';el.style.transform='scale('+sc+')'}el.style.opacity=(L&&L.o!=null)?L.o:(id==='bBars'?.6:S.btnAlpha);if(id==='bFire2')el.style.display=S.leftFire?'':'none'}}
 let editing=false,selBtn=null,editFromMenu=false,layoutSnap='{}';
 function selLayout(el){let L=layout[el.id];if(!L){const r=el.getBoundingClientRect();L=layout[el.id]={x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height/2)/innerHeight,s:1}}return L}
-function syncEdit(){const L=selBtn&&layout[selBtn.id];$('eSize').disabled=$('eAlpha').disabled=!L;$('eName').textContent=selBtn?selBtn.textContent.trim():'toque num botão';
-  if(L){const o=L.o!=null?L.o:S.btnAlpha;$('eSize').value=L.s||1;$('eAlpha').value=o;$('eSizeV').textContent=Math.round((L.s||1)*100)+'%';$('eAlphaV').textContent=Math.round(o*100)+'%'}else{$('eSizeV').textContent='–';$('eAlphaV').textContent='–'}}
+function syncEdit(){const L=selBtn&&layout[selBtn.id];$('eSize').disabled=$('eAlpha').disabled=!L;$('eName').textContent=selBtn?(selBtn.dataset.name||selBtn.textContent.trim()):'toque num botão';
+  if(L){const o=L.o!=null?L.o:(selBtn.id==='bBars'?.6:S.btnAlpha);$('eSize').value=L.s||1;$('eAlpha').value=o;$('eSizeV').textContent=Math.round((L.s||1)*100)+'%';$('eAlphaV').textContent=Math.round(o*100)+'%'}else{$('eSizeV').textContent='–';$('eAlphaV').textContent='–'}}
 ctl.addEventListener('pointerdown',e=>{if(!editing)return;const el=e.target.closest&&e.target.closest('.btn');if(!el)return;e.preventDefault();
   document.querySelectorAll('.btn.sel').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');selBtn=el;const L=selLayout(el);syncEdit();
   const ox=e.clientX-L.x*innerWidth,oy=e.clientY-L.y*innerHeight;
