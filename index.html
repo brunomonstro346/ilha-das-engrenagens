@@ -49,7 +49,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 <div class="hud" id="scope"></div>
 <div class="hud" id="optic"></div>
 <div class="hud" id="climb">⤒ ESCALAR</div>
-<div class="hud" id="cross"></div><div id="hitm" aria-hidden="true"></div><div id="rangeHud"><span id="rgStats">Dano 0</span><button class="sbtn" id="rgReset">ZERAR</button><button class="sbtn" id="rgExit">VOLTAR À ILHA</button></div>
+<div class="hud" id="cross"></div><div id="hitm" aria-hidden="true"></div><div id="rgPop" role="dialog"><b>CAMPO DE TIRO</b><span id="rgStats2"></span><button class="sbtn" id="rgReset">ZERAR PLACAR</button><button class="sbtn" id="rgHide">ESCONDER PLACAR</button><button class="sbtn" id="rgExit">VOLTAR À ILHA</button><button class="sbtn" id="rgClose">FECHAR</button></div>
 <div class="hud" id="comp"><div id="heading">N</div><div id="place">Área aberta</div></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="bPick" role="button">PEGAR</div>
@@ -66,7 +66,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #bGren{width:54px;height:54px;right:calc(max(14px,env(safe-area-inset-right)) + 160px);bottom:24px;font-size:20px;border-color:#ff8a1a}#bGren small{position:absolute;right:4px;bottom:2px;font-size:11px;font-weight:700}
 #hitm{position:fixed;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;z-index:3;opacity:0;background:linear-gradient(45deg,transparent 46%,#fff 46%,#fff 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,#fff 46%,#fff 54%,transparent 54%);-webkit-mask:radial-gradient(circle,transparent 7px,#000 8px);mask:radial-gradient(circle,transparent 7px,#000 8px)}#hitm.on{opacity:1}#hitm.crit{filter:sepia(1) saturate(9) hue-rotate(-20deg)}
 .dmgn{position:fixed;left:0;top:0;z-index:3;pointer-events:none;font:800 20px 'Chakra Petch',sans-serif;color:#fff;text-shadow:0 2px 3px #000}.dmgn.crit{color:#ff9a2a;font-size:24px}.dmgn.sh{color:#7cc8ff}
-#rangeHud{position:fixed;top:44px;left:50%;transform:translateX(-50%);display:none;gap:8px;align-items:center;z-index:4;background:#121418cc;border:1px solid #f2c21b;border-radius:8px;padding:4px 8px;color:#fff;font:700 13px 'Chakra Petch',sans-serif}#rangeHud .sbtn{padding:4px 8px;font-size:11px}
+#bRange{display:none;width:auto;height:auto;min-height:26px;padding:3px 10px;border-radius:8px;top:46px;left:50%;transform:translateX(-50%);font:700 11px 'Chakra Petch',sans-serif;border-color:#f2c21b;white-space:nowrap}body.inrange #bRange{display:grid}body.inrange.rghide #bRange{display:none}.editing #bRange{display:grid!important}
+#rgPop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;display:none;flex-direction:column;gap:8px;background:#121418f2;border:1px solid #f2c21b;border-radius:12px;padding:14px 18px;color:#fff;font:700 13px 'Chakra Petch',sans-serif;min-width:220px;text-align:center}#rgPop.on{display:flex}#rgPop .sbtn{padding:8px}
 #bCar{display:none;width:70px;height:46px;right:calc(max(14px,env(safe-area-inset-right)) + 170px);top:56%;font-size:12px;font-weight:700;border-color:#5fe0ff;border-radius:10px}#bCar.show{display:grid}.editing #bCar,.editing #bBoost{display:grid!important}
 #bBoost{display:none;width:66px;height:66px;right:calc(max(14px,env(safe-area-inset-right)) + 90px);bottom:20px;font-size:11px;font-weight:700;border-color:#ff8a2a;background:conic-gradient(#ff8a2acc var(--f,100%),#121010cc 0)}#ctl.incar #bBoost{display:grid}
 #ctl.incar #bFire,#ctl.incar #bAim,#ctl.incar #bOptic,#ctl.incar #bFire2,#ctl.incar #bReload,#ctl.incar #bHolster,#ctl.incar #bHeal,#ctl.incar #bJet,#ctl.incar #bSprint,#ctl.incar #bSlot0,#ctl.incar #bSlot1{display:none}
@@ -115,6 +116,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   <div class="btn" id="bOptic" data-act="optic">X1</div>
   <div class="btn" id="bJet" data-act="jet">▲<br>JATO</div>
   <div class="btn" id="bJump" data-act="jump">PULAR</div>
+  <div class="btn" id="bRange" data-act="rgmenu" data-name="Placar do campo de tiro"><span id="rgStats">Dano 0</span></div>
   <div class="btn" id="bGren" data-act="gren" data-name="Granada">💣<small id="grenN">1</small></div>
   <div class="btn" id="bCar" data-act="car" data-name="Entrar / sair do veículo">ENTRAR</div>
   <div class="btn" id="bBoost" data-act="boost" data-name="Turbo do veículo">TURBO</div>
@@ -266,7 +268,7 @@ else setTimeout(init,30);
 
 function init(){
 const V3=THREE.Vector3,PI=Math.PI;
-const DEF={preset:'auto',res:.85,shadows:true,view:420,parts:.7,grass:.45,fpsCap:60,btnAlpha:.85,btnScale:1,ret:'holo',retColor:'#2ee6ff',retSize:1,info:false,gyro:'off',gyroSens:1,gyroSensAds:.7,adsView:'fp',look:'normal',aa:'on',sight1:'reflex',sight2:'tatica',sight3:'circular',sight4:'modular',sight6:'longa',optStyle:'padrao',optDist:true,volSfx:1,volAmb:.7,shq:'auto',gyroInv:false,gyroInvY:false,gyroSmooth:.3,gyroDead:1,gyroBias:[0,0,0],sens:5,sensAds:4,leftFire:true,aimMode:'toggle',jumpCam:false,climbMode:'trad',moveStyle:'camera',optic:1,sensX1:.9,sensX2:.7,sensX3:.55,sensX4:.45,sensX5:.38,sensX6:.32,climbHint:true,joyMode:'float',vol:.8};
+const DEF={preset:'auto',res:.85,shadows:true,view:420,parts:.7,grass:.45,fpsCap:60,btnAlpha:.85,btnScale:1,ret:'holo',retColor:'#2ee6ff',retSize:1,info:false,gyro:'off',gyroSens:1,gyroSensAds:.7,adsView:'fp',rgHud:'full',look:'normal',aa:'on',sight1:'reflex',sight2:'tatica',sight3:'circular',sight4:'modular',sight6:'longa',optStyle:'padrao',optDist:true,volSfx:1,volAmb:.7,shq:'auto',gyroInv:false,gyroInvY:false,gyroSmooth:.3,gyroDead:1,gyroBias:[0,0,0],sens:5,sensAds:4,leftFire:true,aimMode:'toggle',jumpCam:false,climbMode:'trad',moveStyle:'camera',optic:1,sensX1:.9,sensX2:.7,sensX3:.55,sensX4:.45,sensX5:.38,sensX6:.32,climbHint:true,joyMode:'float',vol:.8};
 const S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('ilha_set')||'{}'))}catch(e){}
 if((S._v||0)<2){S.climbMode='trad';S._v=2}if(S.moveStyle==='apex')S.moveStyle='camera';if((S._v||0)<3){if(S.gyroInv)S.gyroInvY=true;S._v=3}if(S._v<4){S.adsView='fp';S._v=4}
 const saveS=()=>{try{localStorage.setItem('ilha_set',JSON.stringify(S))}catch(e){}};
@@ -827,8 +829,8 @@ function hitTargets(ray,best,W){let hit=null,hd=best;for(const t of TGT){const p
   RG.dmg+=v;RG.hits++;if(hit.t){hit.t.flip=1;dmgNum(hit.p,v,crit)}else{const d=hit.d;let sh=0;if(d.sh>0){sh=Math.min(d.sh,v);d.sh-=sh}d.hp-=v-sh;dmgNum(hit.p,v,crit,sh>0);if(d.hp<=0){d.dead=2.2;play('land',.8,.7)}}
   hitMark(crit);return hd}
 function hitMark(crit){const h=$('hitm');h.className=crit?'on crit':'on';clearTimeout(hitMark.t);hitMark.t=setTimeout(()=>h.className='',110);play('click',.5,crit?1.6:1.25)}
-function rangeTick(dt){const on=inRange(P.x,P.z);if(on!==RG.on){RG.on=on;$('rangeHud').style.display=on?'flex':'none'}
-  if(on){rangeItemsTick(dt);const e=$('rgStats');const txt='Dano '+Math.round(RG.dmg)+' · acertos '+RG.hits+(RG.shots?' · precisão '+Math.round(RG.hits/RG.shots*100)+'%':'');if(e.textContent!==txt)e.textContent=txt}
+function rangeTick(dt){const on=inRange(P.x,P.z);if(on!==RG.on){RG.on=on;document.body.classList.toggle('inrange',on)}document.body.classList.toggle('rghide',S.rgHud==='off');
+  if(on){rangeItemsTick(dt);const e=$('rgStats');const txt=S.rgHud==='mini'?Math.round(RG.dmg)+' · '+RG.hits+'/'+RG.shots:'Dano '+Math.round(RG.dmg)+' · acertos '+RG.hits+(RG.shots?' · precisão '+Math.round(RG.hits/RG.shots*100)+'%':'');$('rgStats2').textContent=txt;if(e.textContent!==txt)e.textContent=txt}
   for(const t of TGT){if(t.flip>0){t.flip=Math.max(0,t.flip-dt*3);t.bd.rotation.x=-Math.sin(t.flip*PI)*.35}}
   for(const d of DUM){if(d.dead>0){d.dead-=dt;d.g.rotation.x=Math.min(PI/2,d.g.rotation.x+dt*6);if(d.dead<=0){d.hp=150;d.sh=50;d.g.rotation.x=0}}
     else{d.ph+=dt*.55;const x=d.x0+Math.sin(d.ph)*d.w;d.g.position.x=x;d.box.set(new V3(x-.42,RG.y,d.z-.3),new V3(x+.42,RG.y+2.1,d.z+.3))}
@@ -1267,6 +1269,7 @@ function doAct(a){
   if(a==='sprint'){P.sprint=!P.sprint;$('bSprint').classList.toggle('lock',!!P.sprint);return}
   if(a==='map'){openMap();return}
   if(a==='gren'){throwGren();return}
+  if(a==='rgmenu'){$('rgPop').classList.add('on');return}
   if(a==='bag'){if($('bag').classList.contains('on'))closeBag();else openBag();return}
   if(a==='info'){info=!info;S.info=info;saveS();$('dbg').style.display=info?'block':'none';syncUI();return}
   if(a==='cam'){camMode=(camMode+1)%CAMS.length;return}
@@ -1847,7 +1850,8 @@ function updMe(){const me=$('me');me.style.left=((P.x/MAPW+.5)*100)+'%';me.style
   me.style.transform='translate(-7px,-11px) rotate('+(Math.atan2(Math.sin(camYaw),-Math.cos(camYaw))*180/PI)+'deg)'}
 function goLoc(l){const s=SPAWNS[l.n];teleport(s[0],s[1],Math.atan2(l.x-s[0],l.z-s[1]))}
 function closeMap(){$('mapv').classList.remove('on')}
-$('mapClose').addEventListener('click',closeMap);$('rgExit').addEventListener('click',e=>{e.stopPropagation();teleport(4,-128,PI)});$('rgReset').addEventListener('click',e=>{e.stopPropagation();RG.dmg=0;RG.hits=0;RG.shots=0});$('bagClose').addEventListener('click',e=>{e.stopPropagation();closeBag()});
+$('mapClose').addEventListener('click',closeMap);const rgPop=$('rgPop'),rgClose=()=>rgPop.classList.remove('on');$('rgClose').addEventListener('click',rgClose);$('rgHide').addEventListener('click',()=>{S.rgHud='off';saveS();rgClose();toastMsg('Placar escondido · volte em Ajustes → Básico')});
+$('rgExit').addEventListener('click',e=>{e.stopPropagation();rgClose();teleport(4,-128,PI)});$('rgReset').addEventListener('click',e=>{e.stopPropagation();rgClose();RG.dmg=0;RG.hits=0;RG.shots=0});$('bagClose').addEventListener('click',e=>{e.stopPropagation();closeBag()});
 $('bagBody').addEventListener('click',e=>{const o=e.target.closest('[data-opt]'),h=e.target.closest('[data-heal]'),w=e.target.closest('[data-slot]');
   if(o){const s=curW();if(s){s.opt=+o.dataset.opt;S.optic=s.opt;updOptic();play('cock',.5,1.2)}return}if(h){healWith(h.dataset.heal);return}if(w){switchSlot(+w.dataset.slot);renderBag()}});$('bMark').addEventListener('click',e=>{e.stopPropagation();openMap()});
 
@@ -1982,7 +1986,7 @@ function vehAct(a){const v=P.car;
   if(a==='jump'){if(!v.air){v.vy=7.5;v.air=true;play('jump',.7,.8)}return true}
   return ['jet','aim','fire','reload','optic','sprint','holster','slot0','slot1','heal','slide'].includes(a)}
 
-const BTN_IDS=['bGren','bBag','bCar','bBoost','bFire','bAim','bOptic','bFire2','bJump','bJet','bReload','bHolster','bHeal','bSlot0','bSlot1','bAmmo','bBars','bSprint','bMap','bInfo','bCam','bSet'];
+const BTN_IDS=['bRange','bGren','bBag','bCar','bBoost','bFire','bAim','bOptic','bFire2','bJump','bJet','bReload','bHolster','bHeal','bSlot0','bSlot1','bAmmo','bBars','bSprint','bMap','bInfo','bCam','bSet'];
 let layout={};try{layout=JSON.parse(localStorage.getItem('ilha_hud')||'{}')}catch(e){}
 if(!layout._v32){delete layout.bAmmo;layout._v32=1;try{localStorage.setItem('ilha_hud',JSON.stringify(layout))}catch(e){}}
 function applyLayout(){for(const id of BTN_IDS){const el=$(id),L=layout[id],sc=((L&&L.s)||1)*S.btnScale;
@@ -2074,6 +2078,7 @@ const TABS=[
    {k:'res',l:'Resolução',r:[.5,1,.05],f:'p'},{k:'view',l:'Distância de visão',r:[200,650,10],f:'m'},{k:'parts',l:'Efeitos',r:[.2,1,.05],f:'p'},{k:'grass',l:'Grama',r:[0,1,.05],f:'p'},
    {k:'shadows',l:'Sombras dinâmicas',o:ON},{k:'fpsCap',l:'Limite de FPS',o:[[30,'30'],[60,'60']]},{h:'Áudio'},{k:'vol',l:'Volume geral',r:[0,1,.05],f:'p'},{k:'volSfx',l:'Efeitos (tiros, passos, jetpack)',r:[0,1,.05],f:'p'},{k:'volAmb',l:'Ambiente (vento, rio, pântano)',r:[0,1,.05],f:'p'}]},
  {id:'mira',n:'Mira',mira:1}];
+TABS.find(t=>t.id==='basico').rows.push({h:'Campo de tiro'},{k:'rgHud',l:'Placar na tela',o:[['full','Completo'],['mini','Pequeno'],['off','Esconder']],note:'No editor de HUD dá para mover o placar, mudar o tamanho e a transparência. Tocar no placar abre ZERAR e VOLTAR À ILHA.'});
 TABS.find(t=>t.id==='basico').rows.splice(4,0,{k:'adsView',l:'Visão ao mirar',o:[['fp','1ª pessoa com a arma'],['ombro','Por cima do ombro'],['luneta','Só a lente']]});
 const QN={auto:'Automático: começa no Médio e ajusta sozinho pelo FPS.',baixo:'Baixo: para celulares fracos. Sem sombras e sem grama.',medio:'Médio: equilíbrio entre visual e desempenho.',alto:'Alto: para celulares fortes.',custom:'Personalizado: você mudou os itens abaixo.'};
 let gyText='Gire o celular para mirar. Se a câmera andar sozinha ou ir para o lado errado, toque em Calibrar giroscópio.';
