@@ -909,7 +909,7 @@ function updEmber(dt){
   const gw=Math.max(idw,sw);
   if(gw>.01){let lift=-9;for(const [n,off] of [['LeftToeBase',.035],['RightToeBase',.035],['LeftFoot',.075],['RightFoot',.075],['LeftLeg',.08],['RightLeg',.08],['Hips',sw>.5?.17:-9]]){const bn=b[n];if(!bn)continue;bn.getWorldPosition(_v1);lift=Math.max(lift,P.y+off-_v1.y)}
     if(lift>-9){h.position.y+=clamp(lift,-1,.35)*gw;h.updateMatrixWorld(true)}}
-  EMB.hT=clamp((EMB.hT||0)+((P.hol?1:0)>(EMB.hT||0)?1:-1)*dt/.42,0,1);{const rt=((!aiming&&!firing&&P.aimT<=0)||EMB.hT>0)&&!P.climb&&!DROP.mode&&adsT<.1?1:0;EMB.rw=(EMB.rw||0)+(rt-(EMB.rw||0))*Math.min(1,dt*(rt?5:14))}
+  EMB.hT=clamp((EMB.hT||0)+((P.hol?1:0)>(EMB.hT||0)?1:-1)*dt/.42,0,1);{const rt=((!aiming&&!firing&&P.aimT<=0)||EMB.hT>0)&&!P.climb&&!DROP.mode&&adsT<.1?1:0;EMB.rw=(EMB.rw||0)+(rt-(EMB.rw||0))*Math.min(1,dt*(rt?14:20))}
   {const ru=EMB.rw*(1-cw);if(EMB.upB&&cw<.99){for(const [bn,q] of EMB.upB){const k=bn.name.indexOf('Spine')>=0?(1-cw):ru;if(k<.01)continue;if(!EMB.saved.has(bn))EMB.saved.set(bn,bn.quaternion.clone());bn.quaternion.slerp(q,k)}h.updateMatrixWorld(true)}
    if(Math.abs(EMB.hipY||0)>.01&&cw<.5&&!DROP.mode){rotM(b.Hips,BY,EMB.hipY);rotM(b.Spine,BY,-EMB.hipY*.5);rotM(b.Spine1,BY,-EMB.hipY*.5)}
    alignGun((1-cw)*(1-ru));
@@ -943,6 +943,7 @@ function sfx(f,dur,vol){if(!ac)return;try{const t=ac.currentTime,s=ac.createBuff
 
 // ================= AÇÕES =================
 const camFwd=()=>new V3(Math.sin(camYaw),0,Math.cos(camYaw)),camRight=()=>new V3(-Math.cos(camYaw),0,Math.sin(camYaw));
+function camFollow(mv,dt){let d=((mv-camYaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;if(Math.abs(d)>2.6)return;camYaw+=d*Math.min(1,dt*2.4*Math.abs(Math.sin(d))+dt*.6)}
 function input(){let ix=joy.x+((keys.KeyD?1:0)-(keys.KeyA?1:0)),iy=joy.y+((keys.KeyW?1:0)-(keys.KeyS?1:0));const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
   let mag=Math.min(1,l);if(!isTouch&&l>0)mag=keys.ShiftLeft||keys.ShiftRight?.4:1;return {ix,iy,mag}}
 function doAct(a){
@@ -969,7 +970,7 @@ function doAct(a){
 const ray=new THREE.Ray(),hitV=new V3(),rc=new THREE.Raycaster(),AIM=new THREE.Vector2(0,.12),AIM0=new THREE.Vector2(0,0);
 function shoot(){
   if(reload>0)return;if(ammo<=0){doAct('reload');return}
-  if(now-lastShot<85)return;lastShot=now;ammo--;P.aimT=1.4;P.face=camYaw;
+  if(now-lastShot<85)return;lastShot=now;ammo--;P.aimT=.3;P.face=camYaw;
   const o=camera.position.clone();rc.setFromCamera(adsT>.5?AIM0:AIM,camera);ray.copy(rc.ray);
   let best=260;for(let t=1;t<260;t+=1.2){const p=ray.at(t,hitV);if(p.y<H(p.x,p.z)){best=t;break}}
   for(const b of boxes){const hp=ray.intersectBox(b,hitV);if(hp){const d=hp.distanceTo(o);if(d<best&&d>.5)best=d}}
@@ -1174,9 +1175,10 @@ function step(dt){
       if(P.sprint&&mag<.08){P.sprint=false;$('bSprint').classList.remove('lock')}
       let spd=mag>.08?((mag>.62||P.sprint)?(P.hol&&(EMB.hT||0)>.9?6.9:6.4):2.3+mag*1.5):0;if(aiming)spd=Math.min(spd,2.6);
       const acc=(spd>0?38:30)*dt;P.vx+=clamp(wx*spd-P.vx,-acc,acc);P.vz+=clamp(wz*spd-P.vz,-acc,acc);
-      P.face=turnTo(P.face,camYaw,dt*14);
+      if(aiming||P.aimT>0||firing)P.face=turnTo(P.face,camYaw,dt*14);
+      else if(mag>.08){const mv=Math.atan2(wx,wz);P.face=turnTo(P.face,mv,dt*12);camFollow(mv,dt)}
     }else if(mag>.08){const jo=P.jetHold&&P.fuel>0,sp0=Math.max(Math.hypot(P.vx,P.vz)-(Math.hypot(P.vx,P.vz)>8?5*dt:0),jo?8:3);P.vx+=wx*(jo?18:7)*dt;P.vz+=wz*(jo?18:7)*dt;const sp1=Math.hypot(P.vx,P.vz);if(sp1>sp0){P.vx*=sp0/sp1;P.vz*=sp0/sp1}
-      P.face=turnTo(P.face,camYaw,dt*10)}
+      if(aiming||P.aimT>0||firing)P.face=turnTo(P.face,camYaw,dt*10);else{const mv=Math.atan2(P.vx,P.vz);P.face=turnTo(P.face,mv,dt*6);camFollow(mv,dt)}}
     if(P.slideCd>0)P.slideCd-=dt;
     {const rs=roofSurf(P.x,P.z);if(rs>P.y&&rs-P.y<4.5&&inRoof(P.x,P.y+.15,P.z,0)){P.y=rs;if(P.vy<0)P.vy=0}}
     const Hh=P.slide>0?1.0:1.6;let bl=false;const nx=P.x+P.vx*dt,nz=P.z+P.vz*dt;
