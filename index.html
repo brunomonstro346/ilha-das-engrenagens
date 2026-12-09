@@ -897,7 +897,7 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
   _hm.compose(GP.o,GP.q,_hs);_hm2.copy(gun.parent.matrixWorld).invert().multiply(_hm);_hm2.decompose(gun.position,gun.quaternion,_hz);gun.updateMatrixWorld(true);
   // eixos da arma
   const Gx=_hx.set(1,0,0).applyQuaternion(GP.q).clone(),Gy=_hy.set(0,1,0).applyQuaternion(GP.q).clone(),Gz=_hz.set(0,0,1).applyQuaternion(GP.q).clone();
-  const stow=hT>.5?Math.min(1,(hT-.5)*2):0,ikw=(1-cw)*(1-stow)*(DROP.mode?0:1);
+  const fF=EMB.fF||0,stow=!curW()?1:hT>.5?Math.min(1,(hT-.5)*2):0,ikw=(1-cw)*(1-stow)*(DROP.mode?0:1);
   // mão direita fechada no punho (polegar para cima ao longo do cabo)
   const hand=(sd,A,Bn,C,cpt,ax,kn,pole,w)=>{const H=EMB.HB[sd];if(!H||w<.01)return;const sg=sd==='R'?1:-1;// R: c=polegar ; L: -c=polegar
     const c=ax.clone().normalize().multiplyScalar(sg),a=kn.clone().addScaledVector(c,-kn.dot(c)).normalize(),n=new V3().crossVectors(c,a);if(a.lengthSq()<.5||n.lengthSq()<.5)return;
@@ -912,9 +912,9 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
    if(rl>.01){const m=gunToWorld(hg.mag,GP.q,GP.o,new V3()).addScaledVector(Gy,-.05*Math.abs(Math.sin(now*.006)));c.lerp(m,rl);ax.lerp(Gz,rl);kn.lerp(Gy.clone().negate(),rl)}
    hand('L',b.LeftArm,b.LeftForeArm,b.LeftHand,c,ax,kn,U.clone().multiplyScalar(-1).addScaledVector(Lf,.4),ikw*(1-up*.95))}
   // braços soltos com a arma guardada
-  const fr=Math.max(stow,up>.01?0:0);if(stow>.01||up>.01){const sw=Math.sin(now*.009)*.35*mv,k=stow;
+  const fr=Math.max(stow,up>.01?0:0);if(stow>.01||up>.01){const sw=Math.sin(now*.009)*.35*mv,k=stow*(1-fF);
     if(k>.01){aimBone(b.RightArm,b.RightForeArm,[-.16,-1,-.05-sw],k);aimBone(b.RightForeArm,b.RightHand,[-.04,-.9,.45-sw],k)}
-    const kl=Math.max(k,up*.95*(1-cw));aimBone(b.LeftArm,b.LeftForeArm,[.16,-1,-.05+sw],kl);aimBone(b.LeftForeArm,b.LeftHand,[.04,-.9,.45+sw],kl)}
+    const kl=Math.max(k,up*.95*(1-cw)*(1-fF));aimBone(b.LeftArm,b.LeftForeArm,[.16,-1,-.05+sw],kl);aimBone(b.LeftForeArm,b.LeftHand,[.04,-.9,.45+sw],kl)}
 }
 function setupEmber(g){
   const root=g.scene,holder=new THREE.Group();holder.add(root);scene.add(holder);EMB.holder=holder;EMB.root=root;
@@ -953,11 +953,12 @@ function setupEmber(g){
   const mixer=new THREE.AnimationMixer(root);EMB.mixer=mixer;
   const clip=n=>g.animations.find(a=>a.name===n);const LOWER=/Hips|UpLeg|Leg\.|Leg$|Foot|Toe/;
   const filt=(c,lower)=>new THREE.AnimationClip(c.name+(lower?'_L':'_U'),c.duration,c.tracks.filter(t=>{const bn=t.name.split('.')[0];return LOWER.test(bn)===lower}).map(t=>{if(t.name!=='mixamorigHips.position')return t;const v=t.values.slice(),x0=v[0],z0=v[2];for(let i=0;i<v.length;i+=3){v[i]=x0;v[i+2]=z0}return new THREE.VectorKeyframeTrack(t.name,t.times,v)}));
-  EMB.A={};for(const [k,n] of [['idle','Alert'],['walk','Walking'],['run','Running'],['back','Walk_Backward'],['side','Walk_Left_with_Gun']]){const c=clip(n);if(c){const a=mixer.clipAction(filt(c,true));a.play();a.weight=k==='idle'?1:0;EMB.A[k]=a;EMB.w[k]=a.weight}}
+  EMB.A={};for(const [k,n] of [['idle','Alert'],['walk','Walking'],['run','Running'],['back','Walk_Backward'],['side','Walk_Left_with_Gun'],['runF','run_fast_7']]){const c=clip(n);if(c){const a=mixer.clipAction(filt(c,true));a.play();a.weight=k==='idle'?1:0;EMB.A[k]=a;EMB.w[k]=a.weight}}
   const full=n=>{const c=clip(n);if(!c)return null;const cc=new THREE.AnimationClip(c.name+'_F',c.duration,c.tracks.filter(t=>t.name!=='mixamorigHips.position'));
     const a=mixer.clipAction(cc);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.weight=0;return a};
   EMB.V=full('Jump_Over_Obstacle_2')||full('Jump_Over_Obstacle_1_inplace');
   {const c=clip('Regular_Jump')||clip('Jump_with_Arms_Open');EMB.JAreg=!!clip('Regular_Jump');if(c){const a=mixer.clipAction(new THREE.AnimationClip('JA_L',c.duration,c.tracks.filter(t=>{const bn=t.name.split('.')[0];return LOWER.test(bn)&&t.name!=='mixamorigHips.position'})));a.play();a.timeScale=0;a.weight=0;EMB.JA=a}}EMB.CL=full('climbing_up_wall');
+  {const rc=clip('run_fast_7');if(rc){const a=mixer.clipAction(filt(rc,false));a.play();a.timeScale=0;a.weight=0;EMB.RFU=a}}
   const uc=clip(window.__UC||'Walk_Backward_While_Shooting')||clip('Alert');const U=mixer.clipAction(filt(uc,false));U.play();EMB.UT=window.__UT??.3;U.time=EMB.UT;U.timeScale=0;U.weight=1;EMB.U=U;
   mixer.update(0);root.updateMatrixWorld(true);
   // prende a arma nas mãos (calculado na pose de segurar)
@@ -976,14 +977,14 @@ function loadHD(){if(!EMB.ok||EMB.hd||effKey()==='baixo')return;EMB.hd=true;
 function updEmber(dt){
   const h=EMB.holder,A=EMB.A,W=EMB.w;
   // pesos das animações das pernas
-  const tgtW={idle:0,walk:0,run:0,back:0,side:0};EMB.mode='';if(!(P.slide>0||!P.ground||P.climb||P.speed<.3)){let rel=Math.atan2(P.vx,P.vz)-P.face;rel=((rel+PI)%(2*PI)+2*PI)%(2*PI)-PI;const ar=Math.abs(rel);
+  EMB.free=(EMB.hT||0)>.85||!curW();const tgtW={idle:0,walk:0,run:0,back:0,side:0,runF:0};EMB.mode='';if(!(P.slide>0||!P.ground||P.climb||P.speed<.3)){let rel=Math.atan2(P.vx,P.vz)-P.face;rel=((rel+PI)%(2*PI)+2*PI)%(2*PI)-PI;const ar=Math.abs(rel);
     if(A.back&&ar>2.2){tgtW.back=1;EMB.mode='back';A.back.timeScale=clamp(P.speed/1.3,.6,2.2)}
     else if(A.side&&ar>1.05&&ar<=2.2&&P.speed<4.6){tgtW.side=1;EMB.mode='side';A.side.timeScale=(rel<0?1:-1)*clamp(P.speed/1.1,.6,2.2)}
-    else if(P.speed>4)tgtW.run=1;else tgtW.walk=1}
+    else if(P.speed>4){if(EMB.free&&A.runF)tgtW.runF=1;else tgtW.run=1}else tgtW.walk=1}
   const k=Math.min(1,dt*10);for(const n in A){W[n]+=(tgtW[n]-W[n])*k;A[n].weight=W[n]}
   {let rel=0;if(P.speed>.6){rel=Math.atan2(P.vx,P.vz)-P.face;rel=((rel+PI)%(2*PI)+2*PI)%(2*PI)-PI}const back=Math.abs(rel)>1.95;EMB.back=back;
    const r2=back?(((rel-PI)+PI)%(2*PI)+2*PI)%(2*PI)-PI:rel;EMB.hipY=(EMB.hipY||0)+(clamp(r2,-1.15,1.15)*(P.speed>.6&&!EMB.mode?1:0)-(EMB.hipY||0))*Math.min(1,dt*10);
-   const sg=back?-1:1;if(A.run)A.run.timeScale=sg*clamp(P.speed/5.2,.6,1.6);if(A.walk)A.walk.timeScale=sg*clamp(P.speed/1.6,.6,2)}
+   const sg=back?-1:1;if(A.run)A.run.timeScale=sg*clamp(P.speed/5.2,.6,1.6);if(A.walk)A.walk.timeScale=sg*clamp(P.speed/1.6,.6,2);if(A.runF)A.runF.timeScale=clamp(P.speed/6.4,.75,1.3)}
   EMB.slideW+=((P.slide>0?1:0)-EMB.slideW)*Math.min(1,dt*(P.slide>0?16:8));EMB.airW+=((!P.ground&&P.slide<=0&&!P.climb?1:0)-EMB.airW)*Math.min(1,dt*10);EMB.climbW=(EMB.climbW||0)+((P.climb?1:0)-(EMB.climbW||0))*Math.min(1,dt*14);
   if(P.slide>0)EMB.side=P.slideSide;
   const sw=EMB.slideW,s=EMB.side,b=EMB.B,aw=EMB.airW;
@@ -991,7 +992,7 @@ function updEmber(dt){
   for(const [bn,q] of EMB.saved)bn.quaternion.copy(q);EMB.saved.clear();if(EMB.gunL){gun.position.copy(EMB.gunL.p);gun.quaternion.copy(EMB.gunL.q)}
   if(P.climb&&P.climb.act){for(const n in A){A[n].weight=0;W[n]=0}if(EMB.JA)EMB.JA.weight=0;EMB.U.weight=0;P.climb.act.weight=1;EMB.climbW=0;EMB.airW=0;EMB.mixer.update(dt);h.updateMatrixWorld(true);return}
   if(EMB.JA){EMB.JA.weight=0;EMB.JA.time=EMB.JAreg?clamp(.8-P.vy*.03,.58,1.08):clamp(1.8-P.vy*.035,1.55,2.08)}
-  EMB.U.weight=DROP.mode?0:1;EMB.U.time=(EMB.U.time>EMB.UT)?EMB.UT:EMB.UT+.0002;if(DROP.mode)for(const n in A){A[n].weight=0;W[n]=0}
+  const fF=EMB.RFU?(W.runF||0)*(1-(EMB.climbW||0)):0;EMB.fF=fF;if(EMB.RFU){EMB.RFU.weight=DROP.mode?0:fF;EMB.RFU.time=A.runF.time}EMB.U.weight=DROP.mode?0:1-fF;EMB.U.time=(EMB.U.time>EMB.UT)?EMB.UT:EMB.UT+.0002;if(DROP.mode)for(const n in A){A[n].weight=0;W[n]=0}
   EMB.mixer.update(dt);h.updateMatrixWorld(true);
   const legs=(Ld,Rd,w)=>{if(w<.01)return;for(const [sd,D] of [['Left',Ld],['Right',Rd]]){aimBone(b[sd+'UpLeg'],b[sd+'Leg'],D[0],w);aimBone(b[sd+'Leg'],b[sd+'Foot'],D[1],w);aimBone(b[sd+'Foot'],b[sd+'ToeBase'],D[2],w)}};
   if(DROP.mode==='fall'||DROP.mode==='glide'){const tl=DROP.mode==='fall'?DROP.tilt:.1;EMB.tiltS=(EMB.tiltS||0)+(tl-(EMB.tiltS||0))*Math.min(1,dt*4);
@@ -1001,7 +1002,7 @@ function updEmber(dt){
     else{legs([[.08,-1,.2],[.05,-1,-.25],[.08,-.4,1]],[[-.08,-1,.05],[-.05,-1,-.3],[-.08,-.4,1]],1);
       aimBone(b.LeftArm,b.LeftForeArm,[.45,1,.15],1);aimBone(b.LeftForeArm,b.LeftHand,[.2,1,.1],1);aimBone(b.RightArm,b.RightForeArm,[-.45,1,.15],1);aimBone(b.RightForeArm,b.RightHand,[-.2,1,.1],1)}
     return}
-  const cw=EMB.climbW||0,idw=Math.max(0,1-W.walk-W.run)*(1-sw)*(1-aw)*(1-cw);
+  const cw=EMB.climbW||0,idw=Math.max(0,1-W.walk-W.run-(W.runF||0))*(1-sw)*(1-aw)*(1-cw);
   if(sw>.01){legs([[.3,-.6,.72],[-.12,-.3,-1],[0,-.6,-1]],[[-.04,-.3,1],[-.03,-.2,1],[-.05,.45,1]],sw);rotM(b.Spine,BX,-.32*sw)}
   if(P.ground)EMB.jl=Math.random()<.5?1:-1;
   if(aw>.01){const tk=1-Math.min(1,Math.abs(P.vy)/9)*.35,F=[[.08,-.3*tk-.25,1],[.04,-1,-.3],[.05,-.35,1]],Bk=[[.06,-1,-.3*tk],[.04,-.35-.2*(1-tk),-1],[.04,-1,-.25]],fx=a=>a.map(v=>[-v[0],v[1],v[2]]);
@@ -1020,9 +1021,9 @@ function updEmber(dt){
   if(gw>.01){let lift=-9;for(const [n,off] of [['LeftToeBase',.035],['RightToeBase',.035],['LeftFoot',.075],['RightFoot',.075],['LeftLeg',.08],['RightLeg',.08],['Hips',sw>.5?.17:-9]]){const bn=b[n];if(!bn)continue;bn.getWorldPosition(_v1);lift=Math.max(lift,P.y+off-_v1.y)}
     if(lift>-9){h.position.y+=clamp(lift,-1,.35)*gw;h.updateMatrixWorld(true)}}
   EMB.hT=clamp((EMB.hT||0)+((P.hol?1:0)>(EMB.hT||0)?1:-1)*dt/.42,0,1);{const rt=((!aiming&&!firing&&P.aimT<=0)||EMB.hT>0)&&!P.climb&&!DROP.mode&&adsT<.1?1:0;EMB.rw=(EMB.rw||0)+(rt-(EMB.rw||0))*Math.min(1,dt*(rt?14:20))}
-  {const ru=EMB.rw*(1-cw);if(EMB.upB&&cw<.99){for(const [bn,q] of EMB.upB){const k=1-cw;if(k<.01)continue;if(!EMB.saved.has(bn))EMB.saved.set(bn,bn.quaternion.clone());bn.quaternion.slerp(q,k)}h.updateMatrixWorld(true)}
+  {const ru=EMB.rw*(1-cw);if(EMB.upB&&cw<.99){for(const [bn,q] of EMB.upB){const k=(1-cw)*(1-(EMB.fF||0));if(k<.01)continue;if(!EMB.saved.has(bn))EMB.saved.set(bn,bn.quaternion.clone());bn.quaternion.slerp(q,k)}h.updateMatrixWorld(true)}
    if(Math.abs(EMB.hipY||0)>.01&&cw<.5&&!DROP.mode){rotM(b.Hips,BY,EMB.hipY);rotM(b.Spine,BY,-EMB.hipY*.5);rotM(b.Spine1,BY,-EMB.hipY*.5)}
-   if(cw<.5&&!DROP.mode){const spd=Math.min(1,P.speed/6.4),rA=A.run&&A.run.weight>.3?A.run:A.walk,ph=rA?rA.time/rA.getClip().duration*2*PI:0,g=P.ground?1:0;
+   if(cw<.5&&!DROP.mode){const spd=Math.min(1,P.speed/6.4),rA=A.runF&&A.runF.weight>.3?A.runF:A.run&&A.run.weight>.3?A.run:A.walk,ph=rA?rA.time/rA.getClip().duration*2*PI:0,g=P.ground?1:0;
      const yr=((P.face-(EMB.lf??P.face)+PI)%(2*PI)+2*PI)%(2*PI)-PI;EMB.lf=P.face;EMB.turn=(EMB.turn||0)+(clamp(yr/Math.max(dt,1e-3),-4,4)-(EMB.turn||0))*Math.min(1,dt*6);
      const acc=(P.speed-(EMB.ls??P.speed))/Math.max(dt,1e-3);EMB.ls=P.speed;EMB.acc=(EMB.acc||0)+(clamp(acc,-20,20)-(EMB.acc||0))*Math.min(1,dt*5);
      if(!P.ground&&EMB.wg)EMB.air0=now;if(P.ground&&!EMB.wg&&now-(EMB.air0||now)>250)EMB.land=1;EMB.wg=P.ground;EMB.land=Math.max(0,(EMB.land||0)-dt*4);
