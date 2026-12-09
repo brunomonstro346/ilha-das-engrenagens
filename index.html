@@ -230,9 +230,9 @@ else setTimeout(init,30);
 
 function init(){
 const V3=THREE.Vector3,PI=Math.PI;
-const DEF={preset:'auto',res:.85,shadows:true,view:420,parts:.7,grass:.45,fpsCap:60,btnAlpha:.85,btnScale:1,ret:'holo',retColor:'#2ee6ff',retSize:1,info:false,gyro:'off',gyroSens:1,gyroSensAds:.7,gyroInv:false,sens:5,sensAds:4,leftFire:true,aimMode:'toggle',jumpCam:false,climbMode:'trad',moveStyle:'apex',adsView:'ombro',optic:1,sensX1:.9,sensX2:.7,sensX3:.55,sensX4:.45,sensX5:.38,sensX6:.32,climbHint:true,joyMode:'float',vol:.8};
+const DEF={preset:'auto',res:.85,shadows:true,view:420,parts:.7,grass:.45,fpsCap:60,btnAlpha:.85,btnScale:1,ret:'holo',retColor:'#2ee6ff',retSize:1,info:false,gyro:'off',gyroSens:1,gyroSensAds:.7,gyroInv:false,sens:5,sensAds:4,leftFire:true,aimMode:'toggle',jumpCam:false,climbMode:'trad',moveStyle:'camera',adsView:'ombro',optic:1,sensX1:.9,sensX2:.7,sensX3:.55,sensX4:.45,sensX5:.38,sensX6:.32,climbHint:true,joyMode:'float',vol:.8};
 const S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('ilha_set')||'{}'))}catch(e){}
-if((S._v||0)<2){S.climbMode='trad';S._v=2}
+if((S._v||0)<2){S.climbMode='trad';S._v=2}if(S.moveStyle==='apex')S.moveStyle='camera';
 const saveS=()=>{try{localStorage.setItem('ilha_set',JSON.stringify(S))}catch(e){}};
 const PRESETS={baixo:{res:.65,shadows:false,view:280,parts:.35,grass:0,cap:1,sm:512},medio:{res:.85,shadows:true,view:420,parts:.7,grass:.45,cap:1.25,sm:512},alto:{res:1,shadows:true,view:620,parts:1,grass:1,cap:2,sm:2048}};
 let effQ='medio';const effKey=()=>S.preset==='auto'?effQ:(PRESETS[S.preset]?S.preset:'alto');
@@ -1174,7 +1174,8 @@ function step(dt){
       if(Math.random()<dt*14)emit('dust',P.x,P.y+.2,P.z);
     }else if(P.ground){
       if(P.sprint&&mag<.08){P.sprint=false;$('bSprint').classList.remove('lock')}
-      let spd=mag>.08?((mag>.62||P.sprint)?(P.hol&&(EMB.hT||0)>.9?6.9:6.4):2.3+mag*1.5):0;if(aiming)spd=Math.min(spd,2.6);if(iy<-.5&&Math.abs(ix)<.75)spd=Math.min(spd,4.2);
+      let spd=mag>.08?((mag>.62||P.sprint)?(P.hol&&(EMB.hT||0)>.9?6.9:6.4):2.3+mag*1.5):0;
+      if(S.moveStyle!=='livre'&&mag>.08){const lat=Math.abs(ix)/(Math.hypot(ix,iy)||1);if(iy<.35)spd=Math.min(spd,2.2);else spd*=1-.25*lat}if(aiming)spd=Math.min(spd,2.6);if(iy<-.5&&Math.abs(ix)<.75)spd=Math.min(spd,4.2);
       const acc=(spd>0?38:30)*dt;P.vx+=clamp(wx*spd-P.vx,-acc,acc);P.vz+=clamp(wz*spd-P.vz,-acc,acc);
       if(aiming||P.aimT>0||firing||S.moveStyle!=='livre')P.face=turnTo(P.face,camYaw,dt*14);
       else if(mag>.08){const mv=Math.atan2(wx,wz),rb=((mv-camYaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;if(Math.abs(rb)>1.95)P.face=turnTo(P.face,camYaw,dt*14);else{P.face=turnTo(P.face,mv,dt*12);camFollow(mv,dt)}}
@@ -1395,7 +1396,7 @@ const TABS=[
  {id:'jogo',n:'Jogabilidade',rows:[{h:'Mover'},{k:'jumpCam',l:'Usar o botão Pular para girar a câmera',o:ON},
    {h:'Escalar'},{k:'climbMode',l:'Escalada automática',o:[['trad','Não'],['facil','Sim']],note:'Não: perto de uma parede o botão PULAR vira ESCALAR, e você escolhe quando subir. Sim: ela sobe sozinha ao correr contra a parede.'},
    {k:'climbHint',l:'Aviso de escalada',o:ON}]},
- {id:'controles',n:'Controles',rows:[{h:'Botões'},{btn:'Disposição personalizada',act:'edit'},{h:'Modo de controle'},{k:'moveStyle',l:'Quem vira a personagem',o:[['apex','Só a câmera (dedo direito) — estilo Apex'],['livre','Analógico vira e a câmera segue']]},{k:'joyMode',l:'Analógico de movimento',o:[['float','Flutuante'],['fixed','Fixo']]},
+ {id:'controles',n:'Controles',rows:[{h:'Botões'},{btn:'Disposição personalizada',act:'edit'},{h:'Modo de controle'},{k:'moveStyle',l:'Quem vira a personagem',o:[['camera','Só a câmera (dedo direito)'],['livre','Analógico vira e a câmera segue']]},{k:'joyMode',l:'Analógico de movimento',o:[['float','Flutuante'],['fixed','Fixo']]},
    {k:'btnScale',l:'Tamanho de todos os botões',r:[.7,1.4,.05],f:'p'},{k:'btnAlpha',l:'Opacidade dos botões',r:[.3,1,.05],f:'p'},{btn:'Restaurar posição dos botões',act:'resetHud'}]},
  {id:'sens',n:'Sensibilidade',rows:[{h:'Deslize o dedo na tela'},{k:'sens',l:'Câmera em 3ª pessoa sem mirar',r:[1,10,.5],f:'x'},{h:'Mira com zoom (por mira óptica)'},{k:'sensX1',l:'Mira óptica 1x',r:[.1,1.5,.01],f:'p'},{k:'sensX2',l:'Mira óptica 2x',r:[.1,1.5,.01],f:'p'},{k:'sensX3',l:'Mira óptica 3x',r:[.1,1.5,.01],f:'p'},{k:'sensX4',l:'Mira óptica 4x',r:[.1,1.5,.01],f:'p'},{k:'sensX5',l:'Mira óptica 5x',r:[.1,1.5,.01],f:'p'},{k:'sensX6',l:'Mira óptica 6x',r:[.1,1.5,.01],f:'p'},
    {h:'Giroscópio'},{k:'gyro',l:'Giroscópio',o:[['off','Desligado'],['on','Sempre'],['aim','Só mirando']]},{k:'gyroSens',l:'Giroscópio sem mirar',r:[.3,2.5,.1],f:'p'},
