@@ -1321,7 +1321,9 @@ function recToggle(){if(REC){try{REC.mr.stop()}catch(e){}return}
   const ch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
   mr.onstop=()=>{REC=null;$('bRec').classList.remove('on');$('bRec').textContent='● GRAVAR';try{if(recTap){master.disconnect(recTap);recTap=null}}catch(e){}st.getTracks().forEach(x=>x.stop());
     const ty=(mr.mimeType||mt||'video/webm').split(';')[0],ext=ty.includes('mp4')?'mp4':'webm',bl=new Blob(ch,{type:ty}),u=URL.createObjectURL(bl),nm='ilha-gravacao-'+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')+'.'+ext;
-    $('recVid').src=u;$('recSave').href=u;$('recSave').download=nm;$('recInfo').textContent=nm+' · '+(bl.size/1048576).toFixed(1)+' MB';
+    $('recVid').src=u;$('recSave').href=u;$('recSave').download=nm;$('recSave').onclick=async e=>{if(!(window.claude&&window.claude.use))return;e.preventDefault();let d=null;try{d=await window.claude.use('downloads')}catch(er){}
+      if(!d){const a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();return}
+      try{await d.save({filename:nm,data:bl});toastMsg('Vídeo salvo')}catch(er){const c=er&&er.code;if(c==='declined')return;toastMsg(c==='host_unavailable'||c==='unavailable'?'Aqui não dá para salvar. Abra o jogo pelo link do GitHub no Chrome.':'Não deu para salvar o vídeo ('+c+')')}};$('recInfo').textContent=nm+' · '+(bl.size/1048576).toFixed(1)+' MB';
     let f=null;try{f=new File([bl],nm,{type:ty})}catch(e){}$('recShare').style.display=f&&navigator.canShare&&navigator.canShare({files:[f]})?'':'none';$('recShare').onclick=()=>navigator.share({files:[f],title:'Ilha das Engrenagens'}).catch(()=>{});
     $('recDone').classList.add('on')};
   mr.start(1000);REC={mr,t0:performance.now()};$('bRec').classList.add('on');toastMsg('Gravando o jogo com som · toque de novo para parar')}
