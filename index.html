@@ -8,6 +8,22 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#1a120c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ilha">
+<meta name="format-detection" content="telephone=no">
+<script>
+// tela de erro: se algo quebrar na abertura, mostra o motivo em vez de tela branca ou parada
+window.__boot={ok:false,err:null};
+window.__bootFail=function(msg,det){if(window.__boot.err)return;window.__boot.err=msg;function show(){var d=document.getElementById('bootErr');if(!d){d=document.createElement('div');d.id='bootErr';document.body.appendChild(d)}
+  d.innerHTML='<div><h2>O jogo não conseguiu abrir</h2><p>'+msg+'</p><p class="det">'+(det||'')+'</p><button onclick="location.reload()">TENTAR DE NOVO</button><button onclick="try{var s=JSON.parse(localStorage.getItem(\'ilha_set\')||\'{}\');s.preset=\'baixo\';s.aa=\'off\';s.bloom=false;s.shq=\'off\';localStorage.setItem(\'ilha_set\',JSON.stringify(s))}catch(e){}location.reload()">ABRIR NO MODO LEVE</button></div>';d.style.display='grid'}
+  if(document.body)show();else addEventListener('DOMContentLoaded',show)};
+addEventListener('error',function(e){if(window.__boot.ok)return;if(!(window.ErrorEvent&&e instanceof ErrorEvent))return;window.__bootFail('Aconteceu um erro ao carregar o jogo.',(e&&e.message?e.message:'')+(e&&e.lineno?' (linha '+e.lineno+')':''))},true);
+// iPhone: bloqueia zoom de pinça e de dois toques
+document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});
+var __lastT=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-__lastT<300&&!(e.target.closest&&e.target.closest('input,textarea,select')))e.preventDefault();__lastT=n},{passive:false});
+</script>
 <script>if("serviceWorker" in navigator&&location.hostname.endsWith("github.io"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 <meta name="claude:search" content="Modo exploração em 3D de um mapa de battle royale steampunk pós-apocalíptico para celular, jogado no navegador. Uma personagem de jaqueta laranja com submetralhadora amarela anda, corre, pula e desliza pela ilha, que tem fábrica com chaminés, porto de dirigíveis, mina, estação de trem, cratera com caldeira, vila do relógio, pântano de óleo e moinhos. Câmera em terceira pessoa, controles de toque e mapa com teleporte.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,8 +36,11 @@
    LAYOUT: analógico à esquerda, ações à direita, bússola no topo, mapa em tela cheia */
 :root{color-scheme:dark;--br:#e0a33a;--ru:#c2541f;--ink:#f6eee2;--bg:#17130f}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 "Chakra Petch",system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;position:fixed;inset:0;width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg);color:var(--ink);font:16px/1.4 "Chakra Petch",system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
 #game,#game canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#bootErr{position:fixed;inset:0;z-index:99;display:none;place-items:center;background:#17130f;color:#f6eee2;font:16px/1.4 system-ui,sans-serif;text-align:center;padding:20px}#bootErr h2{color:#e0a33a;margin:0 0 8px}#bootErr .det{opacity:.6;font-size:12px;word-break:break-word}#bootErr button{display:block;width:min(320px,90vw);margin:8px auto;padding:12px;border:0;border-radius:10px;background:#e0a33a;color:#241500;font-weight:700;font-size:15px}
+#rotHint{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:#0b0f18f2;color:#fff;text-align:center;font:600 16px 'Chakra Petch',system-ui,sans-serif;padding:24px}#rotHint.on{display:grid}#rotHint b{display:block;font-size:54px;line-height:1;margin-bottom:10px;animation:rotI 1.6s infinite}@keyframes rotI{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}#rotHint button{margin-top:16px;padding:10px 18px;border-radius:10px;border:1px solid #fff5;background:#ffffff14;color:#fff;font:600 14px 'Chakra Petch',system-ui,sans-serif}
+#glLost{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:61;display:none;background:#000d;color:#fff;padding:14px 18px;border-radius:12px;font:600 15px system-ui,sans-serif;text-align:center}#glLost button{margin-top:8px;padding:8px 14px;border:0;border-radius:8px;background:#e0a33a;font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #menu{position:fixed;inset:0;z-index:7;display:block;background:none;padding:0;overflow:hidden;font-family:'Chakra Petch',sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
 #lbShade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0d0806b0,#0000 26%,#0000 62%,#0d0806c8),linear-gradient(0deg,#0d0806d0,#0000 30%),linear-gradient(180deg,#0d080690,#0000 18%)}
@@ -259,6 +278,7 @@ body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:non
 #mapTop button{pointer-events:auto;font:700 14px "Chakra Petch",sans-serif;background:var(--ru);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
 </style>
 <div id="bag" role="dialog" aria-label="Mochila"><div id="bagTop"><b>MOCHILA</b><button class="sbtn" id="bagClose">FECHAR</button></div><div id="bagBody"></div></div>
+<div id="rotHint"><div><b>📱</b>Gire o celular e jogue deitado<br><small>O jogo foi feito para a tela na horizontal.</small><br><button onclick="window.__rotSkip=true;this.closest('#rotHint').classList.remove('on')">CONTINUAR ASSIM</button></div></div><div id="glLost"></div>
 <div id="gasV"></div><div id="gasHud"></div>
 <div id="mapv">
   <div id="mapbox"><canvas id="mapc" width="420" height="420"></canvas><div id="mk"></div><div id="gasC"></div><div id="gasN"></div><div id="me"></div>
@@ -393,12 +413,23 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="mEnd"><div class="card"><h2 id="mEndT"></h2><p id="mEndS"></p><div id="mEndTab"></div><p id="mEndR"></p><button id="mAgain">JOGAR DE NOVO</button><button id="mLob" class="g">VOLTAR AO LOBBY</button></div></div>
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
+<script>window.THREE&&document.write('<script src="GLTFLoader.js"><\/script>')</script>
+<script>window.THREE&&!THREE.GLTFLoader&&document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"><\/script>')</script>
+<script>window.THREE&&!THREE.GLTFLoader&&document.write('<script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"><\/script>')</script>
+<script>
+if(!window.THREE||!THREE.GLTFLoader)__bootFail('Não deu para carregar o motor 3D (three.js).','Verifique a internet e tente de novo. Se abriu o arquivo direto, deixe três.min.js e GLTFLoader.js na mesma pasta do index.html.'.replace('três','three'));
+else{var __gl=false;try{var c=document.createElement('canvas');__gl=!!(c.getContext('webgl2')||c.getContext('webgl')||c.getContext('experimental-webgl'))}catch(e){}
+  if(!__gl)__bootFail('Este navegador ou aparelho está com o 3D (WebGL) desligado ou sem suporte.','Ative a aceleração de hardware nas configurações do navegador, atualize o navegador ou tente outro (Chrome, Edge, Firefox, Safari).')}
+</script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+let MOUSE=!isTouch;addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')MOUSE=true},true);
 $('tip').textContent=isTouch
   ?'Jogue com o celular deitado. Esquerda: andar (empurre tudo para correr). Direita: girar a câmera. JATO: segure para voar, toque com o analógico empurrado para dar um impulso.'
   :'WASD andar · Shift caminhar devagar · mouse girar câmera (clique para travar) · clique atirar · Espaço pular · C/Q/Ctrl jetpack (segure para voar) · R recarregar · M mapa · I info · V câmera';
@@ -518,7 +549,10 @@ function groundCol(x,z,h){
   return c}
 
 // ================= MOTOR =================
-const renderer=new THREE.WebGLRenderer({antialias:S.aa!=='off',powerPreference:'high-performance'});
+const renderer=(()=>{for(const o of [{antialias:S.aa!=='off',powerPreference:'high-performance'},{antialias:false,powerPreference:'default'},{antialias:false,powerPreference:'low-power',precision:'mediump'}]){try{return new THREE.WebGLRenderer(o)}catch(e){console.warn('WebGL',o,e)}}
+  __bootFail('O aparelho não conseguiu iniciar o 3D (WebGL).','Feche outros apps e abas, atualize o navegador ou tente outro navegador.');throw new Error('sem WebGL')})();
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();const d=$('glLost');d.style.display='block';d.innerHTML='O gráfico do aparelho reiniciou.<br>Aguarde um instante…';clearTimeout(renderer.__lt);renderer.__lt=setTimeout(()=>{d.innerHTML='O gráfico não voltou sozinho.<br><button onclick="location.reload()">RECARREGAR</button>'},5000)},false);
+renderer.domElement.addEventListener('webglcontextrestored',()=>{clearTimeout(renderer.__lt);$('glLost').style.display='none'},false);
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,isTouch?1.2:1.5));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
@@ -1681,6 +1715,8 @@ function routeAudio(){if(!ac||!master)return;try{master.disconnect()}catch(e){}
     master.connect(recDst);const pr=recEl.play();if(pr&&pr.catch)pr.catch(()=>{try{master.disconnect()}catch(e){}master.connect(ac.destination)});return}catch(e){}}
   if(recEl)recEl.pause();master.connect(ac.destination)}
 function initAudio(){if(ac)return;try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});const n=ac.sampleRate*.6|0;nb=ac.createBuffer(1,n,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);master=ac.createGain();master.gain.value=S.vol;routeAudio();SND.fx=ac.createGain();SND.fx.gain.value=S.volSfx??1;SND.fx.connect(master);SND.amb=ac.createGain();SND.amb.gain.value=S.volAmb??.7;SND.amb.connect(master);loadSounds()}catch(e){ac=null}}
+function audioUnlock(){initAudio();if(!ac)return;try{if(ac.state!=='running')ac.resume();const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}if(ac.state==='running')for(const ev of ['touchend','pointerup','click','keydown'])removeEventListener(ev,audioUnlock,true)}
+for(const ev of ['touchend','pointerup','click','keydown'])addEventListener(ev,audioUnlock,true);
 // ---------- sons gravados (Pixabay) ----------
 const SND={buf:{},lp:{},n:{},fx:null,amb:null,stepT:0,fuel0:100};
 const SNDF=['w_vespa','w_nebula','w_furia','w_orion','w_rino','w_falcao','w_cobra','reload_rifle','reload_pistol','cock','steam','jump','land','step0','step1','step2','intro','heal','click','pickup','jet','ship','wind','amb_desert','amb_snow','amb_swamp','amb_factory','amb_river'];
@@ -2437,24 +2473,29 @@ ctl.addEventListener('touchend',tEnd,{passive:false});ctl.addEventListener('touc
 // mouse em botões (desktop)
 ctl.addEventListener('mousedown',e=>{if(editing)return;const el=e.target.closest&&e.target.closest('[data-act]');if(el){e.stopPropagation();const a=el.dataset.act;if(a==='fire'||a==='aimfire')return;if(a==='jet'){jetPress();return}doAct(a)}});
 addEventListener('keydown',e=>{keys[e.code]=true;if(!running)return;
-  const m={KeyF:'aim',Space:'jump',KeyR:'reload',KeyM:'map',KeyI:'info',KeyV:'cam',KeyQ:'abtac',KeyX:'abult',KeyH:'holster'};if(m[e.code]){e.preventDefault();doAct(m[e.code])}
-  if((e.code==='KeyC'||e.code==='ControlLeft'||e.code==='KeyQ')&&!e.repeat){e.preventDefault();jetPress()}
+  const m={KeyF:'aim',Space:'jump',KeyR:'reload',KeyM:'map',KeyI:'info',KeyV:'cam',KeyQ:'abtac',KeyX:'abult',KeyZ:'abult',KeyT:'holster'};if(m[e.code]){e.preventDefault();doAct(m[e.code])}
+  if((e.code==='KeyC'||e.code==='ControlLeft')&&!e.repeat){e.preventDefault();jetPress()}
   if(e.code==='Escape')closeMap()});
-addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyC'||e.code==='ControlLeft'||e.code==='KeyQ')jetRelease()});
-addEventListener('mouseup',()=>{if(P.jetHold&&!isTouch)jetRelease()});
+addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyC'||e.code==='ControlLeft')jetRelease()});
+addEventListener('mouseup',()=>{if(P.jetHold&&MOUSE&&document.pointerLockElement)jetRelease()});
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('mousedown',e=>{if(e.button===2&&running&&!isTouch){aiming=true}});addEventListener('mouseup',e=>{if(e.button===2&&!isTouch)aiming=false});
-renderer.domElement.addEventListener('mousedown',e=>{if(isTouch||!running)return;
+addEventListener('mousedown',e=>{if(e.button===2&&running&&MOUSE){aiming=true}});addEventListener('mouseup',e=>{if(e.button===2&&MOUSE)aiming=false});
+renderer.domElement.addEventListener('mousedown',e=>{if(!MOUSE||!running)return;
   if(!document.pointerLockElement){try{const r=renderer.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}return}
   if(e.button===0)firing=true});
-addEventListener('mouseup',e=>{if(e.button===0&&!isTouch)firing=false});
+addEventListener('mouseup',e=>{if(e.button===0&&MOUSE)firing=false});
 addEventListener('mousemove',e=>{if(document.pointerLockElement)look(e.movementX,e.movementY,.0005)});
-addEventListener('resize',()=>{applyLayout();renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
+function onResize(){applyLayout();renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();rotCheck()}
+addEventListener('resize',onResize);addEventListener('orientationchange',()=>{setTimeout(onResize,250);setTimeout(onResize,700)});if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(onResize,60));
+// celular em pé: o jogo é deitado, então pede para girar (no iPhone não dá para travar a tela pelo navegador)
+window.__rotSkip=false;function rotCheck(){const el=$('rotHint');if(!el)return;const port=isTouch&&innerHeight>innerWidth*1.1&&Math.min(innerWidth,innerHeight)<820;el.classList.toggle('on',port&&!window.__rotSkip)}
+addEventListener('orientationchange',()=>{window.__rotSkip=false});setTimeout(rotCheck,300);
 
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){ac.suspend();if(recEl)recEl.pause()}else{ac.resume();if(recEl&&S.recAudio!==false)recEl.play().catch(()=>{})}});
 document.addEventListener('click',e=>{if(e.target.closest('#settings .sbtn,#settings .opt,#settings .stab,#settings [data-v],#mapClose,.loc,#menu button,#bMark,#play,#playDrop'))play('click',.6)},true);
 function enterGame(){initAudio();setTimeout(()=>play('intro',.55),300);if(S.gyro!=='off')bindGyro();if(ac&&ac.state==='suspended')ac.resume();
-  try{const de=document.documentElement;if(isTouch&&de.requestFullscreen)de.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}
+  try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen,inFs=document.fullscreenElement||document.webkitFullscreenElement;if(isTouch&&rf&&!inFs){const r=rf.call(de);const lk=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{})}catch(_){}};if(r&&r.then)r.then(lk).catch(()=>{});else lk()}
+    else if(IOS&&!STANDALONE&&!enterGame.tip){enterGame.tip=1;setTimeout(()=>toastMsg('iPhone: para tela cheia, toque em Compartilhar → Adicionar à Tela de Início e abra o jogo pelo ícone'),1500)}}catch(_){}
   $('menu').style.display='none';$('ctl').classList.add('on');running=true;updJoyFixed();gasStop();P.dead=false;if(enterGame.drop){startDrop();gasStart()}}
 $('play').addEventListener('click',()=>{enterGame.drop=false;enterGame()});$('playRange').addEventListener('click',()=>{enterGame.drop=false;enterGame();enterRange()});$('playDrop').addEventListener('click',()=>{enterGame.drop=true;enterGame()});
 $('bDrop').addEventListener('click',e=>{e.stopPropagation();jumpShip()});$('bDrop').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();jumpShip()},{passive:false});
@@ -3234,6 +3275,7 @@ for(const id of ['bPick'])$(id).addEventListener('touchstart',e=>{e.stopPropagat
 $('bPick').addEventListener('click',e=>{e.stopPropagation();if(nearIt)take(nearIt)});
 addEventListener('keydown',e=>{if(e.code==='KeyE'&&nearIt)take(nearIt);if(e.code==='Digit1')switchSlot(0);if(e.code==='Digit2')switchSlot(1);if(e.code==='KeyH')startHeal()});
 $('play').disabled=false;$('playDrop').disabled=false;$('playRange').disabled=false;$('menuSet').disabled=false;$('play').textContent='EXPLORAR';$('load').textContent='';$('lbPlay').disabled=false;
+window.__boot.ok=true;
 }
 }
 </script>
