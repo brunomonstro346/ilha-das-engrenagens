@@ -1556,7 +1556,7 @@ function setupEmber(g){
   EMB.A={};for(const [k,n] of [['idle','Alert'],['walk','Walking'],['run','Running'],['back','Walk_Backward'],['side','Walk_Left_with_Gun'],['runF','run_fast_7'],['crw','Cautious_Crouch_Walk_Forward']]){const c=clip(n);if(c){const a=mixer.clipAction(filt(c,true));a.play();a.weight=k==='idle'?1:0;EMB.A[k]=a;EMB.w[k]=a.weight}}
   const full=n=>{const c=clip(n);if(!c)return null;const cc=new THREE.AnimationClip(c.name+'_F',c.duration,c.tracks.filter(t=>t.name!=='mixamorigHips.position'));
     const a=mixer.clipAction(cc);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.weight=0;return a};
-  EMB.V=full('Jump_Over_Obstacle_2')||full('Jump_Over_Obstacle_1_inplace');
+  EMB.V=full('Jump_Over_Obstacle_inplace')||full('Jump_Over_Obstacle_2');
   {const c=clip('Regular_Jump')||clip('Jump_with_Arms_Open');EMB.JAreg=!!clip('Regular_Jump');if(c){const a=mixer.clipAction(new THREE.AnimationClip('JA_L',c.duration,c.tracks.filter(t=>{const bn=t.name.split('.')[0];return LOWER.test(bn)&&t.name!=='mixamorigHips.position'})));a.play();a.timeScale=0;a.weight=0;EMB.JA=a}}EMB.CL=full('climbing_up_wall');{const ic=clip('Idle');if(ic){const a=mixer.clipAction(new THREE.AnimationClip('IDL',ic.duration,ic.tracks.map(t=>{if(t.name!=='mixamorigHips.position')return t;const v=t.values.slice(),x0=v[0],z0=v[2];for(let i=0;i<v.length;i+=3){v[i]=x0;v[i+2]=z0}return new THREE.VectorKeyframeTrack(t.name,t.times,v)})));a.play();a.weight=0;EMB.IDL=a}}{const lc=clip('Leap_of_Faith');if(lc){const a=mixer.clipAction(new THREE.AnimationClip('LF_F',lc.duration,lc.tracks.filter(t=>t.name!=='mixamorigHips.position')));a.play();a.timeScale=0;a.weight=0;EMB.LF=a;EMB.LFd=lc.duration}}
   {const rc=clip('run_fast_7');if(rc){const a=mixer.clipAction(filt(rc,false));a.play();a.timeScale=0;a.weight=0;EMB.RFU=a}}
   const uc=clip(window.__UC||'Walk_Backward_While_Shooting')||clip('Alert');const U=mixer.clipAction(filt(uc,false));U.play();EMB.UT=window.__UT??.3;U.time=EMB.UT;U.timeScale=0;U.weight=1;EMB.U=U;
@@ -2018,9 +2018,9 @@ function climbCheck(dx,dz){const feet=P.y;let best=-1e9,wallD=-1;
   const onTop=h>1.7||depth>1.4,ld=onTop?wallD+.55:wallD+depth+.55;
   const tx=P.x+dx*ld,tz=P.z+dz*ld;
   for(const i of near(tx,tz,.4)){const b=boxes[i];if(tx+.3>b.min.x&&tx-.3<b.max.x&&tz+.3>b.min.z&&tz-.3<b.max.z&&b.min.y>best-.05&&b.min.y<best+1.7)return null}
-  if(h>2.3)return null;let type='hop';
+  if(h>1.3)return null;let type='hop';
   // obstáculo fino e baixo (mureta, caixa, peitoril de janela): passa por cima com a animação, se houver espaço livre acima
-  if(!onTop&&h<=1.6&&depth<=1.2&&EMB.V){let free=true;const wx=P.x+dx*(wallD+depth*.5),wz=P.z+dz*(wallD+depth*.5);
+  if(!onTop&&depth<=1.2&&EMB.V){let free=true;const wx=P.x+dx*(wallD+depth*.5),wz=P.z+dz*(wallD+depth*.5);
     for(const i of near(wx,wz,.4)){const b=boxes[i];if(wx+.25>b.min.x&&wx-.25<b.max.x&&wz+.25>b.min.z&&wz-.25<b.max.z&&b.min.y<best+1.1&&b.max.y>best+.08){free=false;break}}if(free)type='vault'}
   return {top:best,h,tx,tz,wallD,depth,onTop,type}}
 function startHop(cl,d){const T=.34+.11*cl.h,yl=cl.onTop?Math.max(cl.top,roofAt(cl.tx,cl.tz,cl.top+1.2)):groundAt(cl.tx,cl.tz,cl.top+.2);
@@ -2034,11 +2034,11 @@ function startClimb(cl,d){if(cl.type==='hop')return startHop(cl,d);const wx=P.x+
   c.lx=cl.tx;c.lz=cl.tz;{const ra=roofAt(cl.tx,cl.tz,cl.top+1.2);if(ra>c.top)c.top=ra}c.yl=cl.onTop?c.top:groundAt(cl.tx,cl.tz,cl.top+.2);
   P.vx=P.vz=P.vy=0;P.slide=0;P.face=Math.atan2(d.x,d.z);aiming=false;$('bAim').classList.remove('down');P.ground=false;P.wantClimb=0;sfx(1200,.15,.2);
   if(EMB.ok){const a=c.type==='vault'?EMB.V:EMB.CL;if(a){a.reset();
-    if(c.type==='vault')a.timeScale=a.getClip().duration/.78;else a.timeScale=0;
-    a.weight=1;a.play();c.act=a}}}
+    if(c.type==='vault')a.timeScale=Math.min(1.2,a.getClip().duration)/.85;else a.timeScale=0;
+    a.weight=1;a.play();if(c.type==='vault'&&a.getClip().duration>1.5)a.time=.2;c.act=a}}}
 function endClimb(){const c=P.climb;if(c&&c.act){c.act.stop();c.act.weight=0}if(EMB.bindQ){EMB.saved.clear();for(const [bn,q] of EMB.bindQ)bn.quaternion.copy(q)}P.climb=null;P.vy=0;P.ground=false;emit('dust',P.x,P.y+.05,P.z)}
 function climbStep(dt){const c=P.climb;c.t+=dt;
-  if(c.type==='vault'){const T=.78,k=Math.min(1,c.t/T);c.k=k;const e=k*k*(3-2*k);P.x=c.x0+(c.lx-c.x0)*e;P.z=c.z0+(c.lz-c.z0)*e;
+  if(c.type==='vault'){const T=.85,k=Math.min(1,c.t/T);c.k=k;const e=k*k*(3-2*k);P.x=c.x0+(c.lx-c.x0)*e;P.z=c.z0+(c.lz-c.z0)*e;
     const pk=c.top+.12;if(c.onTop)P.y=c.y0+(c.top+.02-c.y0)*Math.sin(Math.min(1,k/.55)*PI/2);
     else P.y=k<.5?c.y0+(pk-c.y0)*Math.sin(k/.5*PI/2):pk+(c.yl-pk)*Math.pow((k-.5)/.5,2);
     if(k>=1)endClimb();return}
