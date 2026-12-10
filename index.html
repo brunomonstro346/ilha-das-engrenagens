@@ -1560,7 +1560,6 @@ function updEmber(dt){
   // pesos das animações das pernas
   EMB.free=(EMB.hT||0)>.85||!curW();const tgtW={idle:0,walk:0,run:0,back:0,side:0,runF:0};EMB.mode='';if(!(P.slide>0||!P.ground||P.climb||P.speed<.3)){let rel=Math.atan2(P.vx,P.vz)-P.face;rel=((rel+PI)%(2*PI)+2*PI)%(2*PI)-PI;const ar=Math.abs(rel);
     if(A.back&&ar>2.2&&!P.crouch){tgtW.back=1;EMB.mode='back';A.back.timeScale=clamp(P.speed/1.3,.6,2.2)}
-    else if(A.side&&ar>1.05&&ar<=2.2&&P.speed<4.6&&!P.crouch){tgtW.side=1;EMB.mode='side';A.side.timeScale=(rel<0?1:-1)*clamp(P.speed/1.1,.6,2.2)}
     else if(P.speed>4){if(EMB.free&&A.runF)tgtW.runF=1;else tgtW.run=1}else tgtW.walk=1}
   const k=Math.min(1,dt*10);for(const n in A){W[n]+=(tgtW[n]-W[n])*k;A[n].weight=W[n]}
   {let rel=0;if(P.speed>.6){rel=Math.atan2(P.vx,P.vz)-P.face;rel=((rel+PI)%(2*PI)+2*PI)%(2*PI)-PI}const back=Math.abs(rel)>1.95;EMB.back=back;
