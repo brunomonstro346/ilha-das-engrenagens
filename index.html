@@ -83,7 +83,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #mEndTab .r{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;font-size:11px;padding:1px 6px;border-bottom:1px solid #ffffff14;text-align:center}#mEndTab .r span:first-child{text-align:left}#mEndTab .r.h{font-size:9.5px;opacity:.7}
 #mEnd button{margin:8px 4px 0;padding:9px 16px;border:0;border-radius:9px;font:700 13px 'Chakra Petch';background:#ffd24a;color:#2a1606;cursor:pointer}#mEnd button.g{background:#3a3f47;color:#fff}
 body.inarena #bMap,body.inarena #bInfo,body.inarena #bCar,body.inarena #bBoost,body.inarena #comp{display:none!important}
-body.inarena #bRgLobby{display:grid}
+body.inarena #bRgLobby,body.infront #bRgLobby{display:grid}body.infront #bMap{display:none!important}
+#frLoad{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:#0d0806e8;color:#ffd27a;font:700 15px 'Chakra Petch',sans-serif;text-align:center;padding:20px}
 body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:none!important}
 #ctl.dead .btn:not(.sq):not(#bRgLobby){display:none!important}
 
@@ -123,6 +124,7 @@ body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:non
 <div class="hud" id="cross"></div><div id="hitm" aria-hidden="true"></div><div id="rgPop" role="dialog"><b>CAMPO DE TIRO</b><span id="rgStats2"></span><button class="sbtn" id="rgReset">ZERAR PLACAR</button><button class="sbtn" id="rgHide">ESCONDER PLACAR</button><button class="sbtn" id="rgExit">VOLTAR AO LOBBY</button><button class="sbtn" id="rgClose">FECHAR</button></div>
 <div class="hud" id="comp"><div id="heading">N</div><div id="place">Área aberta</div></div>
 <div class="hud" id="toast"></div>
+<div id="frLoad"><div><b style="font-size:22px;letter-spacing:.1em">FRONTEIRA SOLAR</b><p id="frLoadT"></p></div></div>
 <div id="recDone"><div><b>GRAVAÇÃO PRONTA</b><video id="recVid" controls playsinline></video><div><a id="recSave" download>SALVAR VÍDEO</a><button id="recShare">COMPARTILHAR</button><button class="g" id="recClose">FECHAR</button></div><small id="recInfo" style="opacity:.7"></small></div></div>
 <div class="hud" id="bPick" role="button">PEGAR</div>
 <div class="hud" id="dbg"></div>
@@ -398,7 +400,22 @@ const LOCS=[
  {n:'ESTAÇÃO FERRUGEM',x:-400,z:20,r:82,h:8},{n:'CRATERA DO NÚCLEO',x:0,z:0,r:92,h:8,pr:125},{n:'VILA DO RELÓGIO',x:390,z:70,r:74,h:10},
  {n:'PÂNTANO DE ÓLEO',x:-320,z:350,r:82,h:3.2},{n:'MOINHOS DE COBRE',x:310,z:370,r:86,h:8},{n:'NOVA AURORA',x:-125,z:-165,r:96,h:9}];
 const LOC=n=>LOCS.find(l=>l.n===n);
-function edgeE(x,z){const a=Math.atan2(z,x);
+// ================= MAPA 2: FRONTEIRA SOLAR (ilha futurista no deserto) =================
+const FR={x:2200,z:0,R:380,loaded:false,loading:false};
+const FLOCS=[{n:'TORRE AURORA',x:0,z:0,r:78,h:4},{n:'USINA SOLAR',x:195,z:30,r:62,h:5},{n:'PORTO ORBITAL',x:10,z:215,r:72,h:3.5},{n:'OÁSIS AZUL',x:160,z:-180,r:62,h:2.6},{n:'MESAS VERMELHAS',x:-215,z:-20,r:85,h:6}].map(l=>Object.assign(l,{lx:l.x,lz:l.z,x:l.x+FR.x,z:l.z+FR.z}));
+const inFront=(x,z)=>x>1500;
+function HF(x,z){const lx=x-FR.x,lz=z-FR.z;let h=4+(fbm(lx*.012+40,lz*.012)-.5)*6+Math.abs(Math.sin(lx*.035+lz*.02+fbm(lx*.01,lz*.01)*4))*2.4;
+  h+=40*Math.exp(-((lx+215)**2+(lz+235)**2)/(2*70*70))*(.6+.8*fbm(lx*.04,lz*.04));
+  for(const l of FLOCS){const d=Math.hypot(x-l.x,z-l.z);if(d<l.r)h+=(l.h-h)*(1-smooth(l.r*.6,l.r,d))}
+  {const d=Math.hypot(lx-175,lz+195)+(vn(lx*.05,lz*.05)-.5)*6;if(d<40)h+=(-3-h)*(1-smooth(22,38,d))}
+  const c=smooth(.9,1,edgeE(x,z));return h*(1-c)-6*c}
+function frontCol(x,z,h){const lx=x-FR.x,lz=z-FR.z,n=fbm(lx*.05,lz*.05),n2=fbm(lx*.013+9,lz*.013);
+  let c=mix([.88+n*.06,.62+n*.06,.38+n*.04],[.78,.48,.3],smooth(.45,.7,n2)*.7);
+  if(h>16)c=mix(c,[.62,.44,.34],smooth(16,26,h));if(h>32)c=mix(c,[.92,.93,.96],smooth(32,40,h));
+  {const d=Math.hypot(lx-175,lz+195);if(d<52)c=mix(c,[.42,.62,.3],smooth(52,40,d)*(h>-.3?1:0))}
+  for(const l of FLOCS){const d=Math.hypot(x-l.x,z-l.z);if(d<l.r*.62)c=mix(c,[.74+n*.05,.7+n*.05,.64+n*.04],smooth(l.r*.62,l.r*.45,d)*(l.n==='MESAS VERMELHAS'?.2:.9))}
+  if(h<1.4&&h>-.6)c=mix(c,[.93,.8,.58],smooth(1.4,.4,h)*.8);return c}
+function edgeE(x,z){if(x>1500){x=(x-FR.x)*WR/FR.R;z=(z-FR.z)*WR/FR.R}const a=Math.atan2(z,x);
   return Math.cbrt(Math.pow(Math.abs(x)/WR,3)+Math.pow(Math.abs(z)/WR,3))+(vn(Math.cos(a)*3+20,Math.sin(a)*3+20)-.5)*.08+(vn(Math.cos(a)*9+7,Math.sin(a)*9)-.5)*.03}
 const blob=(x,z,cx,cz,r)=>1-smooth(r*.55,r,Math.hypot(x-cx,z-cz)+(fbm(x*.02+cx*.01,z*.02-cz*.01)-.5)*r*.4);
 const desertW=(x,z)=>blob(x,z,-390,40,310),badW=(x,z)=>blob(x,z,70,-390,250),swampW=(x,z)=>blob(x,z,-320,360,200);
@@ -429,7 +446,7 @@ const ROADS=[
 const SEGS=[];for(const r of ROADS)for(let i=0;i<r.length-1;i++)SEGS.push([r[i][0],r[i][1],r[i+1][0],r[i+1][1]]);
 function roadD(x,z){let m=1e9;for(const s of SEGS){if(Math.abs(x-(s[0]+s[2])/2)>Math.abs(s[2]-s[0])/2+12||Math.abs(z-(s[1]+s[3])/2)>Math.abs(s[3]-s[1])/2+12)continue;m=Math.min(m,segD(x,z,s))}return m}
 const RAILS=[[[-322,-262],[-350,-200],[-382,-140],[-408,-80],[-412,-30]]];
-function H(x,z){
+function H(x,z){if(x>1500)return HF(x,z);
   let h=baseH(x,z);
   for(const l of LOCS){const d=Math.hypot(x-l.x,z-l.z),r=l.pr||l.r*.92;if(d<r)h+=(l.h-h)*(1-smooth(r*.62,r,d))}
   {const cr=Math.hypot(x,z);h+=3.5*Math.exp(-(((cr-88)/10)**2))-7.5*(1-smooth(34,80,cr))}
@@ -1052,6 +1069,26 @@ ARN.b0=boxes.length;
     {x1:-5,z1:43.4,x2:5,z2:44.6,t:'A'},{x1:-14.6,z1:47,x2:-13.4,z2:52,t:'A'},{x1:13.4,z1:47,x2:14.6,z2:52,t:'A'}];
 }
 ARN.b1=boxes.length;
+// ---------- Fronteira Solar: chão, lago, praça, ruas e pista de pouso ----------
+{const S_=840,N=280,g=new THREE.PlaneGeometry(S_,S_,N,N);g.rotateX(-PI/2);g.translate(FR.x,0,FR.z);const p=g.attributes.position,cols=new Float32Array(p.count*3);
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=HF(x,z);p.setY(i,h);const c=frontCol(x,z,h);cols[i*3]=c[0];cols[i*3+1]=c[1];cols[i*3+2]=c[2]}
+  g.setAttribute('color',new THREE.BufferAttribute(cols,3));g.computeVertexNormals();const tm=new THREE.MeshLambertMaterial({vertexColors:true});addGrain(tm,1.1);
+  const t=new THREE.Mesh(g,tm);t.receiveShadow=true;scene.add(t);FR.terrain=t;
+  const lg=new THREE.CircleGeometry(44,48);lg.rotateX(-PI/2);const n=lg.attributes.position.count;lg.setAttribute('shallow',new THREE.BufferAttribute(new Float32Array(n).fill(.75),1));lg.setAttribute('mud',new THREE.BufferAttribute(new Float32Array(n),1));
+  const lake=new THREE.Mesh(lg,seaMat);lake.position.set(FR.x+175,.02,FR.z-195);scene.add(lake)}
+{const at=(lx,lz,ry=0,dy=0)=>K(FR.x+lx,FR.z+lz,ry,dy),ASF=0x34363a,LINE=0xf2c21b,CYAN=0x3fe6ff,STN=0xcfc6b8;
+  // praça da torre e anel de ruas
+  {const k=at(0,0);k.c(0,.02,0,18,.12,STN,{seg:40,solid:false,vary:false}).c(0,.14,0,18.4,.06,CYAN,{seg:40,glow:1,solid:false});
+    for(let i=0;i<36;i++){const a=i/36*PI*2,r=29;k.bc(Math.cos(a)*r,.05,Math.sin(a)*r,5.6,.08,9,ASF,{ry:-a,solid:false,vary:false});if(i%2===0)k.bc(Math.cos(a)*r,.1,Math.sin(a)*r,2.2,.02,.2,LINE,{ry:-a,solid:false,vary:false})}}
+  for(const [x,z,w,d] of [[0,-78,10,90],[0,78,10,90],[-78,0,90,10],[78,0,90,10]]){const k=at(x,z);k.b(0,.04,0,w,.08,d,ASF,{solid:false,vary:false});
+    const hz=w>d,L=hz?w:d;for(let i=-L/2+2;i<L/2;i+=5){const kk=at(hz?x+i:x,hz?z:z+i);kk.b(0,.1,0,hz?2.4:.2,.02,hz?.2:2.4,LINE,{solid:false,vary:false})}
+    for(const s of [-1,1]){const kk=at(hz?x:x+s*5.4,hz?z+s*5.4:z);kk.b(0,.1,0,hz?L:.25,.03,hz?.25:L,CYAN,{glow:1,solid:false})}}
+  // pista do porto orbital
+  {const k=at(10,185);k.c(0,0,0,16,.35,0x8a8f96,{seg:36}).c(0,.36,0,15.2,.04,0x5a6068,{seg:36,solid:false}).c(0,.4,0,15.6,.05,LINE,{seg:36,solid:false});
+    k.b(-3,.42,0,1.2,.03,8,0xf2f2f2,{solid:false}).b(3,.42,0,1.2,.03,8,0xf2f2f2,{solid:false}).b(0,.42,0,5,.03,1.2,0xf2f2f2,{solid:false});for(let i=0;i<12;i++){const a=i/12*PI*2;k.b(Math.cos(a)*14.6,.36,Math.sin(a)*14.6,.5,.12,.5,CYAN,{glow:1,solid:false})}}
+  // cercas da usina
+  for(const [x,z,len,hz] of [[195,-10,70,1],[195,70,70,1],[160,30,80,0],[230,30,80,0]]){const k=at(x,z,hz?0:PI/2);k.b(0,0,0,len,1.4,.15,0x9aa3a8,{solid:false});for(let i=-len/2;i<=len/2;i+=4)k.b(i,0,0,.2,1.6,.2,0x5a6266)}
+}
 function rangeSign(t,x,y,z,s){const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');g.fillStyle='#f2c21b';g.fillRect(0,0,256,96);g.fillStyle='#1c1c1f';g.font='bold 62px Chakra Petch,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,52);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(2.4*s,.9*s),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(x,y,z);scene.add(m);return m}
 for(const d of [15,30,50,80,120])for(const sx of [-1,1])rangeSign(d+' m',RG.x+sx*69,RG.y+3.55,RG.z+48-d+.12,1);
@@ -1111,7 +1148,7 @@ function explode(p){for(let i=0;i<14;i++)emit('fire',p.x+(Math.random()-.5)*2,p.
   for(const d of DUM){if(d.dead)continue;const dd=Math.hypot(d.g.position.x-p.x,d.z-p.z);if(dd<7){const v=110*(1-dd/7);let sh=Math.min(d.sh,v);d.sh-=sh;d.hp-=v-sh;RG.dmg+=v;dmgNum(new V3(d.g.position.x,RG.y+2,d.z),v,false,sh>0);if(d.hp<=0)d.dead=2.2}}
   for(const t of TGT){const c=t.box.getCenter(_v2);if(c.distanceTo(p)<5){t.flip=1;const v=110*(1-c.distanceTo(p)/5);RG.dmg+=v;dmgNum(c,v,false)}}}
 const SHAKE={t:0};
-function toLobby(){leaveMatch();if(P.car)exitVeh();aiming=false;firing=false;running=false;$('rgPop').classList.remove('on');closeBag();document.body.classList.remove('inrange');RG.on=false;teleport(4,-128,PI);$('ctl').classList.remove('on');showLobby();for(const n in SND.lp)loopV(n,0)}
+function toLobby(){leaveMatch();document.body.classList.remove('infront');if(P.car)exitVeh();aiming=false;firing=false;running=false;$('rgPop').classList.remove('on');closeBag();document.body.classList.remove('inrange');RG.on=false;teleport(4,-128,PI);$('ctl').classList.remove('on');showLobby();for(const n in SND.lp)loopV(n,0)}
 function enterRange(){INV.ammo={leve:240,pesada:240,energia:240,precisao:120};INV.gren=4;INV.sering=3;INV.cel=3;teleport(RG.x,RG.z+80,PI);camYaw=PI;RG.dmg=0;RG.hits=0;RG.shots=0;updInvHud();toastMsg('Campo de tiro · pegue armas e itens nas bancadas')}
 
 // lotes → malhas
@@ -2146,7 +2183,7 @@ function hud(dt){
   if(DROP.mode)dropHud();
   {const s=curW();$('an').textContent=reload>0?'…':s?s.mag:'–'}{const hb=$('healBar');hb.classList.toggle('on',healT>0);if(healT>0){$('healF').style.width=(100*(1-healT/HEAL[healItem].t))+'%';$('healTx').textContent='Usando '+({sering:'seringa',kit:'kit médico',cel:'célula de escudo',bat:'bateria de escudo'})[healItem]}}{const lb=P.canClimb&&!P.climb&&!P.hop&&S.climbMode==='trad'&&P.canClimb!=='hop'?(P.canClimb==='climb'?'ESCALAR':'SALTAR'):'PULAR';const bj=$('bJump');if(bj.textContent!==lb)bj.textContent=lb}
   const hd=((Math.atan2(Math.sin(camYaw),-Math.cos(camYaw))*180/PI)+360)%360;$('heading').textContent=HEADS[Math.round(hd/45)%8]+' · '+Math.round(hd)+'°';
-  let loc='';for(const l of LOCS)if(Math.hypot(P.x-l.x,P.z-l.z)<l.r){loc=l.n;break}
+  let loc='';for(const l of (P.x>1500?FLOCS:LOCS))if(Math.hypot(P.x-l.x,P.z-l.z)<l.r){loc=l.n;break}
   $('place').textContent=loc||'Área aberta';
   if(loc&&loc!==lastLoc&&!DROP.mode){const tt=$('toast');tt.textContent=loc;tt.className='hud on';toastT=2.5}
   lastLoc=loc;if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').className='hud'}
@@ -2468,6 +2505,58 @@ function arenaTick(dt){const m=ARN.match;if(!m)return;
   if(NET.on){NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=.1;NET.send('st',{id:NET.id,name:PROF.name,x:P.x-ARN.x,z:P.z-ARN.z,f:P.face,hp:INV.hp,sh:INV.sh,a:!P.dead})}}
   hudMatch()}
 
+// ---------- Fronteira Solar: modelos 3D do Meshy (carregados só quando o mapa é escolhido) ----------
+const FMOD={spire:['Aether_Spire',34],hub:['Solar_Arcade_Hub',9],sta:['Neon_Solar_Station',9.5],hangar:['Modular_Spaceport_Hangar',9],stop:['Aqua_Transit_Haven',3.2],
+  mesa:['Desert_Mesa_Haven',10],palm:['Cyber_Palm',7.5],hauler:['Hover_Hauler',3.6],dish:['Luminous_Signal_Dish',10],bench:['Luminous_Wave_Bench',.95],cargo:['Neon_Cargo_Stack',2.6],
+  board:['Neon_Cube_Portal',4],tank:['Neon_Fusion_Tank',8],barr:['Neon_Hazard_Barricade',1.15],beacon:['Neon_Power_Beacon',22],crate:['Neon_Power_Crate',.85],lamp:['Neon_Sentinel',5.5],
+  solar:['Solar_Array_Station',4.5],gen:['Solar_Pulse_Generator',2.6],drone:['Yellow_Halo_Cargo_Drone',1.6]};
+function frontLayout(){const L=[],add=(m,x,z,ry=0,s=1)=>L.push([m,x,z,ry,s]),face=(x,z)=>Math.atan2(-x,-z),r=mulberry(909);
+  // TORRE AURORA
+  add('spire',0,0,0);
+  for(let i=0;i<8;i++){const a=PI/8+i*PI/4,R=52,x=Math.sin(a)*R,z=Math.cos(a)*R;add(i%2?'sta':'hub',x,z,face(x,z))}
+  for(let i=0;i<12;i++){const a=i/12*PI*2;add('lamp',Math.sin(a)*21,Math.cos(a)*21,a+PI)}
+  for(let i=0;i<8;i++){const a=PI/8+i*PI/4;add('palm',Math.sin(a)*35,Math.cos(a)*35,r()*6)}
+  for(let i=0;i<4;i++){const a=PI/4+i*PI/2,x=Math.sin(a)*24,z=Math.cos(a)*24;add('bench',x,z,face(x,z)+PI)}
+  for(const [x,z,ry] of [[9,40,PI/2],[-9,-40,-PI/2],[40,-9,PI],[-40,9,0]])add('stop',x,z,ry);
+  for(const [x,z,ry] of [[-9,42,PI/2],[9,-42,-PI/2],[42,9,PI],[-42,-9,0]])add('board',x,z,ry);
+  for(const [x,z] of [[-8,100],[8,110],[-8,-100],[8,-110],[100,8],[110,-8],[-100,-8],[-110,8]])add('lamp',x,z,x>0||z>0?PI:0);
+  for(const [m,x,z] of [['cargo',30,70],['crate',26,74],['barr',-22,66],['barr',66,-24],['cargo',-70,30],['crate',-66,36],['gen',64,-40],['tank',-60,-62],['crate',-56,-58],['barr',-70,-28],['cargo',70,40],['drone',36,-70],['hauler',-38,74]])add(m,x,z,r()*6);
+  // linha de torres de energia até a usina
+  for(let x=95;x<=165;x+=35)add('beacon',x,-14,PI/2);
+  // USINA SOLAR
+  for(let i=0;i<5;i++)for(let j=0;j<3;j++)add('solar',170+i*11,8+j*14,0);
+  for(const [x,z] of [[175,58],[195,58],[215,58]])add('tank',x,z,r()*6);for(const [x,z] of [[222,10],[222,22],[166,50]])add('gen',x,z,PI/2);add('dish',215,-2,-.6);add('crate',200,50,.3);add('cargo',182,52,1.2);
+  // PORTO ORBITAL
+  for(const x of [-34,0,34])add('hangar',x+10,238,PI);for(const [x,z] of [[4,182],[18,190],[10,198]])add('drone',x,z,r()*6);add('hauler',-22,200,.4);add('hauler',44,196,-.5);add('dish',62,215,-1.1);
+  for(const [x,z] of [[-30,175],[-26,168],[50,170],[56,176]])add('cargo',x,z,r()*6);for(const [x,z] of [[-12,160],[32,160]])add('barr',x,z,0);add('tank',-48,222,0);add('gen',66,236,PI);
+  // OÁSIS AZUL
+  for(let i=0;i<14;i++){const a=i/14*PI*2,R=46+r()*8;add('palm',175+Math.sin(a)*R,-195+Math.cos(a)*R,r()*6,.9+r()*.3)}
+  add('hub',128,-148,face(128-175,-148+195));add('stop',150,-140,PI*.9);for(const [x,z] of [[140,-170],[150,-215],[200,-160]])add('bench',x,z,face(x-175,z+195));for(const [x,z] of [[136,-160],[205,-150],[215,-215]])add('lamp',x,z,r()*6);
+  // MESAS VERMELHAS e rochas no deserto
+  for(const [x,z,s] of [[-215,-20,1.4],[-250,40,1],[-185,-70,1.1],[-245,-85,.8],[-180,45,.7],[-120,150,.9],[-90,-200,1],[110,120,.8],[250,-80,.9],[-30,-290,1.2],[270,150,.7],[-300,120,.9]])add('mesa',x,z,r()*6,s);
+  // cobertura espalhada no deserto
+  for(let i=0;i<36;i++){const a=r()*PI*2,R=90+r()*240,x=Math.cos(a)*R,z=Math.sin(a)*R;if(FLOCS.some(l=>Math.hypot(l.lx-x,l.lz-z)<l.r*.8))continue;add(['barr','crate','cargo','barr','gen'][i%5],x,z,r()*6)}
+  return L}
+const _fm=new THREE.Matrix4(),_fq=new THREE.Quaternion(),_fs=new V3(),_fp=new V3(),_fe=new THREE.Euler();
+async function loadFront(onProg){if(FR.loaded)return true;if(FR.loading)return false;FR.loading=true;
+  const L=frontLayout(),need=[...new Set(L.map(e=>e[0]))],loader=new THREE.GLTFLoader(),MD={};let done=0;
+  const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
+  await Promise.all(need.map(k=>Promise.all([new Promise((ok,er)=>loader.load('fs/'+FMOD[k][0]+'.glb',ok,undefined,er)),get('fs/'+FMOD[k][0]+'.col.json')]).then(([g,c])=>{
+    let mesh=null;g.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});const m=mesh.material;if(m.map){m.map.encoding=THREE.LinearEncoding;m.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());m.map.needsUpdate=true}
+    m.metalness=0;m.roughness=.72;m.side=THREE.FrontSide;m.needsUpdate=true;MD[k]={geo:mesh.geometry,mat:m,col:c,s:FMOD[k][1]/(c.max[1]-c.min[1])};done++;if(onProg)onProg(done/need.length)})));
+  const grp=new THREE.Group();scene.add(grp);FR.grp=grp;
+  for(const [k,lx,lz,ry,sc] of L){const M=MD[k],s=M.s*sc,x=FR.x+lx,z=FR.z+lz,y=groundAt(x,z,99)-M.col.min[1]*s-.05;
+    const o=new THREE.Mesh(M.geo,M.mat);o.position.set(x,y,z);o.rotation.y=ry;o.scale.setScalar(s);const big=M.s*sc*(M.col.max[1]-M.col.min[1])>3;o.castShadow=big;o.receiveShadow=true;o.matrixAutoUpdate=false;o.updateMatrix();grp.add(o);
+    const cs=Math.cos(ry),sn=Math.sin(ry);for(const [x0,x1,z0,z1,y0,y1] of M.col.cells){if((y1-y0)*s<.12&&y0*s-M.col.min[1]*s<.3)continue;let ax=1e9,bx=-1e9,az=1e9,bz=-1e9;
+      for(const [px,pz] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]]){const wx=x+(px*cs+pz*sn)*s,wz=z+(-px*sn+pz*cs)*s;ax=Math.min(ax,wx);bx=Math.max(bx,wx);az=Math.min(az,wz);bz=Math.max(bz,wz)}
+      addCol(new THREE.Box3(new V3(ax,y+y0*s,az),new V3(bx,y+y1*s,bz)))}}
+  // itens no chão das áreas
+  {const r=mulberry(515);for(const l of FLOCS){let n=0;for(let t=0;t<400&&n<26;t++){const a=r()*PI*2,d=Math.sqrt(r())*l.r*.85,x=l.x+Math.cos(a)*d,z=l.z+Math.sin(a)*d,h=groundAt(x,z,40);if(h<.5||blocked(x,z,h,1.4))continue;spawnItem(randItem(r),x,z,h);n++}}}
+  FR.loaded=true;FR.loading=false;return true}
+function enterFront(){const t=$('frLoad');t.style.display='grid';$('frLoadT').textContent='Carregando a Fronteira Solar… 0%';
+  loadFront(p=>{$('frLoadT').textContent='Carregando a Fronteira Solar… '+Math.round(p*100)+'%'}).then(ok=>{t.style.display='none';if(!ok)return;
+    enterGame.drop=false;enterGame();teleport(FR.x+6,FR.z+34,0);document.body.classList.add('infront');toastMsg('FRONTEIRA SOLAR · mapa em construção: Torre Aurora, Usina Solar, Porto Orbital, Oásis Azul e Mesas Vermelhas')})
+  .catch(e=>{console.error(e);$('frLoadT').textContent='Não consegui carregar os modelos. Confira a internet e tente de novo.';setTimeout(()=>{t.style.display='none';FR.loading=false},2600)})}
 // ================= VEÍCULOS (buggy flutuante) =================
 const VEH=[],VS=1.9;blocked.V=VEH;let VMODEL=null;
 function vehSpawns(){const out=[];seed=919;
@@ -2684,6 +2773,7 @@ const LB_MODES=[{id:'4x4',n:'MATA-MATA 4x4',d:'Rodadas · o esquadrão eliminado
   {id:'1x1',n:'DUELO 1x1',d:'Você contra uma Ember · vence quem fizer 3',c:'#c03aff',ic:'one'},
   {id:'br',n:'ILHA · SALTAR DA NAVE',d:'Escolha onde pousar e explore as 8 cidades',c:'#2fb56a',ic:'ship'},
   {id:'exp',n:'EXPLORAR A ILHA',d:'Comece direto no chão, sem a nave',c:'#8a6a3a',ic:'map'},
+  {id:'front',n:'FRONTEIRA SOLAR',d:'Mapa novo futurista · explorar (em construção)',tag:'MAPA NOVO',c:'#ff9a1a',ic:'map'},
   {id:'treino',n:'TREINO',d:'Campo de tiro com todas as armas e miras',c:'#5a6270',ic:'tgt'}];
 const LB_IC={sq:'<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="8" r="3.2"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6zM10 20c0-4 3-6 6-6s6 2 6 6z"/></svg>',
   one:'<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 4-8 8-8s8 3 8 8z"/></svg>',
@@ -2727,6 +2817,7 @@ function lobbyTick(dt){ARN_FX.stage.visible=true;document.body.classList.add('lo
   if(!LOBBY.av&&++LOBBY.frames>25)snapAvatar();else if(LOBBY.av!==null&&!LBX.thumbs&&++LBX.snapN>6)lobbyThumbs()}
 function lobbyPlay(){document.body.classList.remove('lobby');lobbySky(false);if($('play').disabled){toastMsg('Ainda carregando…');return}const md=LOBBY.sel;
   if(MODES[md]){if(!EMB.ok){toastMsg('A personagem ainda está carregando');return}LOBBY.on=false;ARN_FX.stage.visible=false;enterGame.drop=false;enterGame();startMatch(md);return}
+  if(md==='front'){LOBBY.on=false;ARN_FX.stage.visible=false;enterFront();return}
   LOBBY.on=false;ARN_FX.stage.visible=false;teleport(4,-128,PI);if(md==='br')$('playDrop').click();else if(md==='treino')$('playRange').click();else $('play').click()}
 function showLobby(){LOBBY.on=true;$('menu').style.display='';renderLobby()}
 $('lbPlay').addEventListener('click',lobbyPlay);
@@ -2767,7 +2858,7 @@ function snapThumb(p,t,fov,hide){const W=renderer.domElement.width,Hh=renderer.d
   scene.fog.far=ff;scene.fog.near=fn;EMB.holder.visible=hv;ARN_FX.stage.visible=true;CHUNKS.cT=0;try{return cv.toDataURL('image/jpeg',.8)}catch(e){return ''}}
 function lobbyThumbs(){const X=ARN.x,Y=ARN.y,Z=ARN.z,A=LOC('NOVA AURORA'),T={};lobbySky(false);
   T['4x4']=snapThumb([X+48,Y+40,Z+72],[X,Y,Z],48,1);T['5x5']=snapThumb([X-74,Y+30,Z+6],[X,Y+2,Z-4],48,1);T['1x1']=snapThumb([X+9,Y+3.5,Z+26],[X,Y+7,Z-6],55,1);
-  T['br']=snapThumb([60,420,620],[0,0,-40],50,1);T['exp']=snapThumb([A.x+70,A.h+55,A.z+95],[A.x,A.h+4,A.z],50,1);T['treino']=snapThumb([RG.x+20,RG.y+12,RG.z+96],[RG.x,RG.y+2,RG.z+30],52,1);
+  T['br']=snapThumb([60,420,620],[0,0,-40],50,1);T['exp']=snapThumb([A.x+70,A.h+55,A.z+95],[A.x,A.h+4,A.z],50,1);T['front']='fs/thumb.jpg';T['treino']=snapThumb([RG.x+20,RG.y+12,RG.z+96],[RG.x,RG.y+2,RG.z+30],52,1);
   lobbySky(true);LBX.thumbs=T;renderLobby()}
 
 // ================= LAÇO =================
