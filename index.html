@@ -2182,7 +2182,7 @@ function step(dt){
       if(S.moveStyle!=='livre'&&mag>.08){const lat=Math.abs(ix)/(Math.hypot(ix,iy)||1);if(iy<.35)spd=Math.min(spd,2.2);else spd*=1-.25*lat}if(aiming)spd=Math.min(spd,2.6);if(P.crouch)spd=Math.min(spd,mag>.62?2.6:1.8);if(P.swim){spd=mag>.08?(mag>.62||P.sprint?4.4:2.8):0;if(P.speed>1&&Math.random()<dt*10)emit('dust',P.x+Math.sin(P.face)*.8,-.05,P.z+Math.cos(P.face)*.8)}else if(P.y<-.4&&H(P.x,P.z)<-.6){spd*=.55;if(P.speed>1&&Math.random()<.3)emit('dust',P.x,-.05,P.z)}if(iy<-.5&&Math.abs(ix)<.75)spd=Math.min(spd,4.2);
       const acc=(spd>0?38:30)*dt;P.vx+=clamp(wx*spd-P.vx,-acc,acc);P.vz+=clamp(wz*spd-P.vz,-acc,acc);
       const crM=P.crouch&&mag>.08&&!aiming&&P.aimT<=0&&!firing;
-      if(crM){const mv=Math.atan2(wx,wz);P.face=turnTo(P.face,mv,dt*10);camFollow(mv,dt)}
+      if(crM){const mv=Math.atan2(wx,wz);P.face=turnTo(P.face,mv,dt*10)}
       else if(aiming||P.aimT>0||firing||S.moveStyle!=='livre')P.face=turnTo(P.face,camYaw,dt*14);
       else if(mag>.08){const mv=Math.atan2(wx,wz),rb=((mv-camYaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;if(Math.abs(rb)>1.95)P.face=turnTo(P.face,camYaw,dt*14);else{P.face=turnTo(P.face,mv,dt*12);camFollow(mv,dt)}}
     }else if(mag>.08){const jo=P.jetHold&&P.fuel>0,sp0=Math.max(Math.hypot(P.vx,P.vz)-(Math.hypot(P.vx,P.vz)>8?5*dt:0),jo?8:3);P.vx+=wx*(jo?18:7)*dt;P.vz+=wz*(jo?18:7)*dt;const sp1=Math.hypot(P.vx,P.vz);if(sp1>sp0){P.vx*=sp0/sp1;P.vz*=sp0/sp1}
