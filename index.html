@@ -2541,7 +2541,7 @@ const _fm=new THREE.Matrix4(),_fq=new THREE.Quaternion(),_fs=new V3(),_fp=new V3
 async function loadFront(onProg){if(FR.loaded)return true;if(FR.loading)return false;FR.loading=true;
   const L=frontLayout(),need=[...new Set(L.map(e=>e[0]))],loader=new THREE.GLTFLoader(),MD={};let done=0;
   const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
-  await Promise.all(need.map(k=>Promise.all([new Promise((ok,er)=>loader.load('fs/'+FMOD[k][0]+'.glb',ok,undefined,er)),get('fs/'+FMOD[k][0]+'.col.json')]).then(([g,c])=>{
+  await Promise.all(need.map(k=>Promise.all([new Promise((ok,er)=>loader.load('fs/'+FMOD[k][0]+'.json',ok,undefined,er)),get('fs/'+FMOD[k][0]+'.col.json')]).then(([g,c])=>{
     let mesh=null;g.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});const m=mesh.material;if(m.map){m.map.encoding=THREE.LinearEncoding;m.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());m.map.needsUpdate=true}
     m.metalness=0;m.roughness=.72;m.side=THREE.FrontSide;m.needsUpdate=true;MD[k]={geo:mesh.geometry,mat:m,col:c,s:FMOD[k][1]/(c.max[1]-c.min[1])};done++;if(onProg)onProg(done/need.length)})));
   const grp=new THREE.Group();scene.add(grp);FR.grp=grp;
