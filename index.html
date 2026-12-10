@@ -1558,7 +1558,7 @@ function updEmber(dt){
   const k=Math.min(1,dt*10);for(const n in A){W[n]+=(tgtW[n]-W[n])*k;A[n].weight=W[n]}
   {let rel=0;if(P.speed>.6){rel=Math.atan2(P.vx,P.vz)-P.face;rel=((rel+PI)%(2*PI)+2*PI)%(2*PI)-PI}const back=Math.abs(rel)>1.95;EMB.back=back;
    const r2=back?(((rel-PI)+PI)%(2*PI)+2*PI)%(2*PI)-PI:rel;EMB.hipY=(EMB.hipY||0)+(clamp(r2,-1.15,1.15)*(P.speed>.6&&!EMB.mode?1:0)-(EMB.hipY||0))*Math.min(1,dt*10);
-   const sg=back?-1:1;if(A.run)A.run.timeScale=sg*clamp(P.speed/5.2,.6,1.6);if(A.walk)A.walk.timeScale=sg*clamp(P.speed/1.6,.6,2);if(A.runF)A.runF.timeScale=clamp(P.speed/6.4,.75,1.3)}
+   const sg=back?-1:1;if(A.run)A.run.timeScale=sg*clamp(P.speed/5.2,.6,1.6);if(A.walk)A.walk.timeScale=sg*clamp(P.speed/1.6,.6,2);if(A.runF)A.runF.timeScale=clamp(P.speed/5.8,.75,1.45)}
   EMB.slideW+=((P.slide>0?1:0)-EMB.slideW)*Math.min(1,dt*(P.slide>0?16:8));EMB.airW+=((!P.ground&&P.slide<=0&&!P.climb?1:0)-EMB.airW)*Math.min(1,dt*10);EMB.climbW=(EMB.climbW||0)+((P.climb?1:0)-(EMB.climbW||0))*Math.min(1,dt*14);
   if(P.slide>0)EMB.side=P.slideSide;
   const sw=EMB.slideW,s=EMB.side,b=EMB.B,aw=EMB.airW;
@@ -1626,8 +1626,8 @@ function updEmber(dt){
      const lean=(.07*spd+.006*EMB.acc)*g,tw=Math.sin(ph)*.09*spd*g,roll=clamp(-EMB.turn*.06*spd,-.16,.16),br=Math.sin(now*.0021)*.018*(1-spd);
      rotM(b.Spine,BX,lean+br+.18*EMB.land);rotM(b.Spine1,BY,tw);rotM(b.Spine,BZ,roll);rotM(b.Head,BX,-lean*.6-.12*EMB.land);rotM(b.Head,BY,-tw*.7);
      if(EMB.land>.01)h.position.y-=.1*EMB.land*EMB.land}}
-  if(aw>.01&&!DROP.mode&&cw<.5&&EMB.free){const jt=P.jetHold&&P.fuel>0,f=jt?1.9:1.35,ph=now/1000*2*PI*f,am=jt?.55:.75,up=jt?.25:0;
-    for(const [sd,sg] of [['Left',1],['Right',-1]]){const a=Math.sin(ph)*sg;aimBone(b[sd+'Arm'],b[sd+'ForeArm'],[(.28+up*.5)*sg,-.72+up,a*am*1.5],aw);aimBone(b[sd+'ForeArm'],b[sd+'Hand'],[.1*sg,.1+a*.35,1],aw)}h.updateMatrixWorld(true)}
+  if(aw>.01&&!DROP.mode&&cw<.5&&EMB.free){const jt=P.jetHold&&P.fuel>0,vy=clamp(P.vy/8,-1,1),o=jt?.5:.34,lift=jt?.05:clamp(-vy*.25,-.15,.2),br=Math.sin(now*.003)*.02;
+    for(const [sd,sg] of [['Left',1],['Right',-1]]){aimBone(b[sd+'Arm'],b[sd+'ForeArm'],[o*sg,-.85+lift,jt?-.12:.06+br*sg],aw);aimBone(b[sd+'ForeArm'],b[sd+'Hand'],[(o*.55)*sg,-.55+lift,.45],aw)}h.updateMatrixWorld(true)}
   EMB.spr=(EMB.spr||0)+(((P.ground&&P.speed>4.6)?1:0)-(EMB.spr||0))*Math.min(1,dt*6);
   if(!DROP.mode)holdGun(dt,cw);
 }
@@ -2178,11 +2178,11 @@ function step(dt){
     }else if(P.ground){
       if(P.swim){if(!P.hol){P.hol=true;$('bHolster').textContent='SACAR'}aiming=false;if(P.crouch)setCrouch(false)}
       if(P.sprint&&mag<.08){P.sprint=false;$('bSprint').classList.remove('lock')}if(P.crouch&&P.sprint)setCrouch(false);
-      let spd=mag>.08?((mag>.62||P.sprint)?(P.hol&&(EMB.hT||0)>.9?6.9:6.4):2.3+mag*1.5):0;
+      let spd=mag>.08?((mag>.62||P.sprint)?(P.hol&&(EMB.hT||0)>.9?7.8:7.3):2.3+mag*1.5):0;
       if(S.moveStyle!=='livre'&&mag>.08){const lat=Math.abs(ix)/(Math.hypot(ix,iy)||1);if(iy<.35)spd=Math.min(spd,2.2);else spd*=1-.25*lat}if(aiming)spd=Math.min(spd,2.6);if(P.crouch)spd=Math.min(spd,mag>.62?2.6:1.8);if(P.swim){spd=mag>.08?(mag>.62||P.sprint?4.4:2.8):0;if(P.speed>1&&Math.random()<dt*10)emit('dust',P.x+Math.sin(P.face)*.8,-.05,P.z+Math.cos(P.face)*.8)}else if(P.y<-.4&&H(P.x,P.z)<-.6){spd*=.55;if(P.speed>1&&Math.random()<.3)emit('dust',P.x,-.05,P.z)}if(iy<-.5&&Math.abs(ix)<.75)spd=Math.min(spd,4.2);
       const acc=(spd>0?38:30)*dt;P.vx+=clamp(wx*spd-P.vx,-acc,acc);P.vz+=clamp(wz*spd-P.vz,-acc,acc);
       const crM=P.crouch&&mag>.08&&!aiming&&P.aimT<=0&&!firing;
-      if(crM){const mv=Math.atan2(wx,wz);P.face=turnTo(P.face,mv,dt*10)}
+      if(crM){const mv=Math.atan2(wx,wz);P.face=turnTo(P.face,mv,dt*10);camFollow(mv,dt)}
       else if(aiming||P.aimT>0||firing||S.moveStyle!=='livre')P.face=turnTo(P.face,camYaw,dt*14);
       else if(mag>.08){const mv=Math.atan2(wx,wz),rb=((mv-camYaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;if(Math.abs(rb)>1.95)P.face=turnTo(P.face,camYaw,dt*14);else{P.face=turnTo(P.face,mv,dt*12);camFollow(mv,dt)}}
     }else if(mag>.08){const jo=P.jetHold&&P.fuel>0,sp0=Math.max(Math.hypot(P.vx,P.vz)-(Math.hypot(P.vx,P.vz)>8?5*dt:0),jo?8:3);P.vx+=wx*(jo?18:7)*dt;P.vz+=wz*(jo?18:7)*dt;const sp1=Math.hypot(P.vx,P.vz);if(sp1>sp0){P.vx*=sp0/sp1;P.vz*=sp0/sp1}
