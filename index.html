@@ -401,19 +401,35 @@ const LOCS=[
  {n:'PÂNTANO DE ÓLEO',x:-320,z:350,r:82,h:3.2},{n:'MOINHOS DE COBRE',x:310,z:370,r:86,h:8},{n:'NOVA AURORA',x:-125,z:-165,r:96,h:9}];
 const LOC=n=>LOCS.find(l=>l.n===n);
 // ================= MAPA 2: FRONTEIRA SOLAR (ilha futurista no deserto) =================
-const FR={x:2200,z:0,R:380,loaded:false,loading:false};
-const FLOCS=[{n:'TORRE AURORA',x:0,z:0,r:78,h:4},{n:'USINA SOLAR',x:195,z:30,r:62,h:5},{n:'PORTO ORBITAL',x:10,z:215,r:72,h:3.5},{n:'OÁSIS AZUL',x:160,z:-180,r:62,h:2.6},{n:'MESAS VERMELHAS',x:-215,z:-20,r:85,h:6}].map(l=>Object.assign(l,{lx:l.x,lz:l.z,x:l.x+FR.x,z:l.z+FR.z}));
+const FR={x:2200,z:0,R:430,loaded:false,loading:false};
+const FLOCS=[{n:'TORRE AURORA',x:70,z:-10,r:80,h:4.5},{n:'BAIRRO CENTRAL',x:-70,z:-105,r:62,h:4.5},{n:'PORTO ORBITAL',x:260,z:-190,r:105,h:4.5},{n:'DISTRITO NEON',x:255,z:110,r:78,h:4.5},
+  {n:'VILA OÁSIS',x:40,z:250,r:70,h:3},{n:'USINA SOLAR',x:-185,z:205,r:85,h:4.5},{n:'FERRO-VELHO DOS ROBÔS',x:-305,z:35,r:62,h:4.5},{n:'CÚPULAS VERDES',x:-265,z:-170,r:72,h:5},{n:'BASE POLAR',x:-55,z:-262,r:58,h:12}]
+  .map(l=>Object.assign(l,{lx:l.x,lz:l.z,x:l.x+FR.x,z:l.z+FR.z}));
+const FRIV=[[[-150,-300],[-150,-160],[-125,-50],[-85,75],[-25,175],[20,235]],[[120,-300],[165,-160],[175,-80],[215,-35],[330,10],[460,30]]];
+const FROAD=[[[70,-10],[160,-110],[255,-195]],[[70,-10],[170,60],[255,110]],[[70,-10],[60,120],[45,212]],[[70,-10],[-60,80],[-185,205]],[[70,-10],[-100,15],[-305,35]],
+  [[70,-10],[-70,-105],[-55,-245]],[[-70,-105],[-180,-150],[-265,-170]]];
+const FRSEG=[];for(const r of FROAD)for(let i=0;i<r.length-1;i++)FRSEG.push([r[i][0],r[i][1],r[i+1][0],r[i+1][1]]);
+const FRSEGR=[];for(const r of FRIV)for(let i=0;i<r.length-1;i++)FRSEGR.push([r[i][0],r[i][1],r[i+1][0],r[i+1][1]]);
 const inFront=(x,z)=>x>1500;
+function frRoadD(lx,lz){let m=1e9;for(const s of FRSEG)m=Math.min(m,segD(lx,lz,s));return m}
+function frRivD(lx,lz){let m=1e9;for(const s of FRSEGR)m=Math.min(m,segD(lx,lz,s));return m}
 function HF(x,z){const lx=x-FR.x,lz=z-FR.z;let h=4+(fbm(lx*.012+40,lz*.012)-.5)*6+Math.abs(Math.sin(lx*.035+lz*.02+fbm(lx*.01,lz*.01)*4))*2.4;
-  h+=40*Math.exp(-((lx+215)**2+(lz+235)**2)/(2*70*70))*(.6+.8*fbm(lx*.04,lz*.04));
-  for(const l of FLOCS){const d=Math.hypot(x-l.x,z-l.z);if(d<l.r)h+=(l.h-h)*(1-smooth(l.r*.6,l.r,d))}
-  {const d=Math.hypot(lx-175,lz+195)+(vn(lx*.05,lz*.05)-.5)*6;if(d<40)h+=(-3-h)*(1-smooth(22,38,d))}
+  {const ex=lx+30,ez=lz+345;const m=Math.exp(-(ex*ex)/(2*175*175)-(ez*ez)/(2*62*62));if(m>.01){const pk=.55+.9*Math.abs(Math.sin(lx*.018+1.3))*fbm(lx*.03,lz*.03+5)+.35*fbm(lx*.07,lz*.07);h+=m*95*pk}}
+  for(const l of FLOCS){const d=Math.hypot(x-l.x,z-l.z);if(d<l.r)h+=(l.h-h)*(1-smooth(l.r*.62,l.r,d))}
+  {const d=frRivD(lx,lz)+(vn(lx*.05,lz*.05)-.5)*5;if(d<16)h+=(-1.7-h)*(1-smooth(5,15,d))}
+  {const d=Math.hypot(lx-40,lz-262)+(vn(lx*.05,lz*.05)-.5)*6;if(d<38)h+=(-2.6-h)*(1-smooth(20,36,d))}
+  {const d=frRoadD(lx,lz);if(d<13)h+=(4.5-h)*(1-smooth(6,13,d))}
   const c=smooth(.9,1,edgeE(x,z));return h*(1-c)-6*c}
 function frontCol(x,z,h){const lx=x-FR.x,lz=z-FR.z,n=fbm(lx*.05,lz*.05),n2=fbm(lx*.013+9,lz*.013);
-  let c=mix([.88+n*.06,.62+n*.06,.38+n*.04],[.78,.48,.3],smooth(.45,.7,n2)*.7);
-  if(h>16)c=mix(c,[.62,.44,.34],smooth(16,26,h));if(h>32)c=mix(c,[.92,.93,.96],smooth(32,40,h));
-  {const d=Math.hypot(lx-175,lz+195);if(d<52)c=mix(c,[.42,.62,.3],smooth(52,40,d)*(h>-.3?1:0))}
-  for(const l of FLOCS){const d=Math.hypot(x-l.x,z-l.z);if(d<l.r*.62)c=mix(c,[.74+n*.05,.7+n*.05,.64+n*.04],smooth(l.r*.62,l.r*.45,d)*(l.n==='MESAS VERMELHAS'?.2:.9))}
+  let c=mix([.9+n*.05,.63+n*.06,.38+n*.04],[.8,.48,.28],smooth(.45,.7,n2)*.7);
+  if(h>14)c=mix(c,[.56,.47,.42],smooth(14,26,h));if(h>40)c=mix(c,[.93,.94,.97],smooth(40,52,h+(n-.5)*12));
+  {const d=frRivD(lx,lz);if(d<26)c=mix(c,[.45,.6,.3],smooth(26,12,d)*.85)}
+  {const d=Math.hypot(lx+265,lz+170);if(d<120)c=mix(c,[.3+n*.06,.5+n*.08,.22],smooth(120,70,d))}
+  {const d=Math.hypot(lx+55,lz+262);if(d<80)c=mix(c,[.9,.92,.95],smooth(80,50,d))}
+  {const d=Math.hypot(lx+305,lz-35);if(d<60)c=mix(c,[.42,.34,.28],smooth(60,40,d)*.85)}
+  {const d=Math.hypot(lx-40,lz-262);if(d<56)c=mix(c,[.42,.62,.3],smooth(56,40,d))}
+  for(const l of FLOCS){const d=Math.hypot(x-l.x,z-l.z);if(d<l.r*.62&&!/FERRO|CÚPULAS|POLAR/.test(l.n))c=mix(c,[.78+n*.05,.75+n*.05,.7+n*.04],smooth(l.r*.62,l.r*.45,d)*.85)}
+  {const d=frRoadD(lx,lz);if(d<6)c=mix(c,[.24,.25,.27],smooth(6,4.6,d))}
   if(h<1.4&&h>-.6)c=mix(c,[.93,.8,.58],smooth(1.4,.4,h)*.8);return c}
 function edgeE(x,z){if(x>1500){x=(x-FR.x)*WR/FR.R;z=(z-FR.z)*WR/FR.R}const a=Math.atan2(z,x);
   return Math.cbrt(Math.pow(Math.abs(x)/WR,3)+Math.pow(Math.abs(z)/WR,3))+(vn(Math.cos(a)*3+20,Math.sin(a)*3+20)-.5)*.08+(vn(Math.cos(a)*9+7,Math.sin(a)*9)-.5)*.03}
@@ -1069,26 +1085,82 @@ ARN.b0=boxes.length;
     {x1:-5,z1:43.4,x2:5,z2:44.6,t:'A'},{x1:-14.6,z1:47,x2:-13.4,z2:52,t:'A'},{x1:13.4,z1:47,x2:14.6,z2:52,t:'A'}];
 }
 ARN.b1=boxes.length;
-// ---------- Fronteira Solar: chão, lago, praça, ruas e pista de pouso ----------
-{const S_=840,N=280,g=new THREE.PlaneGeometry(S_,S_,N,N);g.rotateX(-PI/2);g.translate(FR.x,0,FR.z);const p=g.attributes.position,cols=new Float32Array(p.count*3);
+// ---------- Fronteira Solar: chão, água, ruas e construções feitas no jogo ----------
+{const S_=900,N=300,g=new THREE.PlaneGeometry(S_,S_,N,N);g.rotateX(-PI/2);g.translate(FR.x,0,FR.z);const p=g.attributes.position,cols=new Float32Array(p.count*3);
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=HF(x,z);p.setY(i,h);const c=frontCol(x,z,h);cols[i*3]=c[0];cols[i*3+1]=c[1];cols[i*3+2]=c[2]}
   g.setAttribute('color',new THREE.BufferAttribute(cols,3));g.computeVertexNormals();const tm=new THREE.MeshLambertMaterial({vertexColors:true});addGrain(tm,1.1);
   const t=new THREE.Mesh(g,tm);t.receiveShadow=true;scene.add(t);FR.terrain=t;
-  const lg=new THREE.CircleGeometry(44,48);lg.rotateX(-PI/2);const n=lg.attributes.position.count;lg.setAttribute('shallow',new THREE.BufferAttribute(new Float32Array(n).fill(.75),1));lg.setAttribute('mud',new THREE.BufferAttribute(new Float32Array(n),1));
-  const lake=new THREE.Mesh(lg,seaMat);lake.position.set(FR.x+175,.02,FR.z-195);scene.add(lake)}
-{const at=(lx,lz,ry=0,dy=0)=>K(FR.x+lx,FR.z+lz,ry,dy),ASF=0x34363a,LINE=0xf2c21b,CYAN=0x3fe6ff,STN=0xcfc6b8;
-  // praça da torre e anel de ruas
-  {const k=at(0,0);k.c(0,.02,0,18,.12,STN,{seg:40,solid:false,vary:false}).c(0,.14,0,18.4,.06,CYAN,{seg:40,glow:1,solid:false});
-    for(let i=0;i<36;i++){const a=i/36*PI*2,r=29;k.bc(Math.cos(a)*r,.05,Math.sin(a)*r,5.6,.08,9,ASF,{ry:-a,solid:false,vary:false});if(i%2===0)k.bc(Math.cos(a)*r,.1,Math.sin(a)*r,2.2,.02,.2,LINE,{ry:-a,solid:false,vary:false})}}
-  for(const [x,z,w,d] of [[0,-78,10,90],[0,78,10,90],[-78,0,90,10],[78,0,90,10]]){const k=at(x,z);k.b(0,.04,0,w,.08,d,ASF,{solid:false,vary:false});
-    const hz=w>d,L=hz?w:d;for(let i=-L/2+2;i<L/2;i+=5){const kk=at(hz?x+i:x,hz?z:z+i);kk.b(0,.1,0,hz?2.4:.2,.02,hz?.2:2.4,LINE,{solid:false,vary:false})}
-    for(const s of [-1,1]){const kk=at(hz?x:x+s*5.4,hz?z+s*5.4:z);kk.b(0,.1,0,hz?L:.25,.03,hz?.25:L,CYAN,{glow:1,solid:false})}}
-  // pista do porto orbital
-  {const k=at(10,185);k.c(0,0,0,16,.35,0x8a8f96,{seg:36}).c(0,.36,0,15.2,.04,0x5a6068,{seg:36,solid:false}).c(0,.4,0,15.6,.05,LINE,{seg:36,solid:false});
-    k.b(-3,.42,0,1.2,.03,8,0xf2f2f2,{solid:false}).b(3,.42,0,1.2,.03,8,0xf2f2f2,{solid:false}).b(0,.42,0,5,.03,1.2,0xf2f2f2,{solid:false});for(let i=0;i<12;i++){const a=i/12*PI*2;k.b(Math.cos(a)*14.6,.36,Math.sin(a)*14.6,.5,.12,.5,CYAN,{glow:1,solid:false})}}
-  // cercas da usina
-  for(const [x,z,len,hz] of [[195,-10,70,1],[195,70,70,1],[160,30,80,0],[230,30,80,0]]){const k=at(x,z,hz?0:PI/2);k.b(0,0,0,len,1.4,.15,0x9aa3a8,{solid:false});for(let i=-len/2;i<=len/2;i+=4)k.b(i,0,0,.2,1.6,.2,0x5a6266)}
+  // água clara dos rios e do lago (por cima do mar fundo)
+  const wg=new THREE.PlaneGeometry(S_,S_,150,150);wg.rotateX(-PI/2);wg.translate(FR.x,0,FR.z);const wp=wg.attributes.position,sh=new Float32Array(wp.count),md=new Float32Array(wp.count);
+  for(let i=0;i<wp.count;i++){const x=wp.getX(i),z=wp.getZ(i),h=HF(x,z);sh[i]=h>=0?1:edgeE(x,z)<.9?.85:1-smooth(0,7,-h)}
+  wg.setAttribute('shallow',new THREE.BufferAttribute(sh,1));wg.setAttribute('mud',new THREE.BufferAttribute(md,1));const wm=new THREE.Mesh(wg,seaMat);wm.position.y=.01;scene.add(wm)}
+{const at=(lx,lz,ry=0,dy=0)=>K(FR.x+lx,FR.z+lz,ry,dy),ASF=0x2e3034,LINE=0xf2c21b,CYAN=0x3fe6ff,WHT=0xeef0f2,GLS=0x2a5a78,ORG=0xf07a24,STN=0xcfc6b8,PINK=0xff4fd8,PURP=0x9a5aff,r=mulberry(4242);
+  // ruas com faixa amarela e luz azul nas bordas
+  for(const s of FRSEG){const dx=s[2]-s[0],dz=s[3]-s[1],L=Math.hypot(dx,dz),ry=Math.atan2(dx,dz),cx=(s[0]+s[2])/2,cz=(s[1]+s[3])/2;
+    const k=new Kit(FR.x+cx,4.5,FR.z+cz,ry);k.b(0,.03,0,10,.06,L+10,ASF,{solid:false,vary:false});for(let i=-L/2;i<L/2;i+=6)k.b(0,.09,i,.22,.02,2.6,LINE,{solid:false,vary:false});for(const sd of [-1,1])k.b(sd*5.2,.08,0,.22,.04,L,CYAN,{glow:1,solid:false})}
+  // prédio branco futurista (térreo aberto pelo construtor de prédios ocos)
+  const fb=(lx,lz,ry,w,d,fl,o={})=>{const k=at(lx,lz,ry),h=fl*3.4,c=o.c||WHT;k.b(0,0,0,w,h,d,c);k.b(0,h,0,w+.35,.45,d+.35,o.trim||0xb8c2c8,{solid:false});
+    for(let f=1;f<=fl;f++){const y=f*3.4-.25;k.b(0,y,0,w+.06,.22,d+.06,o.band||0x2fa6c8,{solid:false});if(o.neon||f===fl)k.b(0,y,d/2+.05,w*.9,.08,.04,CYAN,{glow:1,solid:false})}
+    for(let f=1;f<fl;f++){const y=f*3.4+1.2;for(const s of [-1,1])k.b(0,y,s*(d/2+.04),w*.78,1.3,.06,GLS,{solid:false});k.b(w/2+.04,y,0,.06,1.3,d*.7,GLS,{solid:false}).b(-w/2-.04,y,0,.06,1.3,d*.7,GLS,{solid:false})}
+    for(let i=0;i<2;i++)k.b(-w/4+i*w/2.4,h+.45,-d/5,1.3,.8,1.1,0xa8a8a4,{solid:false});if(o.solar)k.bc(w*.18,h+1,d*.12,w*.35,.12,d*.4,0x1e3a78,{rx:-.4,solid:false});
+    if(o.sign)k.b(w*.2,3.8,d/2+.12,w*.4,.9,.1,o.sign,{glow:1,solid:false});if(o.roofG)k.b(-w*.2,h+.4,d*.15,w*.35,.35,d*.3,0x4f8a36,{solid:false});return k};
+  // ===== TORRE AURORA: rotatória, anel de prédios brancos =====
+  {const k=at(70,-10);k.c(0,.02,0,34,.08,ASF,{seg:48,solid:false,vary:false}).c(0,.08,0,33.4,.05,LINE,{seg:48,solid:false,vary:false}).c(0,.1,0,32.6,.06,ASF,{seg:48,solid:false,vary:false})
+    .c(0,.04,0,20,.35,STN,{seg:44}).c(0,.39,0,20.3,.06,CYAN,{seg:44,glow:1,solid:false}).c(0,.4,0,12,.6,0xdad4c8,{seg:36});
+    for(let i=0;i<24;i++){const a=i/24*PI*2;k.b(Math.cos(a)*27,.12,Math.sin(a)*27,.6,.05,2,LINE,{ry:-a,solid:false})}}
+  for(let i=0;i<10;i++){const a=i/10*PI*2+.3,R=74+(i%2)*10,x=70+Math.sin(a)*R,z=-10+Math.cos(a)*R;if(frRoadD(x,z)<12)continue;fb(x,z,Math.atan2(70-x,-10-z),11+(i%3)*2,9+(i%2)*2,2+(i%3),{sign:i%3?CYAN:ORG,solar:i%2,roofG:i%4===1})}
+  // ===== BAIRRO CENTRAL (casinhas brancas em quadras) =====
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++){const x=-110+i*24+(j%2)*5,z=-140+j*26;if(frRoadD(x,z)<11||frRivD(x,z)<16)continue;fb(x,z,(r()<.5?0:PI/2),10+r()*4,9+r()*3,2+Math.floor(r()*2),{sign:r()<.5?CYAN:0,solar:r()<.5,roofG:r()<.3})}
+  // ===== DISTRITO NEON (prédios altos colados, letreiros, monotrilho) =====
+  {const NE=[PINK,PURP,CYAN,0x5affb0];for(let i=0;i<5;i++)for(let j=0;j<4;j++){const x=212+i*20,z=72+j*22;if(frRoadD(x,z)<9)continue;const fl=3+Math.floor(r()*3),k=fb(x,z,(i+j)%2?0:PI/2,12+r()*3,11+r()*3,fl,{c:j%2?0xe6dccb:0xd8cfbf,band:0x1f8f9a,neon:1,sign:NE[(i+j)%4],solar:r()<.4,roofG:r()<.4});
+      k.b(0,fl*3.4*.55,6.6,.15,3.2,.9,NE[(i*3+j)%4],{glow:1,solid:false})}
+    const RAIL=[[180,40],[230,80],[270,120],[330,150]];for(let s=0;s<RAIL.length-1;s++){const a=RAIL[s],b=RAIL[s+1],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),ry=Math.atan2(dx,dz),k=new Kit(FR.x+(a[0]+b[0])/2,4.5,FR.z+(a[1]+b[1])/2,ry);
+      k.b(0,10,0,2.6,.7,L+1,0xd8dde2,{solid:false}).b(0,10.7,0,.5,.3,L+1,0x9aa3a8,{solid:false}).b(1.2,10.2,0,.12,.25,L,CYAN,{glow:1,solid:false});for(let t=-L/2;t<L/2;t+=14)k.b(0,0,t,1.1,10,1.1,0xd8dde2)}
+    for(const [x,z,ry] of [[205,62,.9],[290,131,1.05]]){const k=new Kit(FR.x+x,15.6,FR.z+z,ry);k.b(0,0,0,2.8,2.6,13,WHT,{solid:false}).b(0,1.2,0,2.9,.9,12,GLS,{solid:false}).b(0,.6,0,2.9,.15,13,CYAN,{glow:1,solid:false}).s(0,1.3,6.5,1.4,1.3,1.4,WHT,{solid:false}).s(0,1.3,-6.5,1.4,1.3,1.4,WHT,{solid:false})}}
+  // ===== PORTO ORBITAL: foguete, plataforma redonda, torre da antena, pista =====
+  {const k=at(255,-195);k.c(0,0,0,18,1.2,0x9aa0a8,{seg:40}).c(0,1.2,0,15.5,.06,0x3a6aa8,{seg:40,solid:false}).c(0,1.24,0,16.2,.05,ORG,{seg:40,solid:false});
+    for(let i=0;i<8;i++){const a=i/8*PI*2;k.b(Math.cos(a)*17.2,1.2,Math.sin(a)*17.2,1.6,.4,1,0x5a6068,{ry:-a})}
+    k.c(0,1.2,0,2.6,30,WHT,{seg:18}).cone(0,31.2,0,2.6,8,WHT,{seg:18,solid:false});for(const y of [6,14,22,28])k.c(0,1.2+y,0,2.66,1.4,ORG,{seg:18,solid:false});
+    for(let i=0;i<4;i++){const a=i/4*PI*2+PI/4,x=Math.cos(a)*3.5,z=Math.sin(a)*3.5;k.c(x,1.2,z,1.1,15,WHT,{seg:12}).cone(x,16.2,z,1.1,3.4,ORG,{seg:12,solid:false}).c(x,1.2,z,1.2,1.2,0x3a3f47,{seg:12,solid:false})}
+    // torre treliçada com a antena em cima (a antena é modelo 3D)
+    const T=at(228,-228);for(const [a,b] of [[-2.2,-2.2],[2.2,-2.2],[-2.2,2.2],[2.2,2.2]])T.b(a,0,b,.5,15,.5,WHT);for(let y=2;y<15;y+=3)for(const ry of [0,PI/2])T.bc(0,y,2.2,4.4,.25,.25,ORG,{ry,solid:false}).bc(0,y,-2.2,4.4,.25,.25,ORG,{ry,solid:false});T.b(0,15,0,6.5,.6,6.5,0xd0d4d8);
+    // pista com luzes
+    const P_=new Kit(FR.x+300,4.5,FR.z-165,.5);P_.b(0,.02,0,16,.08,100,ASF,{solid:false,vary:false});for(let z=-48;z<48;z+=8){P_.b(0,.08,z,.5,.03,4,0xf2f2f2,{solid:false});for(const s of [-1,1])P_.s(s*7.6,.2,z,.25,.12,.25,0xffd27a,{glow:1,solid:false})}
+    // guindastes
+    for(const [x,z,ry] of [[200,-240,.6],[300,-250,-.4]]){const C=at(x,z,ry);for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])C.b(a,0,b,.3,22,.3,0x2a5aa8);for(let y=2;y<22;y+=2.5)C.b(0,y,0,2.3,.15,2.3,0x2a5aa8,{solid:false});C.b(6,22,0,16,.6,.8,0x2a5aa8,{solid:false}).b(-3,20,0,3,2,2,0x3a3f47,{solid:false}).c(11,14,0,.05,8,0x222222,{seg:4,solid:false})}}
+  // ===== USINA SOLAR: torre de cristal e cúpulas amarelas =====
+  {const k=at(-185,205);k.c(0,0,0,7,1,0xd0d4d8,{seg:6}).c(0,1,0,4.6,26,0xbfe6ff,{seg:6}).c(0,27,0,4.9,.5,WHT,{seg:6,solid:false});for(let y=4;y<26;y+=4)k.c(0,1+y,0,4.75,.25,0xe8f6ff,{seg:6,glow:1,solid:false});
+    for(let i=0;i<4;i++){const a=i/4*PI*2+PI/4;k.bc(Math.cos(a)*5.5,6,Math.sin(a)*5.5,1.2,12,1.2,WHT,{ry:-a,rz:.25,solid:false})}k.c(0,27.5,0,.5,12,CYAN,{seg:8,glow:1,solid:false});
+    for(const [x,z] of [[-12,-12],[12,-12],[-12,12],[12,12]]){const d=at(-185+x,205+z);d.c(0,0,0,5,.8,0xa8adb4,{seg:20}).s(0,.8,0,4.2,3.4,4.2,0xffc21a,{glow:1}).c(0,.8,0,4.4,.3,0xffe07a,{seg:20,glow:1,solid:false})}
+    for(const [x,z,ry] of [[-215,175,0],[-150,235,PI/2],[-150,172,0]])fb(x,z,ry,9,7,1,{c:0xe8ecef,band:0xf2c21b})}
+  // ===== VILA OÁSIS: casas, ponte, bomba d'água, barracas =====
+  {const B=new Kit(FR.x+40,1.1,FR.z+262,.6);B.b(0,0,0,3.4,.3,40,0x8a5a34,{vary:false});for(let z=-19;z<=19;z+=4)for(const s of [-1,1])B.b(s*1.6,.3,z,.2,1.2,.2,0x6a4024,{solid:false}).b(s*1.6,1.3,z,.25,.2,4,0x8a5a34,{solid:false});for(let z=-16;z<=16;z+=8)for(const s of [-1,1])B.b(s*1.7,-4,z,.4,4,.4,0x5a4a3a,{solid:false});
+    const Pm=at(6,236);Pm.c(0,0,0,1.6,3,0x9aa3a8,{seg:12}).c(0,3,0,1.8,.4,CYAN,{seg:12,glow:1,solid:false}).bc(1.8,2.2,0,3,.6,.6,0x9aa3a8,{rz:-.3,solid:false});
+    for(const [x,z,ry] of [[-10,212,.4],[0,212,.4]]){const S2=at(x,z,ry);for(const [a,b] of [[-1.6,-1],[1.6,-1],[-1.6,1],[1.6,1]])S2.b(a,0,b,.12,2.4,.12,0x6a4024,{solid:false});S2.bc(0,2.6,0,3.8,.1,2.6,x<0?0xf07a24:0x2e8dbf,{rx:.2,solid:false}).b(0,.8,0,3,.6,1.6,0x8a5a34)}}
+  // ===== FERRO-VELHO DOS ROBÔS: galpão, monte de sucata, cabeça de robô gigante, guindaste =====
+  {const G_=at(-305,8,0);G_.b(0,0,0,18,8,12,0x7a6a5c,{trim:0x5a4a3c}).b(0,8,0,18.6,.5,12.6,0x6a4a34,{solid:false});for(let x=-8;x<=8;x+=1.2)G_.b(x,4,6.06,.08,8,.06,0x5a4a3c,{solid:false});
+    for(let i=0;i<70;i++){const a=r()*PI*2,d=Math.sqrt(r())*13,x=-322+Math.cos(a)*d,z=45+Math.sin(a)*d*.8,sz=1+r()*2.2,hh=Math.max(0,4.2-d*.3);const k=at(x,z,r()*6,hh);
+      if(i%3)k.rock(0,0,0,sz,sz*.55,sz*.8,[0x5a5450,0x7a6a58,0x8a4a2c,0x3a3a3c][i%4],{solid:false});else k.bc(0,.3,0,sz*1.4,.25,sz*.5,[0x8a8f96,0x8a4a2c,0xb89a3a][i%3],{rx:r()*1.5,ry:r()*3,solid:false})}
+    at(-322,45).col(0,1.6,0,20,3.2,15);
+    const Hd=at(-300,58,-.4);Hd.s(0,3.6,0,4.4,3.8,4.8,0xb08a4a).s(-1.6,4.4,3.6,1.1,1,.6,0x1a1612,{solid:false}).s(1.6,4.4,3.6,1.1,1,.6,0x1a1612,{solid:false}).b(0,1.2,3.4,3,1,1.2,0x8a6a3a,{solid:false}).c(4.2,3,0,1.4,.6,0x6a5a3a,{rz:PI/2,seg:12,solid:false});
+    const Cr=at(-285,40,2.4);Cr.b(0,0,0,3,.6,3,0x4a3a2a);for(const [a,b] of [[-.9,-.9],[.9,-.9],[-.9,.9],[.9,.9]])Cr.b(a,.6,b,.25,10,.25,0x5a4a3a);for(let y=1.5;y<10;y+=2)Cr.b(0,y,0,2,.12,2,0x5a4a3a,{solid:false});
+    Cr.b(0,10.6,0,2.2,1.6,2.2,0x5a4a3a,{solid:false}).bc(6,11.2,0,12,.5,.6,0x5a4a3a,{rz:.12,solid:false}).c(11,6,0,.05,5,0x222222,{seg:4,solid:false}).c(11,5.5,0,1.6,.5,0x3a3a3c,{seg:14,solid:false});
+    for(const [x,z,ry,c] of [[-335,15,0,0x8a4a2c],[-275,70,PI/2,0x3a6a5a],[-338,70,.2,0x6a5a3a]]){const k=at(x,z,ry);k.b(0,0,0,12,2.6,2.5,c).b(0,2.6,0,12.1,.1,2.6,0x2a2a2a,{solid:false})}
+    for(const [x,z,len,ry] of [[-305,-10,50,0],[-305,82,50,0],[-332,36,90,PI/2],[-276,36,90,PI/2]]){const k=at(x,z,ry);k.b(0,0,0,len,2.2,.08,0x8a8f96,{solid:false});for(let i=-len/2;i<=len/2;i+=3)k.b(i,0,0,.12,2.4,.12,0x5a5f66,{solid:false})}}
+  // ===== CÚPULAS VERDES: prédio verde e amarelo, passarela de vidro, tanques, mata =====
+  {fb(-235,-160,-PI/2,22,12,2,{c:0xeef2ee,band:0x5aa83a,trim:0xf2c21b,roofG:1});const Wk=at(-258,-168,-.3);Wk.b(0,5,0,18,.4,3,0xbfe6ff,{solid:false}).b(0,5.4,0,18,2.4,3,0x9fd8ef,{solid:false});for(const x of [-6,0,6])Wk.b(x,0,0,.4,5,.4,0xd0d4d8,{solid:false});
+    for(const [x,z] of [[-248,-140],[-242,-140],[-236,-140],[-230,-140]]){const k=at(x,z);k.c(0,0,0,1.6,4,0xb8bcc2,{seg:12}).c(0,2,0,1.66,.8,0xf2c21b,{seg:12,solid:false})}
+    for(const [x,z,R_] of [[-285,-195,15],[-300,-150,12],[-262,-205,11]]){const k=at(x,z);k.c(0,0,0,R_+.4,.9,0xd0d4d8,{seg:28});for(let i=0;i<6;i++){const a=r()*PI*2,d=r()*R_*.6;tree(FR.x+x+Math.cos(a)*d,FR.z+z+Math.sin(a)*d,.9+r()*.6)}}
+    for(let i=0;i<46;i++){const a=r()*PI*2,d=40+r()*55,x=-265+Math.cos(a)*d,z=-170+Math.sin(a)*d*.8;if(frRoadD(x,z)<9)continue;tree(FR.x+x,FR.z+z,1+r()*.7)}}
+  // ===== BASE POLAR: módulos, túneis, heliponto =====
+  {for(const [x,z,ry,w,d] of [[-70,-262,0,12,8],[-40,-255,.4,10,8],[-55,-238,0,8,6]])fb(x,z,ry,w,d,1,{c:0xf2f4f6,band:ORG,trim:ORG});
+    const Tn=at(-55,-258,.2);Tn.cc(0,1.6,0,1.6,22,0xd8dde2,{rx:PI/2,seg:10,solid:false});const Hp=at(-30,-280);Hp.c(0,0,0,9,.4,0x5a6068,{seg:28}).b(0,.42,0,1,.03,5,WHT,{solid:false}).b(-1.8,.42,0,1,.03,5,WHT,{solid:false}).b(1.8,.42,0,1,.03,5,WHT,{solid:false}).b(0,.42,0,3.6,.03,1,WHT,{solid:false});
+    const Ob=at(-82,-280);Ob.c(0,0,0,5,1.2,0xd8dde2,{seg:20}).s(0,1.2,0,4.6,3.6,4.6,0x9fd8ef,{solid:false})}
 }
+// cúpulas de vidro de verdade (transparentes, fora do lote)
+{const gm=new THREE.MeshStandardMaterial({color:0xcff2ff,transparent:true,opacity:.22,roughness:.05,metalness:.3,depthWrite:false,side:THREE.DoubleSide}),fm=new THREE.MeshLambertMaterial({color:0xd8dde2});
+  for(const [x,z,R_] of [[-285,-195,15],[-300,-150,12],[-262,-205,11]]){const y=HF(FR.x+x,FR.z+z)+.9,s=new THREE.Mesh(new THREE.SphereGeometry(R_,28,14,0,PI*2,0,PI/2),gm);s.position.set(FR.x+x,y,FR.z+z);scene.add(s);
+    const fr=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.SphereGeometry(R_*1.002,12,6,0,PI*2,0,PI/2),1),new THREE.LineBasicMaterial({color:0xe0e6ea}));fr.position.copy(s.position);scene.add(fr)}}
 function rangeSign(t,x,y,z,s){const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');g.fillStyle='#f2c21b';g.fillRect(0,0,256,96);g.fillStyle='#1c1c1f';g.font='bold 62px Chakra Petch,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,52);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(2.4*s,.9*s),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(x,y,z);scene.add(m);return m}
 for(const d of [15,30,50,80,120])for(const sx of [-1,1])rangeSign(d+' m',RG.x+sx*69,RG.y+3.55,RG.z+48-d+.12,1);
@@ -2510,32 +2582,41 @@ const FMOD={spire:['Aether_Spire',34],hub:['Solar_Arcade_Hub',9],sta:['Neon_Sola
   mesa:['Desert_Mesa_Haven',10],palm:['Cyber_Palm',7.5],hauler:['Hover_Hauler',3.6],dish:['Luminous_Signal_Dish',10],bench:['Luminous_Wave_Bench',.95],cargo:['Neon_Cargo_Stack',2.6],
   board:['Neon_Cube_Portal',4],tank:['Neon_Fusion_Tank',8],barr:['Neon_Hazard_Barricade',1.15],beacon:['Neon_Power_Beacon',22],crate:['Neon_Power_Crate',.85],lamp:['Neon_Sentinel',5.5],
   solar:['Solar_Array_Station',4.5],gen:['Solar_Pulse_Generator',2.6],drone:['Yellow_Halo_Cargo_Drone',1.6]};
-function frontLayout(){const L=[],add=(m,x,z,ry=0,s=1)=>L.push([m,x,z,ry,s]),face=(x,z)=>Math.atan2(-x,-z),r=mulberry(909);
-  // TORRE AURORA
-  add('spire',0,0,0);
-  for(let i=0;i<8;i++){const a=PI/8+i*PI/4,R=52,x=Math.sin(a)*R,z=Math.cos(a)*R;add(i%2?'sta':'hub',x,z,face(x,z))}
-  for(let i=0;i<12;i++){const a=i/12*PI*2;add('lamp',Math.sin(a)*21,Math.cos(a)*21,a+PI)}
-  for(let i=0;i<8;i++){const a=PI/8+i*PI/4;add('palm',Math.sin(a)*35,Math.cos(a)*35,r()*6)}
-  for(let i=0;i<4;i++){const a=PI/4+i*PI/2,x=Math.sin(a)*24,z=Math.cos(a)*24;add('bench',x,z,face(x,z)+PI)}
-  for(const [x,z,ry] of [[9,40,PI/2],[-9,-40,-PI/2],[40,-9,PI],[-40,9,0]])add('stop',x,z,ry);
-  for(const [x,z,ry] of [[-9,42,PI/2],[9,-42,-PI/2],[42,9,PI],[-42,-9,0]])add('board',x,z,ry);
-  for(const [x,z] of [[-8,100],[8,110],[-8,-100],[8,-110],[100,8],[110,-8],[-100,-8],[-110,8]])add('lamp',x,z,x>0||z>0?PI:0);
-  for(const [m,x,z] of [['cargo',30,70],['crate',26,74],['barr',-22,66],['barr',66,-24],['cargo',-70,30],['crate',-66,36],['gen',64,-40],['tank',-60,-62],['crate',-56,-58],['barr',-70,-28],['cargo',70,40],['drone',36,-70],['hauler',-38,74]])add(m,x,z,r()*6);
-  // linha de torres de energia até a usina
-  for(let x=95;x<=165;x+=35)add('beacon',x,-14,PI/2);
-  // USINA SOLAR
-  for(let i=0;i<5;i++)for(let j=0;j<3;j++)add('solar',170+i*11,8+j*14,0);
-  for(const [x,z] of [[175,58],[195,58],[215,58]])add('tank',x,z,r()*6);for(const [x,z] of [[222,10],[222,22],[166,50]])add('gen',x,z,PI/2);add('dish',215,-2,-.6);add('crate',200,50,.3);add('cargo',182,52,1.2);
+function frontLayout(){const L=[],add=(m,x,z,ry=0,s=1,dy=0)=>L.push([m,x,z,ry,s,dy]),face=(x,z,cx,cz)=>Math.atan2(cx-x,cz-z),r=mulberry(909);
+  // TORRE AURORA: torre no centro, pontos de ônibus, caixas e contêineres dentro da rotatória, prédios em volta
+  const TX=70,TZ=-10;add('spire',TX,TZ,0,1,.4);for(const a of [.9,2.5,4.1])add('stop',TX+Math.sin(a)*15.5,TZ+Math.cos(a)*15.5,a+PI/2);
+  for(const [m,a,d] of [['cargo',.3,17],['crate',.55,16.5],['crate',1.6,16],['cargo',3.3,17],['gen',3.8,16.5],['crate',5.2,16],['board',5.6,17],['board',1.2,17.5],['bench',2.1,17],['bench',4.6,17]])add(m,TX+Math.sin(a)*d,TZ+Math.cos(a)*d,a+PI/2);
+  for(let i=0;i<12;i++){const a=i/12*PI*2;add('lamp',TX+Math.sin(a)*22.5,TZ+Math.cos(a)*22.5,a+PI)}
+  for(let i=0;i<8;i++){const a=i/8*PI*2+.2,R=48,x=TX+Math.sin(a)*R,z=TZ+Math.cos(a)*R;if(frRoadD(x,z)<11)continue;add(i%2?'sta':'hub',x,z,face(x,z,TX,TZ))}
+  for(let i=0;i<14;i++){const a=i/14*PI*2,R=38,x=TX+Math.sin(a)*R,z=TZ+Math.cos(a)*R;if(frRoadD(x,z)<7)continue;add('palm',x,z,r()*6)}
+  // ruas: postes e palmeiras ao longo
+  for(const sg of FRSEG){const L_=Math.hypot(sg[2]-sg[0],sg[3]-sg[1]);for(let t=18;t<L_-10;t+=26){const u=t/L_,x=sg[0]+(sg[2]-sg[0])*u,z=sg[1]+(sg[3]-sg[1])*u,nx=-(sg[3]-sg[1])/L_,nz=(sg[2]-sg[0])/L_,sd=(t/26|0)%2?1:-1;
+    if(Math.hypot(x-TX,z-TZ)<40)continue;add(sd>0?'lamp':'palm',x+nx*7.5*sd,z+nz*7.5*sd,Math.atan2(-nx*sd,-nz*sd))}}
+  // BAIRRO CENTRAL: veículos e palmeiras
+  for(const [m,x,z,ry] of [['hauler',-95,-122,1.2],['hauler',-50,-80,.2],['palm',-88,-90,0],['palm',-60,-130,0],['palm',-120,-100,0],['stop',-80,-75,PI/2],['board',-100,-75,0],['drone',-40,-120,0]])add(m,x,z,ry);
+  // DISTRITO NEON
+  for(const [m,x,z,ry] of [['hub',232,140,PI],['sta',290,78,-PI/2],['board',222,98,PI/2],['board',268,118,0],['board',300,96,-PI/2],['lamp',240,100,0],['lamp',260,60,0],['lamp',285,140,0],['cargo',308,140,.3],['crate',214,60,0],['stop',248,96,0],['bench',282,104,PI/2]])add(m,x,z,ry);
   // PORTO ORBITAL
-  for(const x of [-34,0,34])add('hangar',x+10,238,PI);for(const [x,z] of [[4,182],[18,190],[10,198]])add('drone',x,z,r()*6);add('hauler',-22,200,.4);add('hauler',44,196,-.5);add('dish',62,215,-1.1);
-  for(const [x,z] of [[-30,175],[-26,168],[50,170],[56,176]])add('cargo',x,z,r()*6);for(const [x,z] of [[-12,160],[32,160]])add('barr',x,z,0);add('tank',-48,222,0);add('gen',66,236,PI);
-  // OÁSIS AZUL
-  for(let i=0;i<14;i++){const a=i/14*PI*2,R=46+r()*8;add('palm',175+Math.sin(a)*R,-195+Math.cos(a)*R,r()*6,.9+r()*.3)}
-  add('hub',128,-148,face(128-175,-148+195));add('stop',150,-140,PI*.9);for(const [x,z] of [[140,-170],[150,-215],[200,-160]])add('bench',x,z,face(x-175,z+195));for(const [x,z] of [[136,-160],[205,-150],[215,-215]])add('lamp',x,z,r()*6);
-  // MESAS VERMELHAS e rochas no deserto
-  for(const [x,z,s] of [[-215,-20,1.4],[-250,40,1],[-185,-70,1.1],[-245,-85,.8],[-180,45,.7],[-120,150,.9],[-90,-200,1],[110,120,.8],[250,-80,.9],[-30,-290,1.2],[270,150,.7],[-300,120,.9]])add('mesa',x,z,r()*6,s);
-  // cobertura espalhada no deserto
-  for(let i=0;i<36;i++){const a=r()*PI*2,R=90+r()*240,x=Math.cos(a)*R,z=Math.sin(a)*R;if(FLOCS.some(l=>Math.hypot(l.lx-x,l.lz-z)<l.r*.8))continue;add(['barr','crate','cargo','barr','gen'][i%5],x,z,r()*6)}
+  for(const [x,z,ry] of [[205,-165,PI/2+.3],[215,-235,.6],[300,-235,-.6],[305,-160,-PI/2-.3]])add('hangar',x,z,ry,1.3);
+  add('dish',228,-228,-.8,1.2,15.6);for(const [x,z] of [[240,-150],[250,-146],[262,-150]])add('drone',x,z,r()*6);add('hauler',282,-215,.5);add('hauler',232,-205,2);
+  for(let i=0;i<9;i++)add('cargo',182+(i%3)*4.2,-205+Math.floor(i/3)*4.4,(i%2)*.1);for(let i=0;i<6;i++)add('cargo',316+(i%3)*4.2,-200+Math.floor(i/3)*4.4,0);add('tank',330,-230,0);add('gen',200,-250,1);for(const [x,z] of [[240,-170],[272,-170]])add('barr',x,z,0);
+  // USINA SOLAR: campo de painéis, geradores, torres de energia, tanques
+  for(let i=0;i<9;i++)for(let j=0;j<6;j++){const x=-235+i*12,z=165+j*13;if(Math.hypot(x+185,z-205)<22||frRoadD(x,z)<9)continue;add('solar',x,z,0)}
+  for(const [x,z,ry] of [[-185,186,0],[-205,205,PI/2],[-165,205,PI/2]])add('gen',x,z,ry);for(const [x,z] of [[-245,150],[-130,150],[-245,265],[-130,265]])add('beacon',x,z,r()*3);
+  for(const [x,z] of [[-200,232],[-170,232]])add('tank',x,z,0,.8);add('cargo',-160,180,.4);add('cargo',-210,180,1.4);
+  for(let i=1;i<5;i++){const u=i/5;add('beacon',-185+(70+185)*u*.5,205+(-10-205)*u*.5,.7)}
+  // VILA OÁSIS
+  for(let i=0;i<14;i++){const a=i/14*PI*2,R=40+r()*10,x=40+Math.sin(a)*R,z=262+Math.cos(a)*R*.85;if(frRoadD(x,z)<8)continue;add('palm',x,z,r()*6,.9+r()*.3)}
+  for(const [m,x,z,ry] of [['hub',8,218,.4],['sta',72,222,-.5],['hub',82,268,-1.3],['sta',-6,282,1.2],['hauler',-20,250,1.5],['lamp',30,226,0],['lamp',55,236,0],['bench',20,232,.4]])add(m,x,z,ry);
+  // FERRO-VELHO
+  for(const [m,x,z,ry] of [['cargo',-290,10,.3],['gen',-318,18,1],['hauler',-285,62,2.3],['barr',-298,-2,0],['tank',-335,52,0,.7]])add(m,x,z,ry,1,0);
+  // CÚPULAS VERDES
+  for(const [m,x,z,ry] of [['drone',-252,-180,0],['drone',-220,-185,1],['drone',-245,-150,2],['palm',-230,-200,0],['palm',-210,-150,0],['palm',-275,-130,0],['tank',-215,-175,0,.6]])add(m,x,z,ry);
+  // BASE POLAR
+  for(const [m,x,z,ry,s] of [['dish',-25,-250,.6,1],['beacon',-95,-245,0,.8],['beacon',-15,-230,0,.8],['tank',-75,-240,0,.7],['gen',-42,-270,0,1],['cargo',-60,-282,.2,1]])add(m,x,z,ry,s);
+  // MESAS no deserto e cobertura espalhada
+  for(const [x,z,s] of [[-120,90,1.1],[150,170,.9],[-10,160,.8],[130,-120,.8],[-190,60,1],[-200,-60,1.2],[180,260,.9],[-90,300,1],[330,-40,.8],[-350,120,.9],[-140,-30,.7],[20,-170,1]])add('mesa',x,z,r()*6,s);
+  for(let i=0;i<50;i++){const a=r()*PI*2,R=60+r()*320,x=Math.cos(a)*R,z=Math.sin(a)*R;if(FLOCS.some(l=>Math.hypot(l.lx-x,l.lz-z)<l.r*.85)||frRoadD(x,z)<8||frRivD(x,z)<14||edgeE(FR.x+x,FR.z+z)>.86||HF(FR.x+x,FR.z+z)>16)continue;add(['barr','crate','cargo','barr','gen'][i%5],x,z,r()*6)}
   return L}
 const _fm=new THREE.Matrix4(),_fq=new THREE.Quaternion(),_fs=new V3(),_fp=new V3(),_fe=new THREE.Euler();
 async function loadFront(onProg){if(FR.loaded)return true;if(FR.loading)return false;FR.loading=true;
@@ -2545,7 +2626,7 @@ async function loadFront(onProg){if(FR.loaded)return true;if(FR.loading)return f
     let mesh=null;g.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});const m=mesh.material;if(m.map){m.map.encoding=THREE.LinearEncoding;m.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());m.map.needsUpdate=true}
     m.metalness=0;m.roughness=.72;m.side=THREE.FrontSide;m.needsUpdate=true;MD[k]={geo:mesh.geometry,mat:m,col:c,s:FMOD[k][1]/(c.max[1]-c.min[1])};done++;if(onProg)onProg(done/need.length)})));
   const grp=new THREE.Group();scene.add(grp);FR.grp=grp;
-  for(const [k,lx,lz,ry,sc] of L){const M=MD[k],s=M.s*sc,x=FR.x+lx,z=FR.z+lz,y=groundAt(x,z,99)-M.col.min[1]*s-.05;
+  for(const [k,lx,lz,ry,sc,dy] of L){const M=MD[k],s=M.s*sc,x=FR.x+lx,z=FR.z+lz,y=(dy?HF(x,z)+dy:groundAt(x,z,HF(x,z)+3))-M.col.min[1]*s-.05;
     const o=new THREE.Mesh(M.geo,M.mat);o.position.set(x,y,z);o.rotation.y=ry;o.scale.setScalar(s);const big=M.s*sc*(M.col.max[1]-M.col.min[1])>3;o.castShadow=big;o.receiveShadow=true;o.matrixAutoUpdate=false;o.updateMatrix();grp.add(o);
     const cs=Math.cos(ry),sn=Math.sin(ry);for(const [x0,x1,z0,z1,y0,y1] of M.col.cells){if((y1-y0)*s<.12&&y0*s-M.col.min[1]*s<.3)continue;let ax=1e9,bx=-1e9,az=1e9,bz=-1e9;
       for(const [px,pz] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]]){const wx=x+(px*cs+pz*sn)*s,wz=z+(-px*sn+pz*cs)*s;ax=Math.min(ax,wx);bx=Math.max(bx,wx);az=Math.min(az,wz);bz=Math.max(bz,wz)}
@@ -2555,7 +2636,7 @@ async function loadFront(onProg){if(FR.loaded)return true;if(FR.loading)return f
   FR.loaded=true;FR.loading=false;return true}
 function enterFront(){const t=$('frLoad');t.style.display='grid';$('frLoadT').textContent='Carregando a Fronteira Solar… 0%';
   loadFront(p=>{$('frLoadT').textContent='Carregando a Fronteira Solar… '+Math.round(p*100)+'%'}).then(ok=>{t.style.display='none';if(!ok)return;
-    enterGame.drop=false;enterGame();teleport(FR.x+6,FR.z+34,0);document.body.classList.add('infront');toastMsg('FRONTEIRA SOLAR · mapa em construção: Torre Aurora, Usina Solar, Porto Orbital, Oásis Azul e Mesas Vermelhas')})
+    enterGame.drop=false;enterGame();teleport(FR.x+70,FR.z+40,PI);document.body.classList.add('infront');toastMsg('FRONTEIRA SOLAR · Torre Aurora, Porto Orbital, Distrito Neon, Vila Oásis, Usina Solar, Ferro-Velho, Cúpulas Verdes e Base Polar')})
   .catch(e=>{console.error(e);$('frLoadT').textContent='Não consegui carregar os modelos. Confira a internet e tente de novo.';setTimeout(()=>{t.style.display='none';FR.loading=false},2600)})}
 // ================= VEÍCULOS (buggy flutuante) =================
 const VEH=[],VS=1.9;blocked.V=VEH;let VMODEL=null;
