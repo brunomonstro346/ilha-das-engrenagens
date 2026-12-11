@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Ilha das Engrenagens</title>
+<title>Cyber Chase</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -407,7 +407,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 @media (max-height:420px){#lbChat{display:none}#lbSquad .sl img{width:28px;height:28px}#lbSquad{gap:4px;top:70px}}
 </style>
 <div id="dropUI"><div id="bDrop" role="button" aria-label="Saltar da nave">SALTAR</div><div id="bMark" role="button">MARCAR POUSO</div><div id="mkLbl" class="dlbl mkl"><b>SEU POUSO</b><span></span></div><div id="dInfo"></div><div id="dBar"><div id="dMark"><span id="dAlt"></span></div></div><div id="dSpd"><div id="dSpM"><span id="dSpV"></span></div></div><div id="bDive" role="button">⇊<small>MERGULHAR</small></div><div id="bBoostJ" role="button">⇈<small>IMPULSO <b id="bjN">3</b></small></div></div>
-<div id="login"><div class="lgCard"><div class="lgT">ILHA DAS ENGRENAGENS</div><div class="lgS" id="lgSub">Entre para salvar o seu apelido</div>
+<div id="login"><div class="lgCard"><div class="lgT">CYBER CHASE</div><div class="lgS" id="lgSub">Entre para salvar o seu apelido</div>
   <div class="lgTabs"><button data-t="entrar">ENTRAR</button><button data-t="criar">CRIAR CONTA</button><button data-t="conv">CONVIDADO</button></div>
   <div class="lgF" data-f="entrar"><input id="lgE1" type="email" placeholder="E-mail" autocomplete="email"><input id="lgP1" type="password" placeholder="Senha" autocomplete="current-password"><button class="lgGo" id="lgGo1">ENTRAR</button></div>
   <div class="lgF" data-f="criar"><input id="lgN2" maxlength="14" placeholder="Apelido (aparece no jogo)"><input id="lgE2" type="email" placeholder="E-mail" autocomplete="email"><input id="lgP2" type="password" placeholder="Senha (6 letras ou mais)" autocomplete="new-password"><button class="lgGo" id="lgGo2">CRIAR CONTA</button></div>
@@ -417,11 +417,11 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="menu">
   <div id="lbShade"></div>
   <div id="lbMe"><img id="lbAv" alt=""><div><b id="lbName">ASH</b><div class="lv"><span id="lbLv">Lv. 1</span><i><u id="lbXp"></u></i></div></div></div>
-  <div id="lbTitle">ILHA DAS ENGRENAGENS</div>
+  <div id="lbTitle">CYBER CHASE</div>
   <div id="lbCur"><div class="cur"><i class="coin"></i><span id="lbCoin">0</span><em>+</em></div><div class="cur"><i class="gem"></i><span id="lbGem">0</span><em>+</em></div><button id="lbSet" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4c0-.6-.1-1.2-.2-1.8l2-1.6-2-3.4-2.4 1a8 8 0 0 0-3.1-1.8L15 1h-4l-.4 2.4a8 8 0 0 0-3 1.8l-2.4-1-2 3.4 2 1.6a8 8 0 0 0 0 3.6l-2 1.6 2 3.4 2.4-1a8 8 0 0 0 3 1.8L11 23h4l.3-2.4a8 8 0 0 0 3.1-1.8l2.4 1 2-3.4-2-1.6c.1-.6.2-1.2.2-1.8z"/></svg></button></div>
   <div id="lbSquad"></div>
   <div id="lbPanel"></div>
-  <div id="lbChat"><b>SISTEMA:</b> <span id="lbMsg">Bem-vindo à Ilha das Engrenagens!</span></div>
+  <div id="lbChat"><b>SISTEMA:</b> <span id="lbMsg">Bem-vindo ao Cyber Chase!</span></div>
   <label id="lbFr"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="8" cy="8" r="3.2" fill="#9fd4ff"/><circle cx="16" cy="8" r="3.2" fill="#9fd4ff"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6zM10 20c0-4 3-6 6-6s6 2 6 6z" fill="#9fd4ff"/></svg><span>JOGAR ONLINE</span><input type="checkbox" id="lbFrT"><i></i></label>
   <div id="lbNav"><button data-p="armas"><svg viewBox="0 0 24 24"><path d="M3 3l7 7-2 2 2 2 2-2 9 9 2-2-9-9 2-2-2-2-2 2-7-7zM21 3l-7 7 2 2 6-6V3z" fill="currentColor"/></svg>ARMAS</button><button data-p="pers"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.5" fill="currentColor"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z" fill="currentColor"/></svg>PERSONAGEM</button><button data-p="modos" class="on"><svg viewBox="0 0 24 24"><path d="M3 3l7 7-2 2 2 2 2-2 9 9 2-2-9-9 2-2-2-2-2 2-7-7zM21 3l-7 7 2 2 6-6V3z" fill="currentColor"/></svg>MODOS</button><button data-p="loja"><svg viewBox="0 0 24 24"><path d="M2 3h3l3 12h11l2-8H7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="20" r="1.8" fill="currentColor"/><circle cx="18" cy="20" r="1.8" fill="currentColor"/></svg>LOJA</button><button data-p="inv"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v10l-9 5-9-5z M3 8l9 5 9-5 M12 13v10" fill="none" stroke="currentColor" stroke-width="2"/></svg>EQUIPAR</button></div>
   <button id="lbPlay" disabled><b>JOGAR</b><small id="lbPlayM">MATA-MATA 4x4</small></button>
@@ -1848,11 +1848,11 @@ function recToggle(){if(REC){try{REC.mr.stop()}catch(e){}return}
   let mr;try{mr=new MediaRecorder(new MediaStream(tr),mt?{mimeType:mt,videoBitsPerSecond:6e6}:undefined)}catch(e){toastMsg('Não deu para iniciar a gravação');return}
   const ch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.onerror=()=>{try{mr.stop()}catch(e){}};for(const t of tr)t.onended=()=>{if(REC&&REC.mr===mr&&mr.state==='recording')try{mr.stop()}catch(e){}};
   mr.onstop=()=>{REC=null;$('bRec').classList.remove('on');$('bRec').textContent='● GRAVAR';try{if(recTap){if(recTap.keep)recTap.keep.stop();master.disconnect(recTap);recTap=null}}catch(e){}st.getTracks().forEach(x=>x.stop());
-    const ty=(mr.mimeType||mt||'video/webm').split(';')[0],ext=ty.includes('mp4')?'mp4':'webm',bl=new Blob(ch,{type:ty}),u=URL.createObjectURL(bl),nm='ilha-gravacao-'+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')+'.'+ext;
+    const ty=(mr.mimeType||mt||'video/webm').split(';')[0],ext=ty.includes('mp4')?'mp4':'webm',bl=new Blob(ch,{type:ty}),u=URL.createObjectURL(bl),nm='cyber-chase-'+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')+'.'+ext;
     $('recVid').src=u;$('recSave').href=u;$('recSave').download=nm;$('recSave').onclick=async e=>{if(!(window.claude&&window.claude.use))return;e.preventDefault();let d=null;try{d=await window.claude.use('downloads')}catch(er){}
       if(!d){const a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();return}
       try{await d.save({filename:nm,data:bl});toastMsg('Vídeo salvo')}catch(er){const c=er&&er.code;if(c==='declined')return;toastMsg(c==='host_unavailable'||c==='unavailable'?'Aqui não dá para salvar. Abra o jogo pelo link do GitHub no Chrome.':'Não deu para salvar o vídeo ('+c+')')}};$('recInfo').textContent=nm+' · '+(bl.size/1048576).toFixed(1)+' MB';
-    let f=null;try{f=new File([bl],nm,{type:ty})}catch(e){}$('recShare').style.display=f&&navigator.canShare&&navigator.canShare({files:[f]})?'':'none';$('recShare').onclick=()=>navigator.share({files:[f],title:'Ilha das Engrenagens'}).catch(()=>{});
+    let f=null;try{f=new File([bl],nm,{type:ty})}catch(e){}$('recShare').style.display=f&&navigator.canShare&&navigator.canShare({files:[f]})?'':'none';$('recShare').onclick=()=>navigator.share({files:[f],title:'Cyber Chase'}).catch(()=>{});
     $('recDone').classList.add('on')};
   mr.start(1000);REC={mr,t0:performance.now()};$('bRec').classList.add('on');toastMsg('Gravando o jogo com som · toque de novo para parar')}
 function recBtnUpd(){const b=$('bRec');if(b)b.classList.toggle('off',S.recBtn===false);if(S.recBtn===false&&REC)try{REC.mr.stop()}catch(e){}}
@@ -3477,7 +3477,7 @@ function showLobby(){LOBBY.on=true;$('menu').style.display='';renderLobby()}
 $('lbPlay').addEventListener('click',lobbyPlay);
 document.querySelectorAll('#lbNav button').forEach(b=>b.addEventListener('click',()=>{LOBBY.panel=b.dataset.p;renderLobby()}));
 $('lbSet').addEventListener('click',()=>$('menuSet').click());
-$('lbFrT').addEventListener('change',e=>{PROF.friends=e.target.checked;saveProf();$('lbMsg').textContent=PROF.friends?(NET.ready()?'Online ligado: nos modos de arena você escolhe partida rápida ou sala com código; na Ilha e na Fronteira você vê quem estiver no mapa.':'Servidor ainda não configurado. Por enquanto as partidas são com bots.'):'Bem-vindo à Ilha das Engrenagens!'});
+$('lbFrT').addEventListener('change',e=>{PROF.friends=e.target.checked;saveProf();$('lbMsg').textContent=PROF.friends?(NET.ready()?'Online ligado: nos modos de arena você escolhe partida rápida ou sala com código; na Ilha e na Fronteira você vê quem estiver no mapa.':'Servidor ainda não configurado. Por enquanto as partidas são com bots.'):'Bem-vindo ao Cyber Chase!'});
 $('mAgain').addEventListener('click',()=>{const md=ARN.match&&ARN.match.mode;if(ARN.match&&ARN.match.online){toLobby();setTimeout(()=>onlOpen(md),200);return}leaveMatch();$('mEnd').classList.remove('on');$('ctl').classList.add('on');if(md)startMatch(md)});
 $('mLob').addEventListener('click',()=>{toLobby()});
 renderLobby();
