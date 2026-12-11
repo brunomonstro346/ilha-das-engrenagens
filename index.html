@@ -1619,9 +1619,11 @@ function setupEmber(g){
   ch.visible=false;EMB.ok=true;loadHD();
 }
 const SLIMX=window.__slim!=null?window.__slim:0;
-if(THREE.GLTFLoader){try{new THREE.GLTFLoader().load('ember6.json',g=>{try{setupEmber(g)}catch(e){console.error('setupEmber',e)}},undefined,e=>console.warn('glb',e))}catch(e){}}
+const SKINS={ember:{n:'EMBER CLÁSSICA',f:'ember6.json',hd:'ember6_cor_hd.jpg',d:'Jaqueta laranja do Circuito Carmesim.'},capuz:{n:'SOMBRA CARMESIM',f:'capuz.json',hd:'capuz_cor_hd.jpg',d:'Capuz e sobretudo rasgado, preto e vermelho.'}};
+let SKIN='ember';try{const k=localStorage.getItem('ilhaSkin');if(k&&SKINS[k])SKIN=k}catch(e){}
+if(THREE.GLTFLoader){try{new THREE.GLTFLoader().load(SKINS[SKIN].f,g=>{try{setupEmber(g)}catch(e){console.error('setupEmber',e)}},undefined,e=>console.warn('glb',e))}catch(e){}}
 function loadHD(){if(!EMB.ok||EMB.hd||effKey()==='baixo')return;EMB.hd=true;
-  new THREE.TextureLoader().load('ember6_cor_hd.jpg',t=>{t.flipY=false;t.encoding=THREE.LinearEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;EMB.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.map){const old=o.material.map;t.wrapS=old.wrapS;t.wrapT=old.wrapT;o.material.map=t;o.material.needsUpdate=true}})},undefined,()=>{EMB.hd=false})}
+  new THREE.TextureLoader().load(SKINS[SKIN].hd,t=>{t.flipY=false;t.encoding=THREE.LinearEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;EMB.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.map){const old=o.material.map;t.wrapS=old.wrapS;t.wrapT=old.wrapT;o.material.map=t;o.material.needsUpdate=true}})},undefined,()=>{EMB.hd=false})}
 function updEmber(dt){
   const h=EMB.holder,A=EMB.A,W=EMB.w;
   // pesos das animações das pernas
@@ -3148,7 +3150,10 @@ function renderLobby(){$('lbName').textContent=PROF.name;$('lbLv').textContent='
       c.innerHTML='<img alt=""><div><b></b><small></small><p><span>DANO</span><u><i style="width:'+Math.min(100,W.dmg/1.15)+'%"></i></u><span>CADÊNCIA</span><u><i style="width:'+Math.min(100,6000/W.rate)+'%"></i></u><span>PENTE</span><u><i style="width:'+Math.min(100,W.mag/.6)+'%"></i></u></p></div>';
       c.querySelector('img').src=weaponIcon(id);c.querySelector('b').textContent=W.n;c.querySelector('small').textContent=W.t;c.onclick=()=>{PROF.wpn=id;saveProf();renderLobby()};P_.append(c)}
     const n=document.createElement('small');n.className='nt';n.textContent='A pistola COBRA vai sempre como segunda arma.';P_.append(n)}
-  else if(LOBBY.panel==='pers'){P_.className='pers';P_.innerHTML='<div class="hd">PERSONAGEM</div><div class="pc"><img id="lbAv2" alt=""><div><b>EMBER</b><small>Batedora do Circuito Carmesim. Corre, salta com o jetpack e luta em qualquer canto da ilha.</small></div></div><div class="st"><div><b></b><small>PARTIDAS</small></div><div><b></b><small>VITÓRIAS</small></div><div><b></b><small>ABATES</small></div></div><small class="nt">Mais personagens em breve.</small>';
+  else if(LOBBY.panel==='pers'){P_.className='pers';P_.innerHTML='<div class="hd">PERSONAGEM</div><div class="pc"><img id="lbAv2" alt=""><div><b>EMBER</b><small>Batedora do Circuito Carmesim. Corre, salta com o jetpack e luta em qualquer canto da ilha.</small></div></div><div class="st"><div><b></b><small>PARTIDAS</small></div><div><b></b><small>VITÓRIAS</small></div><div><b></b><small>ABATES</small></div></div><div class="hd">VISUAL</div>';
+    for(const k in SKINS){const S_=SKINS[k],c=document.createElement('button');c.className='mc'+(k===SKIN?' on':'');c.style.setProperty('--c',k==='ember'?'#ff7a1a':'#d01030');c.innerHTML='<i><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.5"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z"/></svg></i><div><b></b><small></small></div>'+(k===SKIN?'<em>EM USO</em>':'');c.querySelector('b').textContent=S_.n;c.querySelector('small').textContent=S_.d;
+      c.onclick=()=>{if(k===SKIN)return;try{localStorage.setItem('ilhaSkin',k)}catch(e){}$('lbMsg').textContent='Trocando o visual…';setTimeout(()=>location.reload(),150)};P_.append(c)}
+    {const n=document.createElement('small');n.className='nt';n.textContent='Os bots e os outros jogadores aparecem com o mesmo visual.';P_.append(n)}P_.insertAdjacentHTML('beforeend','');
     const st=P_.querySelectorAll('.st b');st[0].textContent=PROF.matches;st[1].textContent=PROF.wins;st[2].textContent=PROF.kills;if(LOBBY.av)$('lbAv2').src=LOBBY.av}
   else{P_.className='soon';P_.innerHTML='<div class="hd"></div><p>Em breve.</p><small>Suas moedas: <b></b></small>';P_.querySelector('.hd').textContent=LOBBY.panel==='loja'?'LOJA':'INVENTÁRIO';P_.querySelector('b').textContent=PROF.coins}
   // esquadrão
