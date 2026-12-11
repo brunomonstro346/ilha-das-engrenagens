@@ -1302,11 +1302,39 @@ function rangeTick(dt){const on=inRange(P.x,P.z);if(on!==RG.on){RG.on=on;documen
   dmgTick(dt);grenTick(dt)}
 // granadas
 const GR_G=new THREE.SphereGeometry(.09,10,8),GR_M=new THREE.MeshLambertMaterial({color:0x2a2d32}),GR_B=new THREE.MeshBasicMaterial({color:0xff8a1a});
-function throwGren(){if(!INV.gren){toastMsg('Sem granadas');return}if(P.car||DROP.mode)return;INV.gren--;updInvHud();
-  const m=new THREE.Group();m.add(new THREE.Mesh(GR_G,GR_M));const b=new THREE.Mesh(new THREE.TorusGeometry(.09,.02,4,12),GR_B);b.rotation.x=PI/2;m.add(b);const lt=new THREE.Mesh(new THREE.SphereGeometry(.03,6,6),new THREE.MeshBasicMaterial({color:0xff3a1a}));lt.position.y=.09;m.add(lt);
-  rc.setFromCamera(AIM,camera);const dir=rc.ray.direction.clone();const o=new V3(P.x+Math.sin(P.face-.5)*.4,P.y+1.6,P.z+Math.cos(P.face-.5)*.4);m.position.copy(o);scene.add(m);
-  GREN.push({m,lt,v:dir.multiplyScalar(17).add(new V3(0,4.5,0)),t:2.4});play('jump',.6,1.5);P.aimT=.4}
-function grenTick(dt){for(let i=GREN.length-1;i>=0;i--){const g=GREN[i];g.t-=dt;g.lt.visible=Math.sin(g.t*(g.t<1?40:14))>0;g.v.y-=18*dt;const p=g.m.position,nx=p.x+g.v.x*dt,nz=p.z+g.v.z*dt;
+function grenLaunch(){rc.setFromCamera(AIM,camera);const dir=rc.ray.direction.clone();const o=new V3(P.x+Math.sin(P.face-.5)*.4,P.y+(P.crouch?1.25:1.6),P.z+Math.cos(P.face-.5)*.4);return {o,v:dir.multiplyScalar(17).add(new V3(0,4.5,0))}}
+function grenMesh(){const m=new THREE.Group();m.add(new THREE.Mesh(GR_G,GR_M));const b=new THREE.Mesh(new THREE.TorusGeometry(.09,.02,4,12),GR_B);b.rotation.x=PI/2;m.add(b);const lt=new THREE.Mesh(new THREE.SphereGeometry(.03,6,6),new THREE.MeshBasicMaterial({color:0xff3a1a}));lt.position.y=.09;m.add(lt);m.lt=lt;return m}
+function throwGren(L){if(!INV.gren){toastMsg('Sem granadas');return}if(P.car||DROP.mode)return;INV.gren--;updInvHud();
+  const m=grenMesh(),lt=m.lt;L=L||grenLaunch();m.position.copy(L.o);scene.add(m);
+  GREN.push({m,lt,v:L.v.clone(),t:2.4});play('jump',.6,1.5);P.aimT=.4}
+// mira da granada: segura o botão = mostra a trajetória; solta = arremessa
+const GA={hold:false,sw:0,pts:null,mk:null,hand:null,N:90};
+function grenVisInit(){if(GA.pts)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(GA.N*3),3));g.setDrawRange(0,0);
+  GA.pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xffd23a,size:.26,sizeAttenuation:true,transparent:true,opacity:.95,depthTest:false}));GA.pts.renderOrder=998;GA.pts.frustumCulled=false;scene.add(GA.pts);GA.ln=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55,depthTest:false}));GA.ln.renderOrder=997;GA.ln.frustumCulled=false;scene.add(GA.ln);
+  const mk=new THREE.Group(),rm=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthTest:false,side:THREE.DoubleSide});
+  const r1=new THREE.Mesh(new THREE.RingGeometry(.55,.75,28),rm(0xff6a1a,.95)),r2=new THREE.Mesh(new THREE.CircleGeometry(.18,14),rm(0xffd23a,1)),r3=new THREE.Mesh(new THREE.RingGeometry(6.6,7,48),rm(0xff3a1a,.35)),r4=new THREE.Mesh(new THREE.CircleGeometry(6.6,40),rm(0xff3a1a,.08));
+  for(const r of [r1,r2,r3,r4]){r.rotation.x=-PI/2;r.renderOrder=999;mk.add(r)}mk.r1=r1;scene.add(mk);GA.mk=mk;
+  GA.hand=grenMesh();scene.add(GA.hand);GA.pts.visible=GA.ln.visible=GA.mk.visible=GA.hand.visible=false}
+function grenCan(){return running&&!P.car&&!DROP.mode&&!P.dead&&!P.climb&&!P.swim&&!P.hop&&healT<=0&&!(ARN.match&&ARN.match.state==='prep')}
+function grenStart(){if(GA.hold)return;if(!INV.gren){toastMsg('Sem granadas');return}if(!grenCan())return;grenVisInit();GA.hold=true;GA.sw=0;P.face=camYaw;P.aimT=.5;play('step0',.4,1.4)}
+function grenCancel(){GA.hold=false;if(GA.pts)GA.pts.visible=GA.ln.visible=GA.mk.visible=GA.hand.visible=false}
+function grenRelease(){if(!GA.hold)return;grenCancel();if(!INV.gren||!grenCan())return;P.face=camYaw;GA.sw=.3;throwGren(grenLaunch())}
+function grenAimTick(dt){if(GA.sw>0)GA.sw=Math.max(0,GA.sw-dt);if(!GA.hold)return;if(!grenCan()||!INV.gren){grenCancel();return}
+  P.face=camYaw;P.aimT=Math.max(P.aimT,.3);const L=grenLaunch(),p=L.o.clone(),v=L.v.clone(),a=GA.pts.geometry.attributes.position.array,st=1/30;let n=0,hit=false;
+  for(let i=0;i<GA.N;i++){a[n*3]=p.x;a[n*3+1]=p.y;a[n*3+2]=p.z;n++;v.y-=18*st;const nx=p.x+v.x*st,nz=p.z+v.z*st;if(blocked(nx,nz,p.y-.1,.3)){v.x*=-.45;v.z*=-.45}else{p.x=nx;p.z=nz}p.y+=v.y*st;
+    const gy=groundAt(p.x,p.z,p.y+.3)+.09;if(p.y<gy){p.y=gy;hit=true;break}}
+  GA.pts.geometry.attributes.position.needsUpdate=true;GA.pts.geometry.setDrawRange(0,n);GA.pts.visible=GA.ln.visible=true;
+  GA.mk.visible=true;GA.mk.position.set(p.x,p.y-.05,p.z);const pu=1+Math.sin(performance.now()*.01)*.12;GA.mk.r1.scale.set(pu,pu,pu)}
+function grenPose(){const b=EMB.B;if(!b.RightArm||!b.Spine2)return;EMB.holder.updateMatrixWorld(true);
+  const c=b.Spine2.getWorldPosition(new V3()),f=new V3(Math.sin(P.face),0,Math.cos(P.face)),lv=new V3(Math.cos(P.face),0,-Math.sin(P.face)),up=new V3(0,1,0);
+  const k=GA.hold?0:1-GA.sw/.3,sw=Math.sin(Math.min(1,k*1.15)*PI*.5),w=GA.hold?1:Math.min(1,GA.sw/.12);
+  if(b.Spine1)rotM(b.Spine1,BY,(.45-.8*sw)*w);
+  const t=c.clone().addScaledVector(up,.36-.22*sw).addScaledVector(f,-.24+.78*sw).addScaledVector(lv,-.3+.16*sw);
+  ik2(b.RightArm,b.RightForeArm,b.RightHand,t,lv.clone().multiplyScalar(-.7).addScaledVector(up,-1),w);
+  const tl=c.clone().addScaledVector(up,.12-.1*sw).addScaledVector(f,.42-.25*sw).addScaledVector(lv,.28);EMB.holder.updateMatrixWorld(true);
+  ik2(b.LeftArm,b.LeftForeArm,b.LeftHand,tl,lv.clone().multiplyScalar(.7).addScaledVector(up,-1),w*.85);
+  if(GA.hand){GA.hand.visible=GA.hold;if(GA.hold){b.RightHand.updateWorldMatrix(true,false);b.RightHand.getWorldPosition(GA.hand.position);GA.hand.lt.visible=Math.sin(performance.now()*.012)>0}}}
+function grenTick(dt){grenAimTick(dt);for(let i=GREN.length-1;i>=0;i--){const g=GREN[i];g.t-=dt;g.lt.visible=Math.sin(g.t*(g.t<1?40:14))>0;g.v.y-=18*dt;const p=g.m.position,nx=p.x+g.v.x*dt,nz=p.z+g.v.z*dt;
     if(blocked(nx,nz,p.y-.1,.3)){g.v.x*=-.45;g.v.z*=-.45}else{p.x=nx;p.z=nz}p.y+=g.v.y*dt;const gy=groundAt(p.x,p.z,p.y+.3)+.09;if(p.y<gy){p.y=gy;if(g.v.y<-2)play('land',.25,1.6);g.v.y*=-.35;g.v.x*=.65;g.v.z*=.65}
     g.m.rotation.x+=g.v.z*dt*3;g.m.rotation.z-=g.v.x*dt*3;if(g.t<=0){scene.remove(g.m);GREN.splice(i,1);explode(p.clone())}}}
 function explode(p){for(let i=0;i<14;i++)emit('fire',p.x+(Math.random()-.5)*2,p.y+Math.random()*1.5,p.z+(Math.random()-.5)*2);for(let i=0;i<10;i++)emit('smoke',p.x+(Math.random()-.5)*2.4,p.y+.5+Math.random(),p.z+(Math.random()-.5)*2.4);for(let i=0;i<10;i++)emit('dust',p.x+(Math.random()-.5)*3,p.y,p.z+(Math.random()-.5)*3);
@@ -1629,6 +1657,7 @@ function setupEmber(g){
   EMB.V=full('Jump_Over_Obstacle_inplace')||full('Jump_Over_Obstacle_2');
   {const c=clip('Regular_Jump')||clip('Jump_with_Arms_Open');EMB.JAreg=!!clip('Regular_Jump');if(c){const a=mixer.clipAction(new THREE.AnimationClip('JA_L',c.duration,c.tracks.filter(t=>{const bn=t.name.split('.')[0];return LOWER.test(bn)&&t.name!=='mixamorigHips.position'})));a.play();a.timeScale=0;a.weight=0;EMB.JA=a}}EMB.CL=full('climbing_up_wall');{const ic=clip('Idle');if(ic){const a=mixer.clipAction(new THREE.AnimationClip('IDL',ic.duration,ic.tracks.map(t=>{if(t.name!=='mixamorigHips.position')return t;const v=t.values.slice(),x0=v[0],z0=v[2];for(let i=0;i<v.length;i+=3){v[i]=x0;v[i+2]=z0}return new THREE.VectorKeyframeTrack(t.name,t.times,v)})));a.play();a.weight=0;EMB.IDL=a}}{const lc=clip('Leap_of_Faith');if(lc){const a=mixer.clipAction(new THREE.AnimationClip('LF_F',lc.duration,lc.tracks.filter(t=>t.name!=='mixamorigHips.position')));a.play();a.timeScale=0;a.weight=0;EMB.LF=a;EMB.LFd=lc.duration}}
   {const rc=clip('run_fast_7');if(rc){const a=mixer.clipAction(filt(rc,false));a.play();a.timeScale=0;a.weight=0;EMB.RFU=a}}
+  fetch('dive.json?v=67').then(r=>r.json()).then(D=>{const tr=D.r.map(([n,v])=>new THREE.QuaternionKeyframeTrack(n+'.quaternion',D.t,v));const a=mixer.clipAction(new THREE.AnimationClip('DIVE',D.d,tr));a.play();a.timeScale=0;a.weight=0;EMB.DV=a;EMB.DVd=D.d}).catch(e=>console.warn('dive',e));
   const uc=clip(window.__UC||'Walk_Backward_While_Shooting')||clip('Alert');const U=mixer.clipAction(filt(uc,false));U.play();EMB.UT=window.__UT??.3;U.time=EMB.UT;U.timeScale=0;U.weight=1;EMB.U=U;
   mixer.update(0);root.updateMatrixWorld(true);EMB.anims=g.animations;EMB.filt=filt;try{EMB.proto=cloneSkinned(root)}catch(e){console.warn('proto',e)}
   // prende a arma nas mãos (calculado na pose de segurar)
@@ -1671,13 +1700,15 @@ function updEmber(dt){
   if(EMB.LF){const lf=window.__LFT!=null;EMB.lfW=(EMB.lfW||0)+((lf?1:0)-(EMB.lfW||0))*Math.min(1,dt*6);EMB.LF.weight=EMB.lfW;
     if(EMB.lfW>.01){const ft=DROP.ft||0,a=EMB.LFa,b=EMB.LFb;EMB.LF.time=window.__LFT!=null?window.__LFT:(ft<a-EMB.LFs?EMB.LFs+ft:a+(b-a)*(.5-.5*Math.cos((ft-(a-EMB.LFs))*1.6)));
       if(lf){for(const n in A){A[n].weight=0;W[n]=0}EMB.U.weight=0;if(EMB.RFU)EMB.RFU.weight=0;if(EMB.JA)EMB.JA.weight=0}}}
+  if(EMB.DV){const on=DROP.mode==='fall';EMB.DV.weight=on?1:0;if(on){const dv=DROP.dive||0;EMB.DV.time=clamp(.015+.2*dv+.015*Math.sin(now/260),0,EMB.DVd-.001)}}
   EMB.mixer.update(dt);h.updateMatrixWorld(true);
   const legs=(Ld,Rd,w)=>{if(w<.01)return;for(const [sd,D] of [['Left',Ld],['Right',Rd]]){aimBone(b[sd+'UpLeg'],b[sd+'Leg'],D[0],w);aimBone(b[sd+'Leg'],b[sd+'Foot'],D[1],w);aimBone(b[sd+'Foot'],b[sd+'ToeBase'],D[2],w)}};
   if(false&&DROP.mode==='fall'&&EMB.LF){EMB.tiltS=(EMB.tiltS||0)+(DROP.tilt-(EMB.tiltS||0))*Math.min(1,dt*3);
     h.position.set(P.x,P.y+1.1,P.z);h.rotation.set(EMB.tiltS,P.face,0,'YXZ');h.updateMatrixWorld(true);return}
-  if(DROP.mode==='fall'||DROP.mode==='glide'){const tl=DROP.mode==='fall'?DROP.tilt:.1;EMB.tiltS=(EMB.tiltS||0)+(tl-(EMB.tiltS||0))*Math.min(1,dt*4);
-    h.position.set(P.x,P.y+.95*Math.sin(EMB.tiltS),P.z);h.rotation.set(EMB.tiltS,P.face,0,'YXZ');h.updateMatrixWorld(true);const fl=Math.sin(now/80)*.07;
-    if(DROP.mode==='fall'){const dv=DROP.dive||0,L=(a,b2)=>a.map((v,i)=>v+(b2[i]-v)*dv);
+  if(DROP.mode==='fall'||DROP.mode==='glide'){const dvc=EMB.DV&&DROP.mode==='fall',tl=DROP.mode==='fall'?DROP.tilt+(dvc?.95:0):.1;EMB.tiltS=(EMB.tiltS||0)+(tl-(EMB.tiltS||0))*Math.min(1,dt*4);
+    {const ts=EMB.tiltS,hk=.95,sf=Math.sin(ts)*hk;h.position.set(P.x-Math.sin(P.face)*sf,P.y+hk-hk*Math.cos(ts),P.z-Math.cos(P.face)*sf)}h.rotation.set(EMB.tiltS,P.face,0,'YXZ');h.updateMatrixWorld(true);const fl=Math.sin(now/80)*.07;
+    if(dvc){h.rotation.z=Math.sin(now/420)*.06;h.updateMatrixWorld(true)}
+    else if(DROP.mode==='fall'){const dv=DROP.dive||0,L=(a,b2)=>a.map((v,i)=>v+(b2[i]-v)*dv);
       const f2=fl*.25;legs([[.05,-1,-.02],[.04,-1,-.04+f2],[.04,-.25,1]],[[-.05,-1,-.02],[-.04,-1,-.04-f2],[-.04,-.25,1]],1);
       aimBone(b.LeftArm,b.LeftForeArm,[.16,-1,-.06],1);aimBone(b.LeftForeArm,b.LeftHand,[.07,-1,-.02],1);aimBone(b.RightArm,b.RightForeArm,[-.16,-1,-.06],1);aimBone(b.RightForeArm,b.RightHand,[-.07,-1,-.02],1);rotM(b.Head,BX,-.6-.2*dv)}
     else{legs([[.1,-1,.18],[.06,-1,-.28],[.06,-.35,1]],[[-.1,-1,.05],[-.06,-1,-.32],[-.06,-.35,1]],1);
@@ -1729,6 +1760,7 @@ function updEmber(dt){
   EMB.spr=(EMB.spr||0)+(((P.ground&&P.speed>4.6)?1:0)-(EMB.spr||0))*Math.min(1,dt*6);
   if(!DROP.mode)holdGun(dt,cw);
   if(PUN.guard>0&&EMB.free&&!DROP.mode&&!P.climb&&!P.car&&!P.swim)punchPose();
+  if((GA.hold||GA.sw>0)&&!DROP.mode&&!P.climb&&!P.car&&!P.swim)grenPose();
 }
 
 // ================= SOM =================
@@ -1794,7 +1826,7 @@ function doAct(a){if(a==='rec'){recToggle();return}
   if(a==='abtac'){abTac();return}
   if(a==='abult'){abUlt();return}
   if(a==='map'){openMap();return}
-  if(a==='gren'){throwGren();return}
+  if(a==='gren'){grenStart();return}
   if(a==='rgmenu'){$('rgPop').classList.add('on');return}
   if(a==='rgreset'){RG.dmg=0;RG.hits=0;RG.shots=0;toastMsg('Placar zerado');return}
   if(a==='rglobby'){toLobby();return}
@@ -2511,6 +2543,7 @@ ctl.addEventListener('touchstart',e=>{e.preventDefault();if(editing)return;if($(
       else if(a==='aim'&&S.aimMode==='hold'){T[t.identifier]={k:'aimhold',x:t.clientX,y:t.clientY,el};if(running)aiming=true}
       else if(a==='jump'&&S.jumpCam){T[t.identifier]={k:'lookbtn',x:t.clientX,y:t.clientY,el};doAct(a)}
       else if(a==='jet'){T[t.identifier]={k:'jet',el};jetPress()}
+      else if(a==='gren'){T[t.identifier]={k:'gren',x:t.clientX,y:t.clientY,el};grenStart()}
       else if(a==='swap'){const o={k:'swap',el,done:false};o.tm=setTimeout(()=>{o.done=true;el.classList.add('held');doAct('holster');if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}},450);T[t.identifier]=o}
       else{T[t.identifier]={k:'btn',el};doAct(a)}}
     else if(t.clientX<innerWidth*.42&&!Object.values(T).some(o=>o.k==='move')&&(S.joyMode!=='fixed'||Math.hypot(t.clientX-JOYC().x,t.clientY-JOYC().y)<120)){
@@ -2521,13 +2554,14 @@ ctl.addEventListener('touchstart',e=>{e.preventDefault();if(editing)return;if($(
 ctl.addEventListener('touchmove',e=>{e.preventDefault();if(editing)return;
   for(const t of e.changedTouches){const o=T[t.identifier];if(!o)continue;
     if(o.k==='move'){let dx=t.clientX-o.sx,dy=t.clientY-o.sy;const l=Math.hypot(dx,dy),Rr=52;if(l>Rr){dx*=Rr/l;dy*=Rr/l}joy.x=dx/Rr;joy.y=-dy/Rr;knob.style.transform='translate('+dx+'px,'+dy+'px)'}
-    else if(o.k==='look'||o.k==='fire'||o.k==='lookbtn'||o.k==='aimhold'){look(t.clientX-o.x,t.clientY-o.y,.0011);o.x=t.clientX;o.y=t.clientY}}
+    else if(o.k==='look'||o.k==='fire'||o.k==='lookbtn'||o.k==='aimhold'||o.k==='gren'){look(t.clientX-o.x,t.clientY-o.y,.0011);o.x=t.clientX;o.y=t.clientY}}
 },{passive:false});
 function tEnd(e){e.preventDefault();for(const t of e.changedTouches){const o=T[t.identifier];if(!o)continue;if(o.el)o.el.classList.remove('down');
-  if(o.k==='fire'){fireN--;if(fireN<=0){fireN=0;firing=false}if(o.af){aiming=false;$('bAim').classList.remove('down')}}if(o.k==='aimhold')aiming=false;if(o.k==='jet')jetRelease();if(o.k==='swap'){clearTimeout(o.tm);o.el.classList.remove('held');if(!o.done)doAct('swap')}if(o.k==='move'){joy.x=0;joy.y=0;knob.style.transform='';if(S.joyMode!=='fixed')joyEl.style.display='none'}delete T[t.identifier]}}
+  if(o.k==='fire'){fireN--;if(fireN<=0){fireN=0;firing=false}if(o.af){aiming=false;$('bAim').classList.remove('down')}}if(o.k==='aimhold')aiming=false;if(o.k==='jet')jetRelease();if(o.k==='gren')grenRelease();if(o.k==='swap'){clearTimeout(o.tm);o.el.classList.remove('held');if(!o.done)doAct('swap')}if(o.k==='move'){joy.x=0;joy.y=0;knob.style.transform='';if(S.joyMode!=='fixed')joyEl.style.display='none'}delete T[t.identifier]}}
 ctl.addEventListener('touchend',tEnd,{passive:false});ctl.addEventListener('touchcancel',tEnd,{passive:false});
 // mouse em botões (desktop)
 ctl.addEventListener('mousedown',e=>{if(editing)return;const el=e.target.closest&&e.target.closest('[data-act]');if(el){e.stopPropagation();const a=el.dataset.act;if(a==='fire'||a==='aimfire')return;if(a==='jet'){jetPress();return}doAct(a)}});
+addEventListener('mouseup',()=>{if(GA.hold)grenRelease()});
 addEventListener('keydown',e=>{keys[e.code]=true;if(!running)return;
   const m={KeyF:'aim',Space:'jump',KeyR:'reload',KeyM:'map',KeyI:'info',KeyV:'cam',KeyQ:'abtac',KeyX:'abult',KeyZ:'abult',KeyT:'holster'};if(m[e.code]){e.preventDefault();doAct(m[e.code])}
   if((e.code==='KeyC'||e.code==='ControlLeft')&&!e.repeat){e.preventDefault();jetPress()}
