@@ -194,6 +194,7 @@ body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:non
 #bHeal{width:50px;height:50px;left:calc(max(16px,env(safe-area-inset-left)) + 2px);top:calc(36% + 134px);font-size:10px;border-color:#3fdc6a;line-height:1.15}
 #bHolster{width:50px;height:50px;right:max(14px,env(safe-area-inset-right));bottom:178px;font-size:10px;border-color:#ffd24a}
 #bReload{width:50px;height:50px;right:max(14px,env(safe-area-inset-right));bottom:118px}
+#bEmote{width:54px;height:54px;left:calc(max(12px,env(safe-area-inset-left)) + 300px);top:30%;font-size:28px;line-height:1;border-color:#ffd27a;background:#1a1410cc}#bEmote span{pointer-events:none;filter:drop-shadow(0 1px 2px #000)}#ctl.drop #bEmote,body.incar #bEmote{display:none}
 #bCrouch{width:58px;height:58px;right:calc(max(14px,env(safe-area-inset-right)) + 178px);bottom:100px;font-size:10px;line-height:1.15;border-color:#9fe36a}#bCrouch.lock{background:#9fe36a66}
 #bSwap{width:50px;height:50px;right:max(14px,env(safe-area-inset-right));bottom:238px;font-size:9px;line-height:1.15;border-color:#ffd24a}
 #bHolster{display:none!important}
@@ -240,6 +241,7 @@ body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:non
 #hintMove{position:absolute;left:7vw;bottom:16vh;font-size:13px;opacity:.7;pointer-events:none}
 </style>
 <div id="ctl">
+  <div class="btn" id="bEmote" data-act="emote" data-name="Emote (acenar)"><span>👋</span></div>
   <div class="btn" id="bPick" role="button" data-act="pick" data-name="Pegar item"><img alt=""><small></small></div>
   <div class="btn" id="brCnt" data-name="Jogadores vivos"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.6 8.5-7.6s8.5 3 8.5 7.6z"/></svg><b>0</b></div>
   <div id="joy"><div id="knob"></div></div>
@@ -1691,6 +1693,7 @@ function setupEmber(g){
   {const c=clip('Regular_Jump')||clip('Jump_with_Arms_Open');EMB.JAreg=!!clip('Regular_Jump');if(c){const a=mixer.clipAction(new THREE.AnimationClip('JA_L',c.duration,c.tracks.filter(t=>{const bn=t.name.split('.')[0];return LOWER.test(bn)&&t.name!=='mixamorigHips.position'})));a.play();a.timeScale=0;a.weight=0;EMB.JA=a}}EMB.CL=full('climbing_up_wall');{const ic=clip('Idle');if(ic){const a=mixer.clipAction(new THREE.AnimationClip('IDL',ic.duration,ic.tracks.map(t=>{if(t.name!=='mixamorigHips.position')return t;const v=t.values.slice(),x0=v[0],z0=v[2];for(let i=0;i<v.length;i+=3){v[i]=x0;v[i+2]=z0}return new THREE.VectorKeyframeTrack(t.name,t.times,v)})));a.play();a.weight=0;EMB.IDL=a}}{const lc=clip('Leap_of_Faith');if(lc){const a=mixer.clipAction(new THREE.AnimationClip('LF_F',lc.duration,lc.tracks.filter(t=>t.name!=='mixamorigHips.position')));a.play();a.timeScale=0;a.weight=0;EMB.LF=a;EMB.LFd=lc.duration}}
   {const rc=clip('run_fast_7');if(rc){const a=mixer.clipAction(filt(rc,false));a.play();a.timeScale=0;a.weight=0;EMB.RFU=a}}
   fetch('dive.json?v=67').then(r=>r.json()).then(D=>{const tr=D.r.map(([n,v])=>new THREE.QuaternionKeyframeTrack(n+'.quaternion',D.t,v));const a=mixer.clipAction(new THREE.AnimationClip('DIVE',D.d,tr));a.play();a.timeScale=0;a.weight=0;EMB.DV=a;EMB.DVd=D.d}).catch(e=>console.warn('dive',e));
+  fetch('wave.json?v=75').then(r=>r.json()).then(D=>{const tr=D.r.map(([n,v])=>new THREE.QuaternionKeyframeTrack(n+'.quaternion',D.t,v));const a=mixer.clipAction(new THREE.AnimationClip('WAVE',D.d,tr));a.setLoop(THREE.LoopPingPong);a.play();a.weight=0;EMB.WV=a}).catch(e=>console.warn('wave',e));
   fetch('punch.json?v=68').then(r=>r.json()).then(D=>{const tr=D.r.map(([n,v])=>new THREE.QuaternionKeyframeTrack(n+'.quaternion',D.t,v));const a=mixer.clipAction(new THREE.AnimationClip('PUNCH',D.d,tr));a.play();a.timeScale=0;a.weight=0;EMB.PN=a}).catch(e=>console.warn('punch',e));
   {const wc=clip('Walking'),ic=clip('Idle');if(wc&&ic){let a=mixer.clipAction(filt(wc,false));a.play();a.timeScale=0;a.weight=0;EMB.WU=a;a=mixer.clipAction(filt(ic,false));a.play();a.weight=0;EMB.IU=a}}
   const uc=clip(window.__UC||'Walk_Backward_While_Shooting')||clip('Alert');const U=mixer.clipAction(filt(uc,false));U.play();EMB.UT=window.__UT??.3;U.time=EMB.UT;U.timeScale=0;U.weight=1;EMB.U=U;
@@ -1742,7 +1745,9 @@ function updEmber(dt){
     if(EMB.lfW>.01){const ft=DROP.ft||0,a=EMB.LFa,b=EMB.LFb;EMB.LF.time=window.__LFT!=null?window.__LFT:(ft<a-EMB.LFs?EMB.LFs+ft:a+(b-a)*(.5-.5*Math.cos((ft-(a-EMB.LFs))*1.6)));
       if(lf){for(const n in A){A[n].weight=0;W[n]=0}EMB.U.weight=0;if(EMB.RFU)EMB.RFU.weight=0;if(EMB.JA)EMB.JA.weight=0}}}
   if(EMB.DV){const on=DROP.mode==='fall';EMB.DV.weight=on?1:0;if(on){const dv=DROP.dive||0;EMB.DV.time=clamp(.015+.2*dv+.015*Math.sin(now/260),0,EMB.DVd-.001)}}
-  EMB.mixer.update(dt);h.updateMatrixWorld(true);
+  {const want=EMOTE.t>0&&!!EMB.WV;EMOTE.t=Math.max(0,EMOTE.t-dt);EMOTE.w+=((want?1:0)-EMOTE.w)*Math.min(1,dt*9);if(EMOTE.w<.01)EMOTE.w=0}
+  if(EMOTE.w>0&&EMB.WV){const sv=[],k=1-EMOTE.w;for(const a of EMB.mixer._actions)if(a!==EMB.WV){sv.push([a,a.weight]);a.weight*=k}EMB.WV.weight=EMOTE.w;EMB.mixer.update(dt);for(const [a,w] of sv)a.weight=w}
+  else{if(EMB.WV&&EMB.WV.weight){EMB.WV.weight=0;EMB.WV.time=0}EMB.mixer.update(dt)}h.updateMatrixWorld(true);
   const legs=(Ld,Rd,w)=>{if(w<.01)return;for(const [sd,D] of [['Left',Ld],['Right',Rd]]){aimBone(b[sd+'UpLeg'],b[sd+'Leg'],D[0],w);aimBone(b[sd+'Leg'],b[sd+'Foot'],D[1],w);aimBone(b[sd+'Foot'],b[sd+'ToeBase'],D[2],w)}};
   if(false&&DROP.mode==='fall'&&EMB.LF){EMB.tiltS=(EMB.tiltS||0)+(DROP.tilt-(EMB.tiltS||0))*Math.min(1,dt*3);
     h.position.set(P.x,P.y+1.1,P.z);h.rotation.set(EMB.tiltS,P.face,0,'YXZ');h.updateMatrixWorld(true);return}
@@ -1799,7 +1804,7 @@ function updEmber(dt){
   if(aw>.01&&!DROP.mode&&cw<.5&&EMB.free){const jt=P.jetHold&&P.fuel>0,vy=clamp(P.vy/8,-1,1),o=jt?.5:.34,lift=jt?.05:clamp(-vy*.25,-.15,.2),br=Math.sin(now*.003)*.02;
     for(const [sd,sg] of [['Left',1],['Right',-1]]){aimBone(b[sd+'Arm'],b[sd+'ForeArm'],[o*sg,-.85+lift,jt?-.12:.06+br*sg],aw);aimBone(b[sd+'ForeArm'],b[sd+'Hand'],[(o*.55)*sg,-.55+lift,.45],aw)}h.updateMatrixWorld(true)}
   EMB.spr=(EMB.spr||0)+(((P.ground&&P.speed>4.6)?1:0)-(EMB.spr||0))*Math.min(1,dt*6);
-  if(!DROP.mode)holdGun(dt,cw);
+  if(!DROP.mode&&EMOTE.w<.5)holdGun(dt,cw);
   if(!EMB.PN&&PUN.guard>0&&EMB.free&&!DROP.mode&&!P.climb&&!P.car&&!P.swim)punchPose();
   if((GA.hold||GA.sw>0)&&!DROP.mode&&!P.climb&&!P.car&&!P.swim)grenPose();
 }
@@ -1858,7 +1863,7 @@ function recToggle(){if(REC){try{REC.mr.stop()}catch(e){}return}
 function recBtnUpd(){const b=$('bRec');if(b)b.classList.toggle('off',S.recBtn===false);if(S.recBtn===false&&REC)try{REC.mr.stop()}catch(e){}}
 function recTick(){if(!REC)return;const s=Math.floor((performance.now()-REC.t0)/1000);$('bRec').textContent='■ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function setCrouch(v){P.crouch=!!v;$('bCrouch').classList.toggle('lock',P.crouch);if(P.crouch&&P.sprint){P.sprint=false;$('bSprint').classList.remove('lock')}if(v)play('step0',.5,.8)}
-function doAct(a){if(a==='rec'){recToggle();return}if(a==='pick'){const it=nearIt||pickCand();if(it){take(it);$('bPick').classList.add('down');setTimeout(()=>$('bPick').classList.remove('down'),120)}return}
+function doAct(a){if(a==='rec'){recToggle();return}if(a==='emote'){emoteGo();return}if(a==='pick'){const it=nearIt||pickCand();if(it){take(it);$('bPick').classList.add('down');setTimeout(()=>$('bPick').classList.remove('down'),120)}return}
   if(!DROP.mode&&vehAct(a))return;
   if(DROP.mode){if(a==='jump')jumpShip();if(['abtac','abult','crouch','swap','jump','slide','jet','aim','reload','optic','sprint','holster','slot0','slot1','heal'].includes(a))return}
   if(a==='holster'){P.hol=!P.hol;if(P.hol){aiming=false;$('bAim').classList.remove('down')}$('bHolster').textContent=P.hol?'SACAR':'GUARDAR';play('cock',.5,P.hol?.85:1,()=>sfx(P.hol?600:900,.08,.15));return}
@@ -2128,6 +2133,9 @@ function brTick(dt){if(!BRB.on)return;const dif=BOTDIF[PROF.dif]||BOTDIF.normal,
     b.tag.visible=b.alive&&dP<22&&!!b.tgtV;if(b.tag.visible)b.tag.position.set(b.x,b.y+2.15,b.z)}}
 // ================= JETPACK (estilo jato) =================
 P.fuel=100;P.jetHold=false;P.jetIdle=9;
+const EMOTE={t:0,w:0};
+function emoteGo(){if(!running||DROP.mode||P.car||P.swim||P.climb||P.dead||!EMB.WV){return}if(EMOTE.t>0){EMOTE.t=0;return}EMOTE.t=2.6;EMB.WV.time=0;firing=false;aiming=false;play('pickup',.35,1.3)}
+function emoteTick(){if(EMOTE.t>0&&(P.speed>.8||firing||aiming||!P.ground||P.car||DROP.mode||P.dead))EMOTE.t=0}
 const JET={pack:null,noz:[],rib:[],burst:0,st:-1};
 // estilos de jetpack (EQUIPAMENTOS no lobby). b=laterais/topo, s=corpo, a=luzes, f=cor da chama
 const JPS=[{n:'PADRÃO DA ASH',d:'Amarelo e preto, o clássico',b:0xf2b80f,s:0x2e2e33,a:0xff7a12,f:[1,.58,.12],img:''},
@@ -2599,7 +2607,7 @@ function step(dt){
   P.speed=P.ground&&!P.climb&&!P.car?Math.hypot(P.vx,P.vz):0;
   $('climb').style.display=S.climbHint&&P.canClimb&&P.canClimb!=='hop'&&!P.climb&&!P.hop&&running?'block':'none';
   ch.position.set(P.x,P.y,P.z);ch.rotation.y=P.face;
-  animate(dt);if(EMB.ok)updEmber(dt);updJet(dt);lootUpdate(dt);healUpdate(dt);vehLOD(dt);
+  animate(dt);emoteTick();if(EMB.ok)updEmber(dt);updJet(dt);lootUpdate(dt);healUpdate(dt);vehLOD(dt);
   // arma
   const unarmed=P.hol||!curW();PUN.cd-=dt;PUN.t-=dt;PUN.guard-=dt;
   if(aiming&&P.hol&&!P.swim){P.hol=false;$('bHolster').textContent='GUARDAR'}
@@ -3248,7 +3256,7 @@ function vehAct(a){const v=P.car;
   if(a==='jump'){if(!v.air){v.vy=7.5;v.air=true;play('jump',.7,.8)}return true}
   return ['abtac','abult','crouch','swap','jet','aim','fire','reload','optic','sprint','holster','slot0','slot1','heal','slide'].includes(a)}
 
-const BTN_IDS=['bPick','brCnt','bAbT','bAbU','abP','bRec','bCrouch','bSwap','bAimFire','bRgReset','bRgLobby','bRange','bGren','bBag','bCar','bBoost','bFire','bAim','bOptic','bFire2','bJump','bJet','bReload','bHeal','bSlot0','bSlot1','bAmmo','bBars','bSprint','bMap','bInfo','bCam','bSet'];
+const BTN_IDS=['bEmote','bPick','brCnt','bAbT','bAbU','abP','bRec','bCrouch','bSwap','bAimFire','bRgReset','bRgLobby','bRange','bGren','bBag','bCar','bBoost','bFire','bAim','bOptic','bFire2','bJump','bJet','bReload','bHeal','bSlot0','bSlot1','bAmmo','bBars','bSprint','bMap','bInfo','bCam','bSet'];
 let layout={};try{layout=JSON.parse(localStorage.getItem('ilha_hud')||'{}')}catch(e){}
 if(!layout._v32){delete layout.bAmmo;layout._v32=1;try{localStorage.setItem('ilha_hud',JSON.stringify(layout))}catch(e){}}
 function applyLayout(){recBtnUpd();for(const id of BTN_IDS){const el=$(id),L=layout[id],sc=((L&&L.s)||1)*S.btnScale;
