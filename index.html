@@ -1963,11 +1963,17 @@ const WPN={
  furia:{n:'FÚRIA-X',t:'Fuzil de assalto',c:'#7bc23a',am:'pesada',rate:110,mag:28,rl:1.9,dmg:18,spr:.008,kick:.006,tr:0xfff0a0,len:.5,rar:'r',opt:2},
  orion:{n:'ÓRION',t:'Fuzil de precisão',c:'#3a8dff',am:'precisao',rate:300,mag:12,rl:2.2,dmg:42,spr:.002,kick:.02,tr:0x8fd0ff,len:.58,rar:'e',opt:3},
  rino:{n:'RINOCERONTE',t:'Metralhadora pesada',c:'#e08a2a',am:'pesada',rate:95,mag:60,rl:3.2,dmg:16,spr:.016,kick:.007,tr:0xffc070,len:.55,rar:'e',opt:1},
- falcao:{n:'FALCÃO',t:'Rifle de franco-atirador',c:'#e03030',am:'precisao',rate:1300,mag:5,rl:2.8,dmg:115,spr:0,kick:.06,tr:0xff6060,len:.72,rar:'l',opt:4},
+ falcao:{n:'FALCÃO',t:'Rifle de franco-atirador',c:'#e03030',am:'precisao',rate:1300,mag:5,rl:2.8,dmg:115,spr:0,kick:.06,tr:0xff6060,len:.86,rar:'l',opt:4},
  cobra:{n:'COBRA',t:'Pistola',c:'#59c25a',am:'leve',rate:220,mag:12,rl:1.2,dmg:22,spr:.006,kick:.012,tr:0xfff0a0,len:.26,rar:'c',opt:1}
 };
 const WMAT={};const wm=(c,e=0)=>WMAT[c+'_'+e]||(WMAT[c+'_'+e]=new THREE.MeshStandardMaterial({color:c,roughness:.45,metalness:.35,emissive:e?c:0,emissiveIntensity:e?.55:0}));
 const cyl=(r,l,n=10)=>new THREE.CylinderGeometry(r,r,l,n).rotateX(PI/2);
+// armas com modelo 3D (Meshy): troca o modelo simples assim que o arquivo carregar
+const MDL={},WMODEL={falcao:{f:'falcao.glb?v=1',s:.68,p:[0,-.005,.22]}};
+function loadWModels(){if(!THREE.GLTFLoader)return;for(const [id,M] of Object.entries(WMODEL))new THREE.GLTFLoader().load(M.f,gl=>{const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.castShadow=true;const mt=o.material;if(mt&&mt.map){mt.map.encoding=THREE.LinearEncoding;mt.map.anisotropy=4;mt.needsUpdate=true}}});
+  m.rotation.y=PI/2;m.scale.setScalar(M.s);m.position.set(M.p[0],M.p[1],M.p[2]);const w=new THREE.Group();w.add(m);MDL[id]=w;
+  const fill=root=>root.traverse(o=>{if(o.userData&&o.userData.mdl===id&&!o.userData.done){o.userData.done=true;for(const c of [...o.children])o.remove(c);o.add(w.clone())}});fill(scene);fill(vmGun);
+  delete WICON[id];try{updInvHud()}catch(e){}},undefined,e=>console.warn('arma 3D',id,e))}
 function buildWeapon(id,g){const K=wm(0x1c1c1f),add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>P_(g,geo,m,x,y,z,rx,ry,rz,false);
  if(id==='vespa'){for(const c of VESPA_PARTS)g.add(c.clone());return}
  if(id==='furia'){const A=wm(0x6f8f2a),B=wm(0x3f5a1c);add(boxg(.07,.11,.42),A,0,0,.06);add(boxg(.072,.03,.3),B,0,.06,.06);add(cyl(.02,.22),K,0,.01,.38);add(cyl(.03,.06),K,0,.01,.5);
@@ -1981,7 +1987,7 @@ function buildWeapon(id,g){const K=wm(0x1c1c1f),add=(geo,m,x,y,z,rx=0,ry=0,rz=0)
   const r=new THREE.Mesh(new THREE.TorusGeometry(.035,.008,6,14),Gl);r.position.set(0,.12,.02);g.add(r)}
  else if(id==='rino'){const A=wm(0x9a6a3a),Gr=wm(0x8a8f96);add(boxg(.1,.15,.5),A,0,0,.05);add(boxg(.104,.04,.3),Gr,0,.04,.1);add(cyl(.032,.2),K,0,.02,.4);add(cyl(.045,.08),K,0,.02,.52);
   add(boxg(.12,.16,.14),wm(0x6b5a3a),0,-.16,.1);add(boxg(.126,.03,.15),Gr,0,-.09,.1);add(boxg(.03,.08,.16),K,0,.12,.12);add(boxg(.045,.12,.05),K,0,-.12,-.1,.35);add(boxg(.08,.14,.22),A,0,-.01,-.3)}
- else if(id==='falcao'){const A=wm(0x18181a),Rd=wm(0xd02020,1);add(boxg(.065,.1,.46),A,0,0,.04);add(boxg(.068,.02,.4),Rd,0,-.035,.04);add(cyl(.016,.55),K,0,.01,.56);add(cyl(.024,.08),Rd,0,.01,.84);
+ else if(id==='falcao'){const ph=new THREE.Group();ph.userData.mdl=id;g.add(ph);const mk=(y,z)=>{const o=new THREE.Object3D();o.position.set(0,y,z);g.add(o)};mk(-.1,-.12);mk(-.11,0);if(MDL[id]){ph.add(MDL[id].clone());return}const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>P_(ph,geo,m,x,y,z,rx,ry,rz,false);const A=wm(0x18181a),Rd=wm(0xd02020,1);add(boxg(.065,.1,.46),A,0,0,.04);add(boxg(.068,.02,.4),Rd,0,-.035,.04);add(cyl(.016,.55),K,0,.01,.56);add(cyl(.024,.08),Rd,0,.01,.84);
   add(cyl(.032,.32,12),K,0,.11,.05);add(cyl(.038,.04,12),Rd,0,.11,.22);add(cyl(.038,.04,12),Rd,0,.11,-.12);add(boxg(.045,.13,.06),K,0,-.11,.0,-.2);add(boxg(.042,.12,.05),K,0,-.1,-.12,.35);
   add(boxg(.055,.12,.24),A,0,-.01,-.32);add(boxg(.057,.02,.2),Rd,0,.05,-.32);add(boxg(.012,.16,.012),K,.03,-.1,.36,0,0,.3);add(boxg(.012,.16,.012),K,-.03,-.1,.36,0,0,-.3)}
  else if(id==='cobra'){const A=wm(0xc9ccd2),Gn=wm(0x2f6b3f);add(boxg(.045,.06,.3),A,0,.03,.06);add(cyl(.016,.06),K,0,.03,.23);add(boxg(.04,.13,.06),Gn,0,-.06,-.04,-.25);add(boxg(.03,.03,.04),wm(0xd02020,1),0,.075,-.02)}}
@@ -3598,6 +3604,7 @@ function loop(t){requestAnimationFrame(loop);if(S.fpsCap===30&&t-lastR<30)return
 requestAnimationFrame(loop);
 window.__ilha={P,teleport,INV,equipVisual,WPN,get camera(){return camera},get camYaw(){return camYaw},set camYaw(v){camYaw=v},set camPitch(v){camPitch=v},set camMode(v){camMode=v},doAct,joy,goLoc,EMB,testBox(x,z,w,h,d){const y=H(x,z);const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:0x4466aa}));m.position.set(x,y+h/2,z);scene.add(m);addCol(new THREE.Box3(new V3(x-w/2,y,z-d/2),new V3(x+w/2,y+h,z+d/2)));return y},climbCheck,startClimb,boxes2:boxes,openSet,showTab,S,boxes,LOCS,SPAWNS,setRun(v){running=v}};
 try{spawnLoot();equipVisual()}catch(e){console.error(e)}
+try{loadWModels()}catch(e){console.warn(e)}
 
 addEventListener('keydown',e=>{if(e.code==='KeyE'&&nearIt)take(nearIt);if(e.code==='Digit1')switchSlot(0);if(e.code==='Digit2')switchSlot(1);if(e.code==='KeyH')startHeal()});
 $('play').disabled=false;$('playDrop').disabled=false;$('playRange').disabled=false;$('menuSet').disabled=false;$('play').textContent='EXPLORAR';$('load').textContent='';$('lbPlay').disabled=false;
