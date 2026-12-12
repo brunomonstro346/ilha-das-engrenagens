@@ -1960,7 +1960,7 @@ const AMMO_N={leve:'Leve',pesada:'Pesada',energia:'Energia',precisao:'Precisão'
 const WPN={
  vespa:{n:'VESPA',t:'Submetralhadora',c:'#f2c21b',am:'leve',rate:85,mag:30,rl:1.5,dmg:12,spr:.012,kick:.004,tr:0xfff0a0,len:.4,rar:'r',opt:1},
  nebula:{n:'NÉBULA',t:'Submetralhadora de energia',c:'#b04dff',am:'energia',rate:62,mag:35,rl:1.7,dmg:10,spr:.014,kick:.003,tr:0xd38bff,len:.47,rar:'e',opt:1},
- furia:{n:'FÚRIA-X',t:'Fuzil de assalto',c:'#7bc23a',am:'pesada',rate:110,mag:28,rl:1.9,dmg:18,spr:.008,kick:.006,tr:0xfff0a0,len:.5,rar:'r',opt:2},
+ furia:{n:'FÚRIA-X',t:'Fuzil de assalto',c:'#7bc23a',am:'pesada',rate:110,mag:28,rl:1.9,dmg:18,spr:.008,kick:.006,tr:0xfff0a0,len:.56,rar:'r',opt:2},
  orion:{n:'ÓRION',t:'Fuzil de precisão',c:'#3a8dff',am:'precisao',rate:300,mag:12,rl:2.2,dmg:42,spr:.002,kick:.02,tr:0x8fd0ff,len:.69,rar:'e',opt:3},
  rino:{n:'RINOCERONTE',t:'Metralhadora pesada',c:'#e08a2a',am:'pesada',rate:95,mag:60,rl:3.2,dmg:16,spr:.016,kick:.007,tr:0xffc070,len:.55,rar:'e',opt:1},
  falcao:{n:'FALCÃO',t:'Rifle de franco-atirador',c:'#e03030',am:'precisao',rate:1300,mag:5,rl:2.8,dmg:115,spr:0,kick:.06,tr:0xff6060,len:.86,rar:'l',opt:4},
@@ -1969,14 +1969,14 @@ const WPN={
 const WMAT={};const wm=(c,e=0)=>WMAT[c+'_'+e]||(WMAT[c+'_'+e]=new THREE.MeshStandardMaterial({color:c,roughness:.45,metalness:.35,emissive:e?c:0,emissiveIntensity:e?.55:0}));
 const cyl=(r,l,n=10)=>new THREE.CylinderGeometry(r,r,l,n).rotateX(PI/2);
 // armas com modelo 3D (Meshy): troca o modelo simples assim que o arquivo carregar
-const MDL={},WMODEL={falcao:{f:'falcao.glb?v=1',s:.68,p:[0,-.005,.22],noSight:1,lens:[.097,.46]},nebula:{f:'nebula.glb?v=1',s:.36,p:[0,-.028,.125],top:.135},orion:{f:'orion.glb?v=1',s:.56,p:[0,-.019,.163],noSight:1,lens:[.087,.42]}};
+const MDL={},WMODEL={falcao:{f:'falcao.glb?v=1',s:.68,p:[0,-.005,.22],noSight:1,lens:[.097,.46]},nebula:{f:'nebula.glb?v=1',s:.36,p:[0,-.028,.125],top:.135},furia:{f:'furia.glb?v=1',s:.5,p:[0,-.045,.085],top:.122},orion:{f:'orion.glb?v=1',s:.56,p:[0,-.019,.163],noSight:1,lens:[.087,.42]}};
 function loadWModels(){if(!THREE.GLTFLoader)return;for(const [id,M] of Object.entries(WMODEL))new THREE.GLTFLoader().load(M.f,gl=>{const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.castShadow=true;const mt=o.material;if(mt&&mt.map){mt.map.encoding=THREE.LinearEncoding;mt.map.anisotropy=4;mt.needsUpdate=true}}});
   m.rotation.y=PI/2;m.scale.setScalar(M.s);m.position.set(M.p[0],M.p[1],M.p[2]);const w=new THREE.Group();w.add(m);MDL[id]=w;
   const fill=root=>root.traverse(o=>{if(o.userData&&o.userData.mdl===id&&!o.userData.done){o.userData.done=true;for(const c of [...o.children])o.remove(c);o.add(w.clone())}});fill(scene);fill(vmGun);
   delete WICON[id];try{updInvHud()}catch(e){}},undefined,e=>console.warn('arma 3D',id,e))}
 function buildWeapon(id,g){const K=wm(0x1c1c1f),add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>P_(g,geo,m,x,y,z,rx,ry,rz,false);
  if(id==='vespa'){for(const c of VESPA_PARTS)g.add(c.clone());return}
- if(id==='furia'){const A=wm(0x6f8f2a),B=wm(0x3f5a1c);add(boxg(.07,.11,.42),A,0,0,.06);add(boxg(.072,.03,.3),B,0,.06,.06);add(cyl(.02,.22),K,0,.01,.38);add(cyl(.03,.06),K,0,.01,.5);
+ if(id==='furia'){const ph=new THREE.Group();ph.userData.mdl=id;g.add(ph);const mk=(y,z)=>{const o=new THREE.Object3D();o.position.set(0,y,z);g.add(o)};mk(-.1,-.08);mk(-.13,.12);if(MDL[id]){ph.add(MDL[id].clone());return}const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>P_(ph,geo,m,x,y,z,rx,ry,rz,false);const A=wm(0x6f8f2a),B=wm(0x3f5a1c);add(boxg(.07,.11,.42),A,0,0,.06);add(boxg(.072,.03,.3),B,0,.06,.06);add(cyl(.02,.22),K,0,.01,.38);add(cyl(.03,.06),K,0,.01,.5);
   add(boxg(.05,.18,.07),K,0,-.13,.12,-.2);add(boxg(.042,.12,.05),K,0,-.1,-.08,.35);add(boxg(.05,.07,.2),A,0,0,-.28);add(boxg(.05,.13,.04),K,0,-.04,-.38);
   add(boxg(.05,.05,.07),K,0,.1,.04);add(boxg(.035,.03,.01),wm(0xff8a1a,1),0,.11,.005)}
  else if(id==='orion'){const ph=new THREE.Group();ph.userData.mdl=id;g.add(ph);const mk=(y,z)=>{const o=new THREE.Object3D();o.position.set(0,y,z);g.add(o)};mk(-.1,-.1);mk(-.12,.12);if(MDL[id]){ph.add(MDL[id].clone());return}const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>P_(ph,geo,m,x,y,z,rx,ry,rz,false);const A=wm(0xe8eef5),Bl=wm(0x2a6fd8,1);add(boxg(.07,.1,.48),A,0,0,.05);add(boxg(.074,.02,.4),Bl,0,-.03,.05);add(cyl(.018,.32),K,0,.01,.44);add(cyl(.026,.07),wm(0x2a6fd8),0,.01,.62);
@@ -2456,7 +2456,7 @@ function opticSVG(n,c){const W=innerWidth,Hh=innerHeight,cx=W/2,cy=Hh/2,R0=Math.
 const SIGHTS={holo3d:'Holográfica 3D',ponto3d:'Ponto vermelho 3D',luneta3d:'Luneta 3D',longa3d:'Luneta longa 3D',ferro:'Mira de ferro',reflex:'Reflex compacta',tatica:'Holográfica tática',circular:'Óptica circular',modular:'Circular modular',longa:'Longo alcance'};
 const SIGHT_DEF={1:'holo3d',2:'ponto3d',3:'luneta3d',4:'longa3d'};
 // miras com modelo 3D (Meshy). Enquanto carregam, usa a mira simples parecida (fb)
-const SIGHT3D={holo3d:{f:'mira1x.glb?v=1',s:.032,fb:'tatica',fp:1},ponto3d:{f:'mira2x.glb?v=1',s:.075,fb:'reflex',fp:1},luneta3d:{f:'mira3x.glb?v=1',s:.085,fb:'circular',ry:PI/2},longa3d:{f:'mira4x.glb?v=1',s:.105,fb:'modular',ry:-PI/2}},SMDL={},SB=d=>SIGHT3D[d]?SIGHT3D[d].fb:d;
+const SIGHT3D={holo3d:{f:'mira1x.glb?v=1',s:.032,fb:'tatica',fp:1},ponto3d:{f:'mira2x.glb?v=1',s:.075,fb:'reflex'},luneta3d:{f:'mira3x.glb?v=1',s:.085,fb:'circular',ry:PI/2},longa3d:{f:'mira4x.glb?v=1',s:.105,fb:'modular',ry:-PI/2}},SMDL={},SB=d=>SIGHT3D[d]?SIGHT3D[d].fb:d;
 function loadSight3D(){if(!THREE.GLTFLoader)return;for(const [d,M] of Object.entries(SIGHT3D))new THREE.GLTFLoader().load(M.f,gl=>{const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.castShadow=true;const mt=o.material;if(mt&&mt.map){mt.map.encoding=THREE.LinearEncoding;mt.needsUpdate=true}if(mt&&mt.transparent)mt.depthWrite=false}});
   const bb=new THREE.Box3().setFromObject(m);m.scale.setScalar(M.s);m.position.y=-bb.min.y*M.s;if(M.ry)m.rotation.y=M.ry;SMDL[d]=m;
   scene.traverse(o=>{if(o.name==='sight'&&o.userData.s3d===d){for(const c of [...o.children])o.remove(c);o.add(m.clone());o.userData.s3d=null}});try{applySight()}catch(e){}},undefined,e=>console.warn('mira 3D',d,e))}
