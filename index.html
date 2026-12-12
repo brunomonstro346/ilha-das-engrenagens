@@ -194,7 +194,7 @@ body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:non
 #bHeal{width:50px;height:50px;left:calc(max(16px,env(safe-area-inset-left)) + 2px);top:calc(36% + 134px);font-size:10px;border-color:#3fdc6a;line-height:1.15}
 #bHolster{width:50px;height:50px;right:max(14px,env(safe-area-inset-right));bottom:178px;font-size:10px;border-color:#ffd24a}
 #bReload{width:50px;height:50px;right:max(14px,env(safe-area-inset-right));bottom:118px}
-#bEmote{width:54px;height:54px;left:calc(max(12px,env(safe-area-inset-left)) + 300px);top:30%;font-size:28px;line-height:1;border-color:#ffd27a;background:#1a1410cc}#bEmote span{pointer-events:none;filter:drop-shadow(0 1px 2px #000)}#ctl.drop #bEmote,body.incar #bEmote{display:none}
+#bEmote{width:54px;height:54px;left:calc(max(12px,env(safe-area-inset-left)) + 300px);top:30%;font-size:28px;line-height:1;border-color:#ffd27a;background:#1a1410cc}#bEmote svg{width:72%;height:72%;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}#bEmote.on{border-color:#2ef0ff;background:#10262acc}#ctl.drop #bEmote,body.incar #bEmote{display:none}
 #bCrouch{width:58px;height:58px;right:calc(max(14px,env(safe-area-inset-right)) + 178px);bottom:100px;font-size:10px;line-height:1.15;border-color:#9fe36a}#bCrouch.lock{background:#9fe36a66}
 #bSwap{width:50px;height:50px;right:max(14px,env(safe-area-inset-right));bottom:238px;font-size:9px;line-height:1.15;border-color:#ffd24a}
 #bHolster{display:none!important}
@@ -241,7 +241,7 @@ body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:non
 #hintMove{position:absolute;left:7vw;bottom:16vh;font-size:13px;opacity:.7;pointer-events:none}
 </style>
 <div id="ctl">
-  <div class="btn" id="bEmote" data-act="emote" data-name="Emote (acenar)"><span>👋</span></div>
+  <div class="btn" id="bEmote" data-act="emote" data-name="Emote (acenar)"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-14 24 26)"><path fill="#ffd27a" stroke="#3a2a12" stroke-width="1.6" stroke-linejoin="round" d="M15.5 25V12.5a2.6 2.6 0 0 1 5.2 0V22h.8V8.6a2.6 2.6 0 0 1 5.2 0V22h.8V10.2a2.6 2.6 0 0 1 5.2 0V23h.8v-8.4a2.6 2.6 0 0 1 5.2 0V29c0 7.6-5.4 13-12.6 13-4.6 0-7.6-2-10.4-5.6l-5.8-7.6a2.7 2.7 0 0 1 4.1-3.5z"/><path fill="none" stroke="#3a2a12" stroke-width="1.3" stroke-linecap="round" d="M21.4 30.5c1.8-1.4 4.4-1.6 6.6-.6"/></g><g fill="none" stroke="#2ef0ff" stroke-width="2.4" stroke-linecap="round"><path d="M40.5 7.5c2.6 1.8 4.3 4.6 4.6 7.8"/><path d="M38.6 12.2c1.3 1 2.1 2.4 2.3 4"/><path d="M6.8 32.5c.4 3 2 5.7 4.4 7.5"/></g></svg></div>
   <div class="btn" id="bPick" role="button" data-act="pick" data-name="Pegar item"><img alt=""><small></small></div>
   <div class="btn" id="brCnt" data-name="Jogadores vivos"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.6 8.5-7.6s8.5 3 8.5 7.6z"/></svg><b>0</b></div>
   <div id="joy"><div id="knob"></div></div>
@@ -1575,7 +1575,7 @@ function gunPts(){const s=curW(),id=s?s.id:'vespa';if(HG.id===id)return HG;let g
   for(const c of gun.children){if(c===muzzle)continue;const p=c.position;if(p.y<-.04&&Math.abs(p.x)<.02){if(!g||p.z<g.z)g=p.clone();if(p.z>.15&&(!f||p.z<f.z))f=p.clone();if(p.z>-.02&&p.z<.16&&(!mg||p.y<mg.y))mg=p.clone()}}
   const len=(WPN[id]&&WPN[id].len)||.4;if(!g)g=new V3(0,-.09,-.06);const pistol=len<.3;
   HG.grip=new V3(0,g.y+.045,g.z+.01);HG.vert=!!f&&!pistol;
-  HG.fore=pistol?new V3(0,g.y-.005,g.z+.03):f?new V3(0,f.y-.005,f.z):new V3(0,-.06,Math.min(.3,len*.62));
+  HG.fore=pistol?new V3(0,g.y-.005,g.z+.03):f?new V3(0,f.y-.005,f.z):new V3(0,-.06,Math.min(.3,len*.62,g.z+.3));
   HG.mag=mg?new V3(0,mg.y-.04,mg.z):HG.fore.clone();HG.pistol=pistol;HG.id=id;return HG}
 function setWQ(bone,q,w){if(!bone||w<.01)return;if(!EMB.saved.has(bone))EMB.saved.set(bone,bone.quaternion.clone());bone.parent.getWorldQuaternion(_q3);_q2.copy(_q3).invert().multiply(q);bone.quaternion.slerp(_q2,Math.min(1,w));bone.updateMatrixWorld(true)}
 function ik2(A,Bn,C,t,pole,w){if(!A||!Bn||!C||w<.01)return;A.getWorldPosition(_hk);Bn.getWorldPosition(_hp);C.getWorldPosition(_he);
@@ -1613,10 +1613,11 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
   // pose relaxada (baixa, pronta) e corrida (arma cruzada no peito)
   if(rw>.01){(b.Spine||b.Hips).getWorldPosition(_hp);
     const bob=Math.sin(now*.009)*.012*mv;
-    const Dr=_hz.copy(F).multiplyScalar(.8).addScaledVector(Lf,.17).addScaledVector(U,-.52).normalize().clone();
+    const LG=window.__hold||(hg.pistol?null:[.85,.5,-.28,.07,.22,.04]);
+    const Dr=LG?_hz.copy(F).multiplyScalar(LG[0]).addScaledVector(Lf,LG[1]).addScaledVector(U,LG[2]).normalize().clone():_hz.copy(F).multiplyScalar(.8).addScaledVector(Lf,.17).addScaledVector(U,-.52).normalize().clone();
     const Ds=_hz.copy(F).multiplyScalar(.3).addScaledVector(Lf,.62).addScaledVector(U,.6).normalize().clone();
     const Dx=Dr.lerp(Ds,sp).normalize(),yR=_he.copy(U).lerp(F,sp*.85).normalize().clone();
-    const gR=_ht.copy(_hp).addScaledVector(R,.215-.08*sp).addScaledVector(F,.17+.06*sp).addScaledVector(U,.02+.12*sp+bob);
+    const gR=LG?_ht.copy(_hp).addScaledVector(R,LG[3]+(.135-LG[3])*sp).addScaledVector(F,LG[4]+(.23-LG[4])*sp).addScaledVector(U,LG[5]+(.14-LG[5])*sp+bob):_ht.copy(_hp).addScaledVector(R,.215-.08*sp).addScaledVector(F,.17+.06*sp).addScaledVector(U,.02+.12*sp+bob);
     gunPose(Dx,yR,gR,GP.o2,GP.q2);GP.o.lerp(GP.o2,rw);GP.q.slerp(GP.q2,rw)}
   // guardar na mochila: a arma sobe até as costas e some
   const up=Math.min(1,hT*2);if(up>.01){(b.Spine2||b.Spine1).getWorldPosition(_hp);
@@ -1674,6 +1675,25 @@ function setupEmber(g){
       Pp.needsUpdate=true;if(Nn)Nn.needsUpdate=true;
       const mq=o.getWorldQuaternion(new THREE.Quaternion()),ms=o.getWorldScale(new V3()).x;EMB.FIST[sd]={a:a.clone().applyQuaternion(mq),n:n.clone().applyQuaternion(mq),offA:k0*ms,offN:R*ms}}
     g.computeBoundingSphere()});
+  // pernas coladas no modelo: o rig prendeu pontos de uma perna (bota, sobretudo) na outra -> "elástico" entre os pés.
+  // cada ponto abaixo da virilha passa a seguir só a perna do próprio lado.
+  if(SKIN==='capuz')root.traverse(o=>{if(!o.isSkinnedMesh)return;const sk=o.skeleton,ix=n=>sk.bones.findIndex(b=>b.name===n);
+    const prs=[['mixamorigLeftUpLeg','mixamorigRightUpLeg'],['mixamorigLeftLeg','mixamorigRightLeg'],['mixamorigLeftFoot','mixamorigRightFoot'],['mixamorigLeftToeBase','mixamorigRightToeBase'],['Bone_026','Bone_023'],['Bone_016','Bone_014']].map(p=>p.map(ix)).filter(p=>p[0]>=0&&p[1]>=0);if(!prs.length)return;
+    const side=new Map(),mir=new Map();for(const [l,r] of prs){side.set(l,1);side.set(r,-1);mir.set(l,r);mir.set(r,l)}
+    const bp=j=>new V3().setFromMatrixPosition(sk.boneInverses[j].clone().invert()),lx=bp(prs[0][0]).x,rx=bp(prs[0][1]).x,mid=(lx+rx)/2,sg=lx>rx?1:-1;
+    const G=o.geometry,SI=G.attributes.skinIndex,SW=G.attributes.skinWeight,Pp=G.attributes.position,si=SI.array,sw=SW.array;G.computeBoundingBox();const y0=G.boundingBox.min.y,hh=G.boundingBox.max.y-y0;
+    const crotch=Math.min(bp(prs[0][0]).y,bp(prs[0][1]).y),c1=(crotch-y0)/hh-.05,c0=c1-.1;
+    for(let i=0;i<SI.count;i++){let wl=0,wr=0;for(let k=0;k<4;k++){const sd=side.get(si[i*4+k]);if(sd===1)wl+=sw[i*4+k];else if(sd===-1)wr+=sw[i*4+k]}
+      if(wl<.005||wr<.005)continue;const yn=(Pp.getY(i)-y0)/hh,f=1-clamp((yn-c0)/(c1-c0),0,1);if(f<.01)continue;
+      const me=(Pp.getX(i)-mid)*sg>=0?1:-1,mp=new Map();
+      for(let k=0;k<4;k++){const j=si[i*4+k],w=sw[i*4+k];if(w<=0)continue;if(side.get(j)===-me){mp.set(mir.get(j),(mp.get(mir.get(j))||0)+w*f);if(f<1)mp.set(j,(mp.get(j)||0)+w*(1-f))}else mp.set(j,(mp.get(j)||0)+w)}
+      const top=[...mp].sort((a,b)=>b[1]-a[1]).slice(0,4),tot=top.reduce((a,b)=>a+b[1],0)||1;for(let k=0;k<4;k++){const t=top[k];si[i*4+k]=t?t[0]:0;sw[i*4+k]=t?t[1]/tot:0}}
+    // triângulos que ligam uma perna na outra (as "tiras" entre os joelhos e os pés) são removidos
+    if(G.index){const id=G.index.array,sv=new Int8Array(SI.count);for(let i=0;i<SI.count;i++){let wl=0,wr=0;for(let k=0;k<4;k++){const sd=side.get(si[i*4+k]);if(sd===1)wl+=sw[i*4+k];else if(sd===-1)wr+=sw[i*4+k]}
+        if(wl+wr>.25&&(Pp.getY(i)-y0)/hh<c1)sv[i]=wl>wr?1:-1}
+      let cut=0;for(let t=0;t<id.length;t+=3){const a=sv[id[t]],b=sv[id[t+1]],c=sv[id[t+2]];if((a===1||b===1||c===1)&&(a===-1||b===-1||c===-1)){id[t+1]=id[t+2]=id[t];cut++}}
+      if(cut)G.index.needsUpdate=true;EMB.legCut=cut}
+    SI.needsUpdate=true;SW.needsUpdate=true});
   const B=n=>root.getObjectByName('mixamorig'+n);EMB.B={};
   // mãos com dedos (skin nova): fecha os dedos num punho de segurar arma
   root.updateMatrixWorld(true);for(const [sg,nm] of [[1,'Left'],[-1,'Right']]){const hb=B(nm+'Hand'),i1=B(nm+'HandIndex1'),p1=B(nm+'HandPinky1'),m1=B(nm+'HandMiddle1');if(!hb||!i1||!p1||!m1||B(nm+'HandMiddle4'))continue;
@@ -2142,7 +2162,7 @@ function brTick(dt){if(!BRB.on)return;const dif=BOTDIF[PROF.dif]||BOTDIF.normal,
 P.fuel=100;P.jetHold=false;P.jetIdle=9;
 const EMOTE={t:0,w:0};
 function emoteGo(){if(!running||DROP.mode||P.car||P.swim||P.climb||P.dead||!EMB.WV){return}if(EMOTE.t>0){EMOTE.t=0;return}EMOTE.t=2.6;EMB.WV.time=0;firing=false;aiming=false;play('pickup',.35,1.3)}
-function emoteTick(){if(EMOTE.t>0&&(P.speed>.8||firing||aiming||!P.ground||P.car||DROP.mode||P.dead))EMOTE.t=0}
+function emoteTick(){if(EMOTE.t>0&&(P.speed>.8||firing||aiming||!P.ground||P.car||DROP.mode||P.dead))EMOTE.t=0;const on=EMOTE.t>0;if(on!==EMOTE.on){EMOTE.on=on;const b=$('bEmote');if(b)b.classList.toggle('on',on)}}
 const JET={pack:null,noz:[],rib:[],burst:0,st:-1};
 // estilos de jetpack (EQUIPAMENTOS no lobby). b=laterais/topo, s=corpo, a=luzes, f=cor da chama
 const JPS=[{n:'PADRÃO DA ASH',d:'Amarelo e preto, o clássico',b:0xf2b80f,s:0x2e2e33,a:0xff7a12,f:[1,.58,.12],img:''},
@@ -3576,7 +3596,7 @@ function loop(t){requestAnimationFrame(loop);if(S.fpsCap===30&&t-lastR<30)return
   renderAll();
 }
 requestAnimationFrame(loop);
-window.__ilha={P,teleport,get camYaw(){return camYaw},set camYaw(v){camYaw=v},set camPitch(v){camPitch=v},set camMode(v){camMode=v},doAct,joy,goLoc,EMB,testBox(x,z,w,h,d){const y=H(x,z);const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:0x4466aa}));m.position.set(x,y+h/2,z);scene.add(m);addCol(new THREE.Box3(new V3(x-w/2,y,z-d/2),new V3(x+w/2,y+h,z+d/2)));return y},climbCheck,startClimb,boxes2:boxes,openSet,showTab,S,boxes,LOCS,SPAWNS,setRun(v){running=v}};
+window.__ilha={P,teleport,INV,equipVisual,WPN,get camera(){return camera},get camYaw(){return camYaw},set camYaw(v){camYaw=v},set camPitch(v){camPitch=v},set camMode(v){camMode=v},doAct,joy,goLoc,EMB,testBox(x,z,w,h,d){const y=H(x,z);const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:0x4466aa}));m.position.set(x,y+h/2,z);scene.add(m);addCol(new THREE.Box3(new V3(x-w/2,y,z-d/2),new V3(x+w/2,y+h,z+d/2)));return y},climbCheck,startClimb,boxes2:boxes,openSet,showTab,S,boxes,LOCS,SPAWNS,setRun(v){running=v}};
 try{spawnLoot();equipVisual()}catch(e){console.error(e)}
 
 addEventListener('keydown',e=>{if(e.code==='KeyE'&&nearIt)take(nearIt);if(e.code==='Digit1')switchSlot(0);if(e.code==='Digit2')switchSlot(1);if(e.code==='KeyH')startHeal()});
