@@ -1675,11 +1675,18 @@ function setupEmber(g){
       const mq=o.getWorldQuaternion(new THREE.Quaternion()),ms=o.getWorldScale(new V3()).x;EMB.FIST[sd]={a:a.clone().applyQuaternion(mq),n:n.clone().applyQuaternion(mq),offA:k0*ms,offN:R*ms}}
     g.computeBoundingSphere()});
   const B=n=>root.getObjectByName('mixamorig'+n);EMB.B={};
+  // mãos com dedos (skin nova): fecha os dedos num punho de segurar arma
+  root.updateMatrixWorld(true);for(const [sg,nm] of [[1,'Left'],[-1,'Right']]){const hb=B(nm+'Hand'),i1=B(nm+'HandIndex1'),p1=B(nm+'HandPinky1'),m1=B(nm+'HandMiddle1');if(!hb||!i1||!p1||!m1||B(nm+'HandMiddle4'))continue;
+    const wp=o=>o.getWorldPosition(new V3()),lat=wp(i1).sub(wp(p1)).normalize(),fd=wp(m1).sub(wp(hb)).normalize(),ref=new V3(-sg,-.6,0);let n=new V3().crossVectors(fd,lat).normalize();if(n.dot(ref)<0)n.negate();
+    const curl=(bn,ang)=>{if(!bn||!bn.children.length)return;bn.updateMatrixWorld(true);const ch=bn.children.find(c=>c.isBone);if(!ch)return;const d=wp(ch).sub(wp(bn)).normalize(),ax=new V3().crossVectors(d,n);if(ax.lengthSq()<1e-6)return;ax.normalize();
+      const pq=bn.parent.getWorldQuaternion(new THREE.Quaternion()).invert();ax.applyQuaternion(pq);bn.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax,ang));bn.updateMatrixWorld(true)};
+    for(const f of ['Index','Middle','Ring','Pinky'])[1.05,1.35,.9].forEach((a,k)=>curl(B(nm+'Hand'+f+(k+1)),a));
+    [.35,.45,.35].forEach((a,k)=>curl(B(nm+'HandThumb'+(k+1)),a))}
   for(const n of ['LeftArm','LeftForeArm','RightArm','RightForeArm','Hips','Spine','Spine1','Spine2','LeftUpLeg','LeftLeg','LeftFoot','LeftToeBase','RightUpLeg','RightLeg','RightFoot','RightToeBase','RightHand','LeftHand','RightHandMiddle1','LeftHandMiddle1','Head'])EMB.B[n]=B(n);
   EMB.bindQ=[];root.traverse(o=>{if(o.isBone)EMB.bindQ.push([o,o.quaternion.clone()])});
   EMB.lhB=[];EMB.rhB=[];if(B('LeftHand'))B('LeftHand').traverse(o=>{if(o.isBone&&o!==B('LeftHand'))EMB.lhB.push([o,o.quaternion.clone()])});if(B('RightHand'))B('RightHand').traverse(o=>{if(o.isBone&&o!==B('RightHand'))EMB.rhB.push([o,o.quaternion.clone()])});
   EMB.upB=[];for(const n of ['Spine','Spine1','Spine2','Neck','Head','LeftShoulder','RightShoulder']){const bn=B(n);if(bn)EMB.upB.push([bn,bn.quaternion.clone()])}
-  root.updateMatrixWorld(true);EMB.HB={};for(const [sd,sg,nm] of [['L',1,'Left'],['R',-1,'Right']]){const hb=B(nm+'Hand'),tip=B(nm+'HandMiddle4');if(!hb||!tip)continue;
+  root.updateMatrixWorld(true);EMB.HB={};for(const [sd,sg,nm] of [['L',1,'Left'],['R',-1,'Right']]){const hb=B(nm+'Hand'),tip=B(nm+'HandMiddle4')||B(nm+'HandMiddle1');if(!hb||!tip)continue;
     const q=hb.getWorldQuaternion(new THREE.Quaternion()),qi=q.clone().invert(),hw=tip.getWorldPosition(new V3()).sub(hb.getWorldPosition(new V3())),len=hw.length();hw.normalize();
     const FI=EMB.FIST&&EMB.FIST[sd],ha=FI?FI.a.clone():hw,pw=FI?FI.n.clone():new V3(-sg,-.6,0);pw.addScaledVector(ha,-pw.dot(ha)).normalize();
     EMB.HB[sd]={b:hb,h:ha.applyQuaternion(qi),p:pw.applyQuaternion(qi),offA:FI?FI.offA:len*.45,offN:FI?FI.offN:.03}}
