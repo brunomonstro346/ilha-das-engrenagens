@@ -230,6 +230,9 @@ body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:non
 #recDone>div{background:#1c2026;border:1px solid #ff6b5a;border-radius:14px;padding:16px 18px;max-width:440px;text-align:center}#recDone video{width:100%;max-height:42vh;border-radius:8px;background:#000;margin:8px 0}
 #recDone a,#recDone button{display:inline-block;margin:4px;padding:9px 14px;border-radius:9px;border:0;font:700 13px 'Chakra Petch',sans-serif;background:#ffd27a;color:#111;text-decoration:none}#recDone button.g{background:#3a3f47;color:#fff}#bBag{left:calc(max(12px,env(safe-area-inset-left)) + 318px)}
 #login{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:radial-gradient(circle at 30% 20%,#2a1a10f2,#0b0d12f8 70%);font-family:'Chakra Petch',sans-serif;color:#fff;overflow:auto;padding:10px}
+#prog{position:fixed;inset:0;z-index:45;display:none;place-items:center;background:#0b0d12f2;font-family:'Chakra Petch',sans-serif;color:#fff;padding:10px;overflow:auto}#prog.on{display:grid}
+#pgTx{width:100%;height:110px;box-sizing:border-box;border-radius:8px;border:1.5px solid #ffb12a66;background:#0d0a08;color:#ffd9a0;font:11px monospace;padding:6px;resize:none;word-break:break-all}
+#pgInfo{font-size:13px;margin:6px 0;color:#9fffb8;text-align:center;min-height:16px}.pgB{display:flex;gap:8px}.pgB>*{flex:1}#pgMsg{min-height:16px;font-size:12px;color:#ffb0a0;text-align:center;margin:6px 0 0}
 #login.on{display:grid}.lgCard{width:min(380px,92vw);background:#15110ee8;border:2px solid #ffb12a55;border-radius:14px;padding:14px 16px;box-shadow:0 10px 40px #000a}
 .lgT{font:italic 800 20px 'Chakra Petch';letter-spacing:.06em;color:#ffd24a;text-align:center}.lgS{text-align:center;font-size:12px;opacity:.8;margin:2px 0 10px}
 .lgTabs{display:flex;gap:6px;margin-bottom:10px}.lgTabs button{all:unset;flex:1;text-align:center;padding:7px 4px;border-radius:8px;background:#ffffff14;font-weight:700;font-size:11.5px;cursor:pointer}.lgTabs button.on{background:#ffd24a;color:#2a1606}
@@ -404,7 +407,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 108</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 109</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -435,6 +438,10 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 @media (max-height:420px){#lbChat{display:none}#lbSquad .sl img{width:28px;height:28px}#lbSquad{gap:4px;top:70px}}
 </style>
 <div id="dropUI"><div id="bDrop" role="button" aria-label="Saltar da nave">SALTAR</div><div id="bMark" role="button">MARCAR POUSO</div><div id="mkLbl" class="dlbl mkl"><b>SEU POUSO</b><span></span></div><div id="dInfo"></div><div id="dBar"><div id="dMark"><span id="dAlt"></span></div></div><div id="dSpd"><div id="dSpM"><span id="dSpV"></span></div></div><div id="bDive" role="button">⇊<small>MERGULHAR</small></div><div id="bBoostJ" role="button">⇈<small>IMPULSO <b id="bjN">3</b></small></div></div>
+<div id="prog"><div class="lgCard"><div class="lgT" id="pgT">PROGRESSO</div><div class="lgS" id="pgS"></div>
+  <textarea id="pgTx" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+  <div id="pgInfo"></div><div class="pgB"><button class="lgGo" id="pgGo">COPIAR</button><button class="lgAlt" id="pgAlt">COMPARTILHAR</button></div>
+  <p id="pgMsg"></p><button class="lgAlt" id="pgX" style="display:block;width:100%;margin-top:6px">FECHAR</button></div></div>
 <div id="login"><div class="lgCard"><div class="lgT">CYBER CHASE</div><div class="lgS" id="lgSub">Entre para salvar o seu apelido</div>
   <div class="lgTabs"><button data-t="entrar">ENTRAR</button><button data-t="criar">CRIAR CONTA</button><button data-t="conv">CONVIDADO</button></div>
   <div class="lgF" data-f="entrar"><input id="lgE1" type="email" placeholder="E-mail" autocomplete="email"><input id="lgP1" type="password" placeholder="Senha" autocomplete="current-password"><button class="lgGo" id="lgGo1">ENTRAR</button></div>
@@ -3147,15 +3154,26 @@ const ARN_FX={bars:[],stage:null};
 // ---------- perfil do jogador (fica salvo no aparelho) ----------
 const PROF=(()=>{let p={};try{p=JSON.parse(localStorage.getItem('ilha_prof')||'{}')}catch(e){}return Object.assign({name:'ASH',lv:1,xp:0,coins:0,gems:0,wins:0,matches:0,kills:0,wpn:'furia',mode:'4x4',dif:'normal',friends:false},p,p.name==='EMBER'?{name:'ASH'}:{})})();
 // ---------- levar progresso entre apps (site instalado -> APK) por um código ----------
-function progExport(){saveProf();const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^ilha_/.test(k)&&k!=='ilha_nid')o[k]=localStorage.getItem(k)}
-  const code='CC1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));const done=()=>toastMsg('Código copiado! Abra o outro app › Ajustes › Partida › Colar progresso');
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(done).catch(()=>prompt('Copie este código inteiro:',code));else prompt('Copie este código inteiro:',code)}
-async function progImport(){let t='';try{if(navigator.clipboard&&navigator.clipboard.readText)t=await navigator.clipboard.readText()}catch(e){}
-  if(!/^CC1:/.test((t||'').trim()))t=prompt('Cole aqui o código do progresso (começa com CC1:)','')||'';t=t.trim();if(!t)return;
-  let o;try{o=JSON.parse(decodeURIComponent(escape(atob(t.replace(/^CC1:/,'').replace(/\s+/g,'')))))}catch(e){toastMsg('Código inválido. Copie de novo no outro app.');return}
-  let pf={};try{pf=JSON.parse(o.ilha_prof||'{}')}catch(e){}
-  if(!confirm('Trocar o progresso deste aparelho por este?\n'+(pf.name||'?')+' · nível '+(pf.lv||1)+' · '+(pf.coins|0)+' moedas · '+(pf.gems|0)+' gemas'))return;
-  for(const k in o)if(/^ilha_/.test(k))try{localStorage.setItem(k,o[k])}catch(e){}location.reload()}
+function progCode(){saveProf();const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^ilha_/.test(k)&&k!=='ilha_nid')o[k]=localStorage.getItem(k)}return 'CC1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))+':FIM'}
+function progParse(t){t=(t||'').replace(/\s+/g,'');const m=t.match(/CC1:([A-Za-z0-9+/=]+):FIM/)||t.match(/CC1:([A-Za-z0-9+/=]+)/);if(!m)return null;try{return JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch(e){return 0}}
+function progOpen(mode){const pg=$('prog');pg.classList.add('on');pg.dataset.m=mode;$('pgMsg').textContent='';$('pgInfo').textContent='';const tx=$('pgTx');
+  if(mode==='exp'){$('pgT').textContent='COPIAR PROGRESSO';$('pgS').textContent='Toque em COPIAR (ou COMPARTILHAR para mandar para você mesmo no WhatsApp). Depois abra o outro app › Ajustes › Partida › Colar progresso.';
+    tx.value=progCode();tx.readOnly=true;$('pgGo').textContent='COPIAR';$('pgAlt').style.display=navigator.share?'':'none';$('pgAlt').textContent='COMPARTILHAR';$('pgInfo').textContent=PROF.name+' · nível '+PROF.lv+' · '+(PROF.coins|0)+' moedas · '+(PROF.gems|0)+' gemas'}
+  else{$('pgT').textContent='COLAR PROGRESSO';$('pgS').textContent='Segure no quadro e toque em Colar (ou use COLAR DA ÁREA). O código começa com CC1: e termina com :FIM.';
+    tx.value='';tx.readOnly=false;$('pgGo').textContent='USAR ESTE PROGRESSO';$('pgAlt').style.display='';$('pgAlt').textContent='COLAR DA ÁREA';progCheck()}}
+function progCheck(){if($('prog').dataset.m!=='imp')return null;const o=progParse($('pgTx').value);let pf=null;if(o)try{pf=JSON.parse(o.ilha_prof||'{}')}catch(e){}
+  $('pgInfo').textContent=pf?(pf.name||'?')+' · nível '+(pf.lv||1)+' · '+(pf.coins|0)+' moedas · '+(pf.gems|0)+' gemas':'';
+  $('pgMsg').textContent=!$('pgTx').value.trim()?'':o===null?'Não achei o código (precisa começar com CC1:).':o===0||!pf?'Código incompleto: copie de novo no outro app, o código inteiro.':/:FIM/.test($('pgTx').value.replace(/\s+/g,''))?'':'Atenção: não vi o final :FIM, confira se colou tudo.';return pf?o:null}
+$('pgTx').addEventListener('input',progCheck);$('pgX').onclick=()=>$('prog').classList.remove('on');
+$('pgGo').onclick=async()=>{const tx=$('pgTx');if($('prog').dataset.m==='exp'){let ok=false;try{await navigator.clipboard.writeText(tx.value);ok=true}catch(e){}
+    if(!ok){try{tx.readOnly=false;tx.focus();tx.select();tx.setSelectionRange(0,tx.value.length);ok=document.execCommand('copy');tx.readOnly=true}catch(e){}}
+    $('pgMsg').style.color=ok?'#9fffb8':'#ffb0a0';$('pgMsg').textContent=ok?'Copiado! Agora cole no outro app.':'Não deu para copiar sozinho: segure no texto, Selecionar tudo e Copiar.';return}
+  const o=progCheck();if(!o){$('pgMsg').style.color='#ffb0a0';if(!$('pgMsg').textContent)$('pgMsg').textContent='Cole o código primeiro.';return}
+  for(const k in o)if(/^ilha_/.test(k))try{localStorage.setItem(k,o[k])}catch(e){}$('pgMsg').style.color='#9fffb8';$('pgMsg').textContent='Pronto! Reiniciando…';setTimeout(()=>location.reload(),600)};
+$('pgAlt').onclick=async()=>{const tx=$('pgTx');if($('prog').dataset.m==='exp'){try{await navigator.share({title:'Progresso Cyber Chase',text:tx.value})}catch(e){}return}
+  try{const t=await navigator.clipboard.readText();if(t){tx.value=t;progCheck();return}}catch(e){}$('pgMsg').textContent='Segure no quadro e toque em Colar.'};
+function progExport(){progOpen('exp')}
+function progImport(){progOpen('imp')}
 function saveProf(){try{localStorage.setItem('ilha_prof',JSON.stringify(PROF))}catch(e){}}
 // ---------- conta: entrar, criar conta (Supabase) ou convidado ----------
 const ACC={get(){try{return JSON.parse(localStorage.getItem('ilha_conta')||'null')}catch(e){return null}},set(a){try{localStorage.setItem('ilha_conta',JSON.stringify(a))}catch(e){}}};
