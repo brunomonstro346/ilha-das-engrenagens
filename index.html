@@ -392,7 +392,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 98</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 99</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -729,6 +729,10 @@ const _obR=new THREE.Ray(),_obB=new THREE.Box3();
 function boxRay(ray,b,out){const o=b.ob;if(!o)return ray.intersectBox(b,out);const O=ray.origin,D=ray.direction,dx=O.x-o.cx,dz=O.z-o.cz;
   _obR.origin.set(dx*o.ux+dz*o.uz,O.y,dx*o.vx+dz*o.vz);_obR.direction.set(D.x*o.ux+D.z*o.uz,D.y,D.x*o.vx+D.z*o.vz);_obB.min.set(-o.hx,b.min.y,-o.hz);_obB.max.set(o.hx,b.max.y,o.hz);
   const h=_obR.intersectBox(_obB,out);if(!h)return null;const u=h.x,v=h.z;return out.set(o.cx+u*o.ux+v*o.vx,h.y,o.cz+u*o.uz+v*o.vz)}
+// segmento a->b bate em parede, objeto ou terreno? devolve o ponto do impacto
+const _sgV=new V3();function segHit(a,b){const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,L=Math.hypot(dx,dy,dz);if(L<1)return null;const n=Math.ceil(L/.35);
+  for(let i=1;i<n;i++){const t=i/n,d=t*L;if(d<.6||L-d<.45)continue;const x=a.x+dx*t,y=a.y+dy*t,z=a.z+dz*t;if(y<H(x,z)-.05)return _sgV.set(x,y,z);
+    for(const j of near(x,z,.05)){const q=boxes[j];if(y>q.min.y&&y<q.max.y&&hitXZ(q,x,z,0))return _sgV.set(x,y,z)}}return null}
 function hitXZ(b,x,z,r){const o=b.ob;if(!o)return x+r>b.min.x&&x-r<b.max.x&&z+r>b.min.z&&z-r<b.max.z;const dx=x-o.cx,dz=z-o.cz;return Math.abs(dx*o.ux+dz*o.uz)<o.hx+r&&Math.abs(dx*o.vx+dz*o.vz)<o.hz+r}
 function colM(geo,m,sk){if(!geo.boundingBox)geo.computeBoundingBox();const bb=geo.boundingBox,b=new THREE.Box3(),pa=geo.attributes.position;
   if(pa.count<=240){for(let i=0;i<pa.count;i++){bbV.fromBufferAttribute(pa,i).applyMatrix4(m);b.expandByPoint(bbV)}if(sk&&sk<1){const cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2,hx=(b.max.x-b.min.x)/2*sk,hz=(b.max.z-b.min.z)/2*sk;b.min.x=cx-hx;b.max.x=cx+hx;b.min.z=cz-hz;b.max.z=cz+hz;b.max.y=b.min.y+(b.max.y-b.min.y)*(sk<.9?.94:.97)}
@@ -744,12 +748,15 @@ function inRoof(x,y,z,pad){for(const R of ROOFS){if(Math.abs(R.x-x)>R.r||Math.ab
   if(Math.abs(_rp.x)<.5+pad&&Math.abs(_rp.z)<.5+pad&&_rp.y>-pad*2&&_rp.y<1-2*Math.abs(_rp.x)+pad*3)return true}return false}
 class Kit{
   constructor(x,y,z,ry=0,rx=0,rz=0){this.F=mk(x,y,z,rx,ry,rz,1,1,1);this.T=chunkOf(x,z)}
-  add(geo,lx,ly,lz,sx,sy,sz,color,o){const m=this.F.clone().multiply(mk(lx,ly,lz,o.rx||0,o.ry||0,o.rz||0,sx,sy,sz));
+  add(geo,lx,ly,lz,sx,sy,sz,color,o){
+    if(o.solid===false&&!o.glow&&!o.noRoof&&this.tops&&geo!==G.prism){const bot=ly-sy/2;for(const t of this.tops)if(lx>t.x0&&lx<t.x1&&lz>t.z0&&lz<t.z1&&bot>=t.top-.08&&bot<=t.top+4){o={...o,solid:true};break}}
+    else if(o.solid!==false&&!o.glow&&geo===G.box&&sy>=1.5&&!o.rx&&!o.rz){(this.tops||(this.tops=[])).push({x0:lx-sx/2,x1:lx+sx/2,z0:lz-sz/2,z1:lz+sz/2,top:ly+sy/2})}
+    const m=this.F.clone().multiply(mk(lx,ly,lz,o.rx||0,o.ry||0,o.rz||0,sx,sy,sz));
     put(geo,m,color,o.glow?GLOW:o.oil?OIL:this.T,!o.glow&&o.vary!==false);if(o.solid!==false&&!o.glow)colM(geo,m,geo===G.ico?.78:geo===G.sph?.86:1);return this}
   b(lx,ly,lz,w,h,d,c,o={}){if(ly===0&&o.solid!==false&&!o.glow&&!o.full&&w>=4.5&&d>=4.5&&h>=3)return this.hb(lx,lz,w,h,d,c,o);return this.add(G.box,lx,ly+h/2,lz,w,h,d,c,o)}
   col(lx,ly,lz,sx,sy,sz){colM(G.box,this.F.clone().multiply(mk(lx,ly,lz,0,0,0,sx,sy,sz)))}
   // prédio oco: porta aberta na frente, janelas abertas nos lados e no fundo, térreo para entrar
-  hb(lx,lz,w,h,d,c,o){const t=.3,F=this,hw=w/2,hd=d/2,oc={...o,solid:false,vary:false};
+  hb(lx,lz,w,h,d,c,o){const t=.3,F=this,hw=w/2,hd=d/2,oc={...o,solid:false,vary:false,noRoof:true};(this.tops||(this.tops=[])).push({x0:lx-hw,x1:lx+hw,z0:lz-hd,z1:lz+hd,top:h});
     const P_=(x0,x1,y0,y1,z0,z1,cc)=>{if(x1-x0<.02||y1-y0<.02||z1-z0<.02)return;F.add(G.box,lx+(x0+x1)/2,(y0+y1)/2,lz+(z0+z1)/2,x1-x0,y1-y0,z1-z0,cc||c,oc);
       const ax=x1-x0>=z1-z0,L=ax?x1-x0:z1-z0,n=Math.max(1,Math.ceil(L/1.1));for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;if(ax)F.col(lx+x0+(x1-x0)*(a+b)/2,(y0+y1)/2,lz+(z0+z1)/2,(x1-x0)/n,y1-y0,z1-z0);else F.col(lx+(x0+x1)/2,(y0+y1)/2,lz+z0+(z1-z0)*(a+b)/2,x1-x0,y1-y0,(z1-z0)/n)}};
     // andares: escada interna em zigue-zague no fundo, laje com vão da escada, janelas e porta aberta em todo andar
@@ -1849,10 +1856,10 @@ function updEmber(dt){
     rotM(b.Head,BX,-.75*tl);if(k>.9)return}
   const cw=EMB.climbW||0,idw=Math.max(0,1-W.walk-W.run-(W.runF||0)-(W.crw||0))*(1-sw)*(1-aw)*(1-cw);
   if(EMB.crW*(1-(W.crw||0))>.01&&b.Hips&&b.LeftFoot){const k=EMB.crW*(1-(W.crw||0)),fL=b.LeftFoot.getWorldPosition(new V3()),fR=b.RightFoot.getWorldPosition(new V3());
-    EMB.hipMod=b.Hips.position.clone();const hw=b.Hips.getWorldPosition(new V3());hw.y-=.3*k;const fw=_v1.set(Math.sin(P.face),0,Math.cos(P.face));hw.addScaledVector(fw,-.1*k);
+    EMB.hipMod=b.Hips.position.clone();const hw=b.Hips.getWorldPosition(new V3());hw.y-=.46*k;const fw=_v1.set(Math.sin(P.face),0,Math.cos(P.face));hw.addScaledVector(fw,-.14*k);
     b.Hips.position.copy(b.Hips.parent.worldToLocal(hw));h.updateMatrixWorld(true);const pole=_v2.copy(fw).multiplyScalar(1).add(_v3.set(0,.25,0)),pl=pole.clone();
     fL.addScaledVector(fw,.08*k);fR.addScaledVector(fw,-.1*k);fL.y=Math.max(fL.y,P.y+.08);fR.y=Math.max(fR.y,P.y+.08);
-    ik2(b.LeftUpLeg,b.LeftLeg,b.LeftFoot,fL,pl,1);ik2(b.RightUpLeg,b.RightLeg,b.RightFoot,fR,pl,1);rotM(b.Spine,BX,.3*k);rotM(b.Spine1,BX,.06*k)}
+    ik2(b.LeftUpLeg,b.LeftLeg,b.LeftFoot,fL,pl,1);ik2(b.RightUpLeg,b.RightLeg,b.RightFoot,fR,pl,1);rotM(b.Spine,BX,.38*k);rotM(b.Spine1,BX,.12*k);rotM(b.Neck,BX,-.12*k)}
   if(sw>.01){legs([[.3,-.6,.72],[-.12,-.3,-1],[0,-.6,-1]],[[-.04,-.3,1],[-.03,-.2,1],[-.05,.45,1]],sw);rotM(b.Spine,BX,-.32*sw)}
   if(P.ground)EMB.jl=Math.random()<.5?1:-1;
   if(aw>.01){const tk=1-Math.min(1,Math.abs(P.vy)/9)*.35,F=[[.08,-.3*tk-.25,1],[.04,-1,-.3],[.05,-.35,1]],Bk=[[.06,-1,-.3*tk],[.04,-.35-.2*(1-tk),-1],[.04,-1,-.25]],fx=a=>a.map(v=>[-v[0],v[1],v[2]]);
@@ -2186,7 +2193,7 @@ function brHit(ray,best,W){let hit=null,hd=best;for(const b of BRB.list){if(!b.a
 function brShoot(b,e,d,dt){const W=WPN[b.wid];if(b.rl>0){b.rl-=dt;if(b.rl<=0)b.mag=W.mag;return}if(b.mag<=0){b.rl=W.rl*1.3;return}
   b.fireT-=dt*1000;if(b.fireT>0)return;b.burst++;b.fireT=W.rate*(1.3+Math.random()*.5)+(b.burst%7===0?520:0);b.mag--;const dif=BOTDIF[PROF.dif]||BOTDIF.normal,p=entPos(e);
   let acc=dif.acc*.7*clamp(1.15-d/60,.2,1);if(e.isP){if(P.speed>3)acc*=.8;if(P.crouch)acc*=.85;if(!P.ground)acc*=.7}
-  let hit=Math.random()<acc;const mz=b.mz.getWorldPosition(new V3()),tp=new V3(p[0],p[1]+1.15,p[2]);if(!hit){tp.x+=(Math.random()-.5)*1.8;tp.y+=(Math.random()-.3)*1.3;tp.z+=(Math.random()-.5)*1.8}{const k=shieldBlock(mz,tp);if(k){tp.copy(k);hit=false;shieldHitFx(k)}}
+  let hit=Math.random()<acc;const mz=b.mz.getWorldPosition(new V3()),tp=new V3(p[0],p[1]+(e.isP&&P.crouch?.8:1.15),p[2]);if(!hit){tp.x+=(Math.random()-.5)*1.8;tp.y+=(Math.random()-.3)*1.3;tp.z+=(Math.random()-.5)*1.8}{const k=shieldBlock(mz,tp);if(k){tp.copy(k);hit=false;shieldHitFx(k)}}{const w=segHit(mz,tp);if(w){tp.copy(w);hit=false;emit('spark',w.x,w.y,w.z)}}
   const dP=Math.hypot(b.x-P.x,b.z-P.z);if(dP<120){const tr=new THREE.Mesh(G.box,new THREE.MeshBasicMaterial({color:0xffa080,transparent:true,opacity:.8}));tr.scale.set(.025,.025,mz.distanceTo(tp));tr.position.copy(mz).lerp(tp,.5);tr.lookAt(tp);scene.add(tr);TR.push({m:tr,t:.05});emit('flash',mz.x,mz.y,mz.z)}
   if(dP<110)play('w_'+b.wid,clamp(.7-dP/130,.06,.6),.95+Math.random()*.1);
   if(hit){const v=W.dmg*(Math.random()<.14?1.75:1);if(e.isP)brHurtP(v,b);else{let s=0;if(e.sh>0){s=Math.min(e.sh,v);e.sh-=s}e.hp-=v-s;if(!e.tgt){e.tgt=b;e.react=.35}if(e.hp<=0)brDie(e,b)}}}
@@ -2870,7 +2877,7 @@ function step(dt){
   const SHO=S.adsView==='ombro'&&S.optic<=2,FPV=S.adsView==='fp';camDist+=((DROP.mode==='ship'?58:DROP.mode?8:P.car?7.5:(aiming&&SHO&&!P.climb)?2.0:CAMS[camMode])*(1+.25*clamp((innerWidth/innerHeight-1.78)/.6,0,1))-camDist)*Math.min(1,dt*8);adsT+=((aiming&&!P.climb&&!P.car?1:0)-adsT)*Math.min(1,dt*(aiming?11:16));
   const fB=baseFov(),fovT=aiming?fB/(SHO?(S.optic===1?1.2:1+(S.optic-1)*.55):(S.optic===1?1.3:S.optic)):fB;if(Math.abs(camera.fov-fovT)>.05){camera.fov+=(fovT-camera.fov)*Math.min(1,dt*12);camera.updateProjectionMatrix()}
   const ads=adsT>.5,adsL=adsT>.35&&!SHO;$('optic').classList.toggle('on',adsL);$('optic').style.opacity=FPV?clamp((adsT-(S.optic>=4?.7:.45))/.25,0,1):1;$('cross').style.display=adsL?'none':'';$('cross').classList.toggle('adsc',ads&&SHO);vmGun.visible=adsL&&!!curW()&&(FPV||S.optic>=3)&&!(FPV&&S.optic>=4&&adsT>.9);if(vmGun.visible)vmPlace(dt,FPV);if(adsL)optDistTick(dt);if(FPV!==updOptic.fp){updOptic.fp=FPV;updOptic()}if(EMB.ok){EMB.root.visible=!adsL}gun.visible=!adsL&&!P.climb&&!DROP.mode&&!P.car&&!P.swim&&(EMB.hT||0)<.5;if(EMB.ok)EMB.holder.visible=DROP.mode!=='ship'&&!P.dead;
-  const tH=(P.slide>0?.95:P.swim?1.85:1.5-.32*(EMB.crW||0))+.12*(SHO?adsT:0),tx=P.x,ty=P.y+tH,tz=P.z;
+  const tH=(P.slide>0?.95:P.swim?1.85:1.5-.5*(EMB.crW||0))+.12*(SHO?adsT:0),tx=P.x,ty=P.y+tH,tz=P.z;
   const ld=new V3(Math.sin(camYaw)*Math.cos(camPitch),-Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
   const sh=DROP.mode?0:aiming?(SHO?.78:.75):camMode===0?.55:.35;const base=new V3(tx+r.x*sh,ty,tz+r.z*sh);
   let dist=camDist;
@@ -3309,7 +3316,7 @@ function botShoot(b,e,dt){const W=WPN[b.wid],m=ARN.match;if(b.rl>0){b.rl-=dt;if(
   b.fireT-=dt*1000;if(b.fireT>0)return;b.burst++;b.fc=(b.fc||0)+1;b.fireT=W.rate*(1.15+Math.random()*.35)+(b.burst%8===0?380:0);b.mag--;
   const p=entPos(e),dx=p[0]-b.x,dz=p[2]-b.z,d=Math.hypot(dx,dz),dif=BOTDIF[PROF.dif]||BOTDIF.normal;
   let acc=dif.acc*clamp(1.2-d/55,.3,1.05)*(b.moving?.8:1);if(e.isP){if(P.speed>3)acc*=.8;if(P.crouch)acc*=.85}else if(e.moving)acc*=.85;
-  let hit=Math.random()<acc;const mz=b.mz.getWorldPosition(new V3()),tp=new V3(p[0],p[1]+1.15,p[2]);if(!hit){tp.x+=(Math.random()-.5)*1.6;tp.y+=(Math.random()-.3)*1.2;tp.z+=(Math.random()-.5)*1.6}if(b.team!=='blue'){const k=shieldBlock(mz,tp);if(k){tp.copy(k);hit=false;shieldHitFx(k)}}
+  let hit=Math.random()<acc;const mz=b.mz.getWorldPosition(new V3()),tp=new V3(p[0],p[1]+(e.isP&&P.crouch?.8:1.15),p[2]);if(!hit){tp.x+=(Math.random()-.5)*1.6;tp.y+=(Math.random()-.3)*1.2;tp.z+=(Math.random()-.5)*1.6}if(b.team!=='blue'){const k=shieldBlock(mz,tp);if(k){tp.copy(k);hit=false;shieldHitFx(k)}}{const w=segHit(mz,tp);if(w){tp.copy(w);hit=false;emit('spark',w.x,w.y,w.z)}}
   const tr=new THREE.Mesh(G.box,new THREE.MeshBasicMaterial({color:b.team==='blue'?0x9fd4ff:0xffa080,transparent:true,opacity:.8}));tr.scale.set(.025,.025,mz.distanceTo(tp));tr.position.copy(mz).lerp(tp,.5);tr.lookAt(tp);scene.add(tr);TR.push({m:tr,t:.05});
   emit('flash',mz.x,mz.y,mz.z);const dP=Math.hypot(b.x-P.x,b.z-P.z);if(dP<90)play('w_'+b.wid,clamp(.75-dP/110,.08,.7),.95+Math.random()*.1);
   if(hit){const crit=Math.random()<.16;let v=W.dmg*(crit?1.75:1);if(e.isP)hurtP(v,b);else if(e.remote&&e.human)NET.send('hit',{to:e.netId,v,by:b.netId});else{let s=0;if(e.sh>0){s=Math.min(e.sh,v);e.sh-=s}e.hp-=v-s;botTag(e);if(!e.tgt){e.tgt=b;e.react=.3}if(e.hp<=0){e.kb=b.netId;botDie(e,b)}}}}
