@@ -392,7 +392,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 97</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 98</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -1716,7 +1716,7 @@ function setupEmber(g){
     g.computeBoundingSphere()});
   // pernas coladas no modelo: o rig prendeu pontos de uma perna (bota, sobretudo) na outra -> "elástico" entre os pés.
   // cada ponto abaixo da virilha passa a seguir só a perna do próprio lado.
-  if(SKIN==='capuz'||CHAR!=='ash')root.traverse(o=>{if(!o.isSkinnedMesh)return;const sk=o.skeleton,ix=n=>sk.bones.findIndex(b=>b.name===n);
+  if(true)root.traverse(o=>{if(!o.isSkinnedMesh)return;const sk=o.skeleton,ix=n=>sk.bones.findIndex(b=>b.name===n);
     const prs=[['mixamorigLeftUpLeg','mixamorigRightUpLeg'],['mixamorigLeftLeg','mixamorigRightLeg'],['mixamorigLeftFoot','mixamorigRightFoot'],['mixamorigLeftToeBase','mixamorigRightToeBase'],['Bone_026','Bone_023'],['Bone_016','Bone_014']].map(p=>p.map(ix)).filter(p=>p[0]>=0&&p[1]>=0);if(!prs.length)return;
     const side=new Map(),mir=new Map();for(const [l,r] of prs){side.set(l,1);side.set(r,-1);mir.set(l,r);mir.set(r,l)}
     const bp=j=>new V3().setFromMatrixPosition(sk.boneInverses[j].clone().invert()),lx=bp(prs[0][0]).x,rx=bp(prs[0][1]).x,mid=(lx+rx)/2,sg=lx>rx?1:-1;
@@ -1776,14 +1776,14 @@ function setupEmber(g){
   ch.visible=false;EMB.ok=true;loadHD();
 }
 const SLIMX=window.__slim!=null?window.__slim:0;
-const SKINS={ember:{n:'ASH CLÁSSICA',f:'ember6.json',hd:'ember6_cor_hd.jpg',d:'Jaqueta laranja do Circuito Carmesim.'},capuz:{n:'SOMBRA CARMESIM',f:'capuz.json',hd:'capuz_cor_hd.jpg',d:'Capuz e sobretudo rasgado, preto e vermelho.'}};
+const SKINS={ember:{n:'ASH CLÁSSICA',f:'ash2.json',hd:'ash2_cor_hd.jpg',d:'Jaqueta laranja cropped, macacão preto e tênis de corrida.'},capuz:{n:'SOMBRA CARMESIM',f:'capuz.json',hd:'capuz_cor_hd.jpg',d:'Capuz e sobretudo rasgado, preto e vermelho.'}};
 let SKIN='ember';try{const k=localStorage.getItem('ilhaSkin');if(k&&SKINS[k])SKIN=k}catch(e){}
 const CHARS={ash:{n:'ASH',r:'MOBILIDADE',c:'#ff7a1a',d:'Batedora do Circuito Carmesim. Corre, salta com o jetpack e luta em qualquer canto da ilha.'},
   vita:{n:'VITA',r:'SUPORTE · CURA',c:'#2affb0',d:'Médica de campo com o drone NOVA. Cura você e o time, segura a luta e reergue o grupo.'},
   tork:{n:'TORK',r:'DEFESA · ESCUDO',c:'#7dff4a',m:1,d:'Soldado meio humano, meio máquina. Ergue muralhas de energia e segura a linha de frente para o time.'},
   kai:{n:'KAI',r:'RASTREIO',c:'#ff8a2a',m:1,d:'Batedor que lê o campo. Vê pegadas dos inimigos, escaneia a área e marca alvos através das paredes.'}};
 let CHAR='ash';try{const k=localStorage.getItem('ilhaChar');if(k&&CHARS[k])CHAR=k}catch(e){}
-const MODEL={vita:{f:'vita.json',hd:'vita_cor_hd.jpg'},tork:{f:'soldado.json',hd:'soldado_cor_hd.jpg'},kai:{f:'garoto.json',hd:'garoto_cor_hd.jpg'}}[CHAR]||SKINS[SKIN];const MASC=!!CHARS[CHAR].m;
+const MODEL={vita:{f:'vita2.json',hd:'vita2_cor_hd.jpg'},tork:{f:'soldado.json',hd:'soldado_cor_hd.jpg'},kai:{f:'garoto.json',hd:'garoto_cor_hd.jpg'}}[CHAR]||SKINS[SKIN];const MASC=!!CHARS[CHAR].m;
 if(THREE.GLTFLoader){try{new THREE.GLTFLoader().load(MODEL.f,g=>{try{setupEmber(g)}catch(e){console.error('setupEmber',e)}},undefined,e=>console.warn('glb',e))}catch(e){}}
 function loadHD(){if(!EMB.ok||EMB.hd||effKey()==='baixo')return;EMB.hd=true;
   new THREE.TextureLoader().load(MODEL.hd,t=>{t.flipY=false;t.encoding=THREE.LinearEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;EMB.root.traverse(o=>{if(o.isSkinnedMesh&&o.material&&o.material.map){const old=o.material.map;t.wrapS=old.wrapS;t.wrapT=old.wrapT;o.material.map=t;o.material.needsUpdate=true}})},undefined,()=>{EMB.hd=false})}
@@ -3134,7 +3134,8 @@ function seatIdx(sid){const m=ARN.match,s=m.seats.find(o=>o.sid===sid);return m.
 function netApply(b,x,z,f,hp,sh,a,sp,fc,kb,w){const m=ARN.match;b.nx=ARN.x+x;b.nz=ARN.z+z;b.nf=f;b.hp=hp;b.sh=sh;b.spd=sp;b.moving=sp>.3;b.last=performance.now();
   if(w&&WPN[w]&&b.wid!==w)botArm(b,w);if(b.fcR!=null&&fc>b.fcR&&b.alive&&b.holder.visible)netShotFx(b);b.fcR=fc;
   if(b.alive&&!a&&m.state!=='prep')botDie(b,kb===NET.id?'P':(m.bots.find(o=>o.netId===kb)||null));botTag(b)}
-function netState(p){const m=ARN.match;if(!m||!m.online)return;const b=m.bots.find(o=>o.netId===p.id);if(!b)return;netApply(b,p.x,p.z,p.f,p.hp,p.sh,p.a,p.sp,p.fc,p.kb,p.w)}
+function netState(p){const m=ARN.match;if(!m||!m.online)return;const b=m.bots.find(o=>o.netId===p.id);if(!b)return;if(p.q!=null){if(b.nq!=null&&p.q<=b.nq&&b.nq-p.q<500)return;b.nq=p.q}
+  b.ny=p.y!=null?ARN.y+p.y:null;b.nvx=p.vx||0;b.nvz=p.vz||0;b.nt=performance.now();netApply(b,p.x,p.z,p.f,p.hp,p.sh,p.a,p.sp,p.fc,p.kb,p.w)}
 function netBots(p){const m=ARN.match;if(!m||!m.online||NET.host)return;NET.lastHost=performance.now();
   for(const e of p.b){const b=m.bots.find(o=>o.sid===e[0]&&!o.human);if(b)netApply(b,e[1],e[2],e[3],e[4],e[5],e[6],e[7],e[8],e[9],e[10])}}
 function netHit(p){const m=ARN.match;if(!m||!m.online)return;const by=m.bots.find(o=>o.netId===p.by)||null;
@@ -3148,7 +3149,7 @@ function netShotFx(b){const mz=b.mz.getWorldPosition(new V3()),tp=mz.clone().add
   const tr=new THREE.Mesh(G.box,new THREE.MeshBasicMaterial({color:b.team==='blue'?0x9fd4ff:0xffa080,transparent:true,opacity:.7}));tr.scale.set(.025,.025,35);tr.position.copy(mz).lerp(tp,.5);tr.lookAt(tp);scene.add(tr);TR.push({m:tr,t:.05});
   emit('flash',mz.x,mz.y,mz.z);const d=Math.hypot(b.x-P.x,b.z-P.z);if(d<90&&b.wid)play('w_'+b.wid,clamp(.75-d/110,.08,.7),.95+Math.random()*.1)}
 function netMatchTick(dt){const m=ARN.match;if(!m.online||!NET.on)return;const now=performance.now();
-  NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=P.speed>.3||firing?.125:.4;const w=curW();NET.send('st',{id:NET.id,x:+(P.x-ARN.x).toFixed(2),z:+(P.z-ARN.z).toFixed(2),f:+P.face.toFixed(2),hp:Math.round(INV.hp),sh:Math.round(INV.sh),a:P.dead?0:1,sp:+P.speed.toFixed(1),fc:NET.fc,kb:P.kb||'',w:w?w.id:''})}
+  NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=P.speed>.3||firing||!P.ground?.1:.3;const w=curW();NET.seq=(NET.seq||0)+1;NET.send('st',{id:NET.id,q:NET.seq,x:+(P.x-ARN.x).toFixed(2),z:+(P.z-ARN.z).toFixed(2),y:+(P.y-ARN.y).toFixed(2),vx:+P.vx.toFixed(1),vz:+P.vz.toFixed(1),vy:+P.vy.toFixed(1),f:+P.face.toFixed(2),hp:Math.round(INV.hp),sh:Math.round(INV.sh),a:P.dead?0:1,sp:+P.speed.toFixed(1),fc:NET.fc,kb:P.kb||'',w:w?w.id:''})}
   if(NET.host){NET.bsT-=dt;if(NET.bsT<=0){NET.bsT=.16;NET.send('bs',{b:m.bots.filter(o=>!o.remote).map(o=>[o.sid,+(o.x-ARN.x).toFixed(2),+(o.z-ARN.z).toFixed(2),+o.face.toFixed(2),Math.round(o.hp),Math.round(o.sh),o.alive?1:0,+(o.spd||0).toFixed(1),o.fc||0,o.kb||'',o.wid])})}}
   // quem sumiu: depois de alguns segundos sem notícia conta como eliminado
   if(m.state==='fight')for(const b of m.bots)if(b.remote&&b.alive&&now-(b.last||now)>7000&&(b.human||!NET.host)){b.last=now;botDie(b,null)}
@@ -3160,15 +3161,15 @@ async function netWorldJoin(map){if(!PROF.friends)return;try{await NET.join('ilh
 function netWorldSync(){const ids=new Set(NET.list().map(p=>p.id));for(const id in NET.wp)if(!ids.has(id))netWorldDrop(id)}
 function netWorldState(p){if(!NET.world||!EMB.ok||p.id===NET.id)return;let w=NET.wp[p.id];
   if(!w){const b=makeBot(0,p.ch);BOTS.pop();b.team='blue';b.name=(p.name||'JOGADOR').slice(0,12);b.hp=100;b.sh=0;b.shMax=0;b.alive=true;b.x=p.x;b.z=p.z;b.y=p.y;b.face=p.f;botShow(b,true);botTag(b);b.disc.material.color.set(0x3a9dff);w=NET.wp[p.id]={b}}
-  const b=w.b;b.nx=p.x;b.nz=p.z;b.ny=p.y;b.nf=p.f;b.spd=p.sp;b.air=p.air;b.last=performance.now();if(p.w&&WPN[p.w]&&b.wid!==p.w)botArm(b,p.w);b.gG.visible=!!p.w;
+  const b=w.b;if(p.q!=null){if(b.nq!=null&&p.q<=b.nq&&b.nq-p.q<500)return;b.nq=p.q}b.nvx=p.vx||0;b.nvz=p.vz||0;b.nvy=p.vy||0;b.nt=performance.now();b.nx=p.x;b.nz=p.z;b.ny=p.y;b.nf=p.f;b.spd=p.sp;b.air=p.air;b.last=performance.now();if(p.w&&WPN[p.w]&&b.wid!==p.w)botArm(b,p.w);b.gG.visible=!!p.w;
   if(b.fcR!=null&&p.fc>b.fcR)netShotFx(b);b.fcR=p.fc}
 function netWorldDrop(id){const w=NET.wp[id];if(!w)return;const b=w.b;scene.remove(b.holder,b.tag,b.disc);delete NET.wp[id]}
 function netWorldLeave(){for(const id in NET.wp)netWorldDrop(id);if(NET.world)NET.leave();NET.world=null}
 function netWorldTick(dt){const now=performance.now();NET.wT-=dt;
-  if(NET.wT<=0){const L=NET.wLast,mv=!L||Math.hypot(P.x-L[0],P.z-L[1])>.05||Math.abs(P.y-L[2])>.05||Math.abs(P.face-L[3])>.05||NET.fc!==L[4];NET.wT=mv?.2:1;
-    const w=curW();NET.send('ws',{id:NET.id,name:PROF.name,ch:CHAR,x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),sp:+P.speed.toFixed(1),air:P.ground?0:1,fc:NET.fc,w:w&&!P.hol?w.id:''});NET.wLast=[P.x,P.z,P.y,P.face,NET.fc]}
-  for(const id in NET.wp){const b=NET.wp[id].b;if(now-b.last>15000){netWorldDrop(id);continue}const k=Math.min(1,dt*8);
-    b.x+=(b.nx-b.x)*k;b.z+=(b.nz-b.z)*k;b.y+=(b.ny-b.y)*k;b.face=turnTo(b.face,b.nf,dt*10);
+  if(NET.wT<=0){const L=NET.wLast,mv=!L||Math.hypot(P.x-L[0],P.z-L[1])>.05||Math.abs(P.y-L[2])>.05||Math.abs(P.face-L[3])>.05||NET.fc!==L[4];NET.wT=mv?(P.speed>6||!P.ground?.1:.18):1;
+    const w=curW();NET.seq=(NET.seq||0)+1;NET.send('ws',{id:NET.id,q:NET.seq,vx:+P.vx.toFixed(1),vz:+P.vz.toFixed(1),vy:+P.vy.toFixed(1),name:PROF.name,ch:CHAR,x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),sp:+P.speed.toFixed(1),air:P.ground?0:1,fc:NET.fc,w:w&&!P.hol?w.id:''});NET.wLast=[P.x,P.z,P.y,P.face,NET.fc]}
+  for(const id in NET.wp){const b=NET.wp[id].b;if(now-b.last>15000){netWorldDrop(id);continue}const k=Math.min(1,dt*14),age=Math.min(.25,(now-(b.nt||b.last))/1000),tx=b.nx+(b.nvx||0)*age,tz=b.nz+(b.nvz||0)*age,ty=b.ny+Math.max(-3,Math.min(3,(b.nvy||0)*age));
+    if((tx-b.x)**2+(tz-b.z)**2>64){b.x=tx;b.z=tz;b.y=ty}else{b.x+=(tx-b.x)*k;b.z+=(tz-b.z)*k;b.y+=(ty-b.y)*k}b.face=turnTo(b.face,b.nf,dt*10);
     const A=b.A,sp=b.air?0:b.spd||0,wR=clamp((sp-2)/3,0,1),wW=clamp(sp/2,0,1)*(1-wR);if(A.run)A.run.weight=wR;if(A.walk)A.walk.weight=wW;if(A.side)A.side.weight=0;if(A.idle)A.idle.weight=Math.max(0,1-wR-wW);
     const d=Math.hypot(b.x-P.x,b.z-P.z);b.holder.visible=d<S.view&&inView(b.x,b.y+1,b.z,2);if(b.holder.visible){b.mixer.update(dt);charLOD(b,d)}b.holder.position.set(b.x,b.y,b.z);b.holder.rotation.set(0,b.face,0);
     b.tag.position.set(b.x,b.y+2.15,b.z);b.tag.visible=d<120;b.disc.visible=false}}
@@ -3201,7 +3202,7 @@ function botTag(b){const c=b.tagC,g=c.getContext('2d');g.clearRect(0,0,256,72);c
   g.font='bold 26px Chakra Petch,Arial,sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(0,0,0,.75)';g.strokeText(b.name,128,26);g.fillStyle=col;g.fillText(b.name,128,26);
   g.fillStyle='rgba(0,0,0,.6)';g.fillRect(40,40,176,14);g.fillStyle='#eaeaea';g.fillRect(42,42,172*Math.max(0,b.hp)/100,10);if(b.shMax){g.fillStyle='#3a8dff';g.fillRect(42,56,172*Math.max(0,b.sh)/b.shMax,5)}b.tag.material.map.needsUpdate=true}
 // modelos dos bots: cada personagem do jogo (carrega em segundo plano; enquanto não chega usa o da jogadora)
-const BOT_CH=['ash','vita','tork','kai'],BPROTO={},BOT_FILE={ash:'ember6.json',vita:'vita.json',tork:'soldado.json',kai:'garoto.json'};
+const BOT_CH=['ash','vita','tork','kai'],BPROTO={},BOT_FILE={ash:'ash2.json',vita:'vita2.json',tork:'soldado.json',kai:'garoto.json'};
 function loadBotProtos(){if(loadBotProtos.p||!EMB.ok||!THREE.GLTFLoader)return loadBotProtos.p;
   loadBotProtos.p=Promise.all(BOT_CH.map(ch=>{if(ch===CHAR&&(ch!=='ash'||SKIN==='ember')){BPROTO[ch]={proto:EMB.proto,anims:EMB.anims,ks:EMB.KS};return null}
     return new Promise(ok=>new THREE.GLTFLoader().load(BOT_FILE[ch],g=>{try{const root=g.scene;root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const m=o.material;if(m){m.metalness=0;m.roughness=Math.max(.5,m.roughness||.62);charLook(m);if(m.map){m.map.encoding=THREE.LinearEncoding;m.map.needsUpdate=true}m.needsUpdate=true}}});
@@ -3313,7 +3314,10 @@ function botShoot(b,e,dt){const W=WPN[b.wid],m=ARN.match;if(b.rl>0){b.rl-=dt;if(
   emit('flash',mz.x,mz.y,mz.z);const dP=Math.hypot(b.x-P.x,b.z-P.z);if(dP<90)play('w_'+b.wid,clamp(.75-dP/110,.08,.7),.95+Math.random()*.1);
   if(hit){const crit=Math.random()<.16;let v=W.dmg*(crit?1.75:1);if(e.isP)hurtP(v,b);else if(e.remote&&e.human)NET.send('hit',{to:e.netId,v,by:b.netId});else{let s=0;if(e.sh>0){s=Math.min(e.sh,v);e.sh-=s}e.hp-=v-s;botTag(e);if(!e.tgt){e.tgt=b;e.react=.3}if(e.hp<=0){e.kb=b.netId;botDie(e,b)}}}}
 function botTick(b,dt){const m=ARN.match,Y=ARN.y;b.y0=Y;
-  if(b.remote){if(b.nx!=null){b.x+=(b.nx-b.x)*Math.min(1,dt*10);b.z+=(b.nz-b.z)*Math.min(1,dt*10)}if(b.nf!=null)b.face=turnTo(b.face,b.nf,dt*12)}
+  if(b.remote){if(b.nx!=null){const age=Math.min(.25,(performance.now()-(b.nt||b.last||performance.now()))/1000),tx=b.nx+(b.nvx||0)*age,tz=b.nz+(b.nvz||0)*age,ex=tx-b.x,ez=tz-b.z;
+      if(ex*ex+ez*ez>64){b.x=tx;b.z=tz}else{const k=Math.min(1,dt*14);b.x+=ex*k;b.z+=ez*k}}
+    if(b.ny!=null){b.ry=b.ry==null?b.ny:b.ry+(b.ny-b.ry)*Math.min(1,dt*14);b.y0=b.ry}else b.ry=null;
+    if(b.nf!=null)b.face=turnTo(b.face,b.nf,dt*12)}
   else if(b.alive&&m.state==='fight'){const dif=BOTDIF[PROF.dif]||BOTDIF.normal;
     b.scan=(b.scan||0)-dt;if(b.scan<=0){b.scan=.2+Math.random()*.1;let best=null,bd=75;const ex=b.x-ARN.x,ez=b.z-ARN.z;
       for(const e of [PENT,...m.bots]){if(e===b||!entAlive(e)||entTeam(e)===b.team)continue;const p=entPos(e),d=Math.hypot(p[0]-b.x,p[2]-b.z);if(d>=bd)continue;
@@ -3338,8 +3342,8 @@ function botTick(b,dt){const m=ARN.match,Y=ARN.y;b.y0=Y;
   if(A.run)A.run.weight=wR;if(A.walk)A.walk.weight=wW;if(A.side){A.side.weight=wS;A.side.timeScale=side===-1?-1:1}if(A.idle)A.idle.weight=Math.max(0,1-wR-wW-wS);
   if(b.dead>0&&b.dead<1.2){b.dead+=dt;b.dy=Math.min(1,b.dead/.45)}else if(b.alive)b.dy=0;
   {const dd=Math.hypot(b.x-P.x,b.z-P.z),iv=inView(b.x,Y+1,b.z,2);b.holder.visible=iv;charLOD(b,dd);if(iv&&(b.alive||b.dead<1.2))b.mixer.update(dt)}
-  b.holder.position.set(b.x,Y,b.z);b.holder.rotation.set(-b.dy*PI/2*.96,b.face,0,'YXZ');
-  b.box.min.set(b.x-.45,Y,b.z-.45);b.box.max.set(b.x+.45,Y+1.85,b.z+.45);
+  b.holder.position.set(b.x,b.y0,b.z);b.holder.rotation.set(-b.dy*PI/2*.96,b.face,0,'YXZ');
+  b.box.min.set(b.x-.45,b.y0,b.z-.45);b.box.max.set(b.x+.45,b.y0+1.85,b.z+.45);
   b.tag.position.set(b.x,Y+2.15,b.z);const dP=Math.hypot(b.x-P.x,b.z-P.z);b.vis=b.team==='blue'||(b.alive&&dP<60&&arLos(P.x-ARN.x,P.y+1.5,P.z-ARN.z,b.x-ARN.x,Y+1.5,b.z-ARN.z,true));b.tag.visible=b.alive&&b.vis&&b.holder.visible;
   b.disc.position.set(b.x,Y+.04,b.z);b.disc.visible=b.alive&&b.holder.visible}
 function capTick(dt){const m=ARN.match;if(!m.M.tat)return;const bs=m.blueSide;let best=null;
