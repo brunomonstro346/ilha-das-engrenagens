@@ -404,7 +404,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 107</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 108</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3146,6 +3146,16 @@ const ARN_FX={bars:[],stage:null};
 
 // ---------- perfil do jogador (fica salvo no aparelho) ----------
 const PROF=(()=>{let p={};try{p=JSON.parse(localStorage.getItem('ilha_prof')||'{}')}catch(e){}return Object.assign({name:'ASH',lv:1,xp:0,coins:0,gems:0,wins:0,matches:0,kills:0,wpn:'furia',mode:'4x4',dif:'normal',friends:false},p,p.name==='EMBER'?{name:'ASH'}:{})})();
+// ---------- levar progresso entre apps (site instalado -> APK) por um código ----------
+function progExport(){saveProf();const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^ilha_/.test(k)&&k!=='ilha_nid')o[k]=localStorage.getItem(k)}
+  const code='CC1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));const done=()=>toastMsg('Código copiado! Abra o outro app › Ajustes › Partida › Colar progresso');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(done).catch(()=>prompt('Copie este código inteiro:',code));else prompt('Copie este código inteiro:',code)}
+async function progImport(){let t='';try{if(navigator.clipboard&&navigator.clipboard.readText)t=await navigator.clipboard.readText()}catch(e){}
+  if(!/^CC1:/.test((t||'').trim()))t=prompt('Cole aqui o código do progresso (começa com CC1:)','')||'';t=t.trim();if(!t)return;
+  let o;try{o=JSON.parse(decodeURIComponent(escape(atob(t.replace(/^CC1:/,'').replace(/\s+/g,'')))))}catch(e){toastMsg('Código inválido. Copie de novo no outro app.');return}
+  let pf={};try{pf=JSON.parse(o.ilha_prof||'{}')}catch(e){}
+  if(!confirm('Trocar o progresso deste aparelho por este?\n'+(pf.name||'?')+' · nível '+(pf.lv||1)+' · '+(pf.coins|0)+' moedas · '+(pf.gems|0)+' gemas'))return;
+  for(const k in o)if(/^ilha_/.test(k))try{localStorage.setItem(k,o[k])}catch(e){}location.reload()}
 function saveProf(){try{localStorage.setItem('ilha_prof',JSON.stringify(PROF))}catch(e){}}
 // ---------- conta: entrar, criar conta (Supabase) ou convidado ----------
 const ACC={get(){try{return JSON.parse(localStorage.getItem('ilha_conta')||'null')}catch(e){return null}},set(a){try{localStorage.setItem('ilha_conta',JSON.stringify(a))}catch(e){}}};
@@ -3775,7 +3785,7 @@ const TABS=[
    {k:'res',l:'Resolução',r:[.5,1,.05],f:'p'},{k:'view',l:'Distância de visão',r:[200,650,10],f:'m'},{k:'parts',l:'Efeitos',r:[.2,1,.05],f:'p'},{k:'grass',l:'Grama',r:[0,1,.05],f:'p'},
    {k:'shadows',l:'Sombras dinâmicas',o:ON},{k:'fpsCap',l:'Limite de FPS',o:[[30,'30'],[60,'60'],[90,'90'],[120,'120'],[0,'Máximo']],note:'90, 120 e Máximo só valem se a tela do celular tiver essa taxa (ex.: 120 Hz) e o modo de economia de bateria estiver desligado. Mais FPS esquenta e gasta mais bateria.'},{k:'dynres',l:'Resolução dinâmica',o:ON,note:'Baixa um pouco a resolução sozinho quando o jogo pesa, e volta quando alivia. Deixa o FPS estável. Fica parada enquanto você grava um vídeo.'},{k:'recBtn',l:'Botão de gravar vídeo',o:ON,note:'Mostra o botão GRAVAR na tela. O vídeo sai com o som do jogo e fica salvo no aparelho.'},{h:'Áudio'},{k:'vol',l:'Volume geral',r:[0,1,.05],f:'p'},{k:'volSfx',l:'Efeitos (tiros, passos, jetpack)',r:[0,1,.05],f:'p'},{k:'volAmb',l:'Ambiente (vento, rio, pântano)',r:[0,1,.05],f:'p'},{k:'recMic',l:'Microfone na gravação do jogo (GRAVAR)',o:ON,note:'Grava a sua voz junto com o som do jogo no botão GRAVAR. O som do jogo sempre sai como mídia, então outros apps de gravar tela captam o áudio interno.'}]},
  {id:'mira',n:'Mira',mira:1},
- {id:'partida',n:'Partida',rows:[{h:'Conta'},{btn:'Conta e apelido',act:'conta',note:'Veja sua conta, troque o apelido, entre com outra conta ou jogue como convidado.'},{h:'Partida'},{btn:'Sair da partida',act:'quit',note:'Volta para o lobby de qualquer lugar do jogo: ilha, Fronteira, arena, campo de tiro ou online.'}]}];
+ {id:'partida',n:'Partida',rows:[{h:'Conta'},{btn:'Conta e apelido',act:'conta',note:'Veja sua conta, troque o apelido, entre com outra conta ou jogue como convidado.'},{h:'Levar o progresso para outro aparelho ou app'},{btn:'Copiar meu progresso',act:'expProg',note:'Copia um código com nível, moedas, gemas, conta, configurações e botões. Depois cole no outro app (ex.: o APK) em “Colar progresso”.'},{btn:'Colar progresso',act:'impProg',note:'Cole aqui o código copiado no outro app. O progresso deste aparelho é trocado pelo do código e o jogo reinicia.'},{h:'Partida'},{btn:'Sair da partida',act:'quit',note:'Volta para o lobby de qualquer lugar do jogo: ilha, Fronteira, arena, campo de tiro ou online.'}]}];
 TABS.find(t=>t.id==='basico').rows.push({h:'Campo de tiro'},{k:'rgHud',l:'Placar na tela',o:[['full','Completo'],['mini','Pequeno'],['off','Esconder']],note:'No editor de HUD dá para mover o placar, mudar o tamanho e a transparência. Tocar no placar abre ZERAR e VOLTAR À ILHA.'});
 TABS.find(t=>t.id==='basico').rows.splice(4,0);
 const QN={auto:'Automático: começa no Médio e ajusta sozinho pelo FPS.',baixo:'Baixo: para celulares fracos. Sem sombras e sem grama.',medio:'Médio: equilíbrio entre visual e desempenho.',alto:'Alto: para celulares fortes.',custom:'Personalizado: você mudou os itens abaixo.'};
@@ -3814,6 +3824,7 @@ function onSet(k){
   saveS()}
 $('sTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)renderSet(b.dataset.t)});
 $('sBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sact==='expProg'){progExport();return}if(b.dataset.sact==='impProg'){progImport();return}
   if(b.dataset.sact==='conta'){closeSet();loginOpen(true);return}if(b.dataset.sact==='quit'){closeSet();if(running||ARN.match)toLobby();return}if(b.dataset.sact==='edit'){startEdit();return}if(b.dataset.sact==='gyroCal'){gyCalStart();return}if(b.dataset.sact==='gyroReset'){S.gyroBias=[0,0,0];S.gyroInv=false;S.gyroInvY=false;S.gyroCalOk=0;saveS();renderSet();return}if(b.dataset.sact==='resetHud'){layout={};try{localStorage.removeItem('ilha_hud')}catch(_){}applyLayout();return}
   if(b.dataset.r){S.ret=b.dataset.r;saveS();renderSet();return}if(b.dataset.c){S.retColor=b.dataset.c;saveS();renderSet();return}
   const k=b.dataset.k;if(!k)return;const row=findRow(k);
