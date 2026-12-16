@@ -404,7 +404,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 106</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 107</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -477,7 +477,7 @@ else{var __gl=false;try{var c=document.createElement('canvas');__gl=!!(c.getCont
 {
 const $=id=>document.getElementById(id);
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
-const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||!!window.Capacitor;
 let MOUSE=!isTouch;addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')MOUSE=true},true);
 $('tip').textContent=isTouch
   ?'Jogue com o celular deitado. Esquerda: andar (empurre tudo para correr). Direita: girar a câmera. JATO: segure para voar, toque com o analógico empurrado para dar um impulso.'
@@ -3094,7 +3094,7 @@ addEventListener('orientationchange',()=>{window.__rotSkip=false});setTimeout(ro
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){ac.suspend();if(recEl)recEl.pause()}else{ac.resume();}});
 document.addEventListener('click',e=>{if(e.target.closest('#settings .sbtn,#settings .opt,#settings .stab,#settings [data-v],#mapClose,.loc,#menu button,#bMark,#play,#playDrop'))play('click',.6)},true);
 function enterGame(){initAudio();setTimeout(()=>play('intro',.55),300);if(S.gyro!=='off')bindGyro();if(ac&&ac.state==='suspended')ac.resume();
-  try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen,inFs=document.fullscreenElement||document.webkitFullscreenElement;const appFs=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(isTouch&&rf&&!inFs&&!appFs){const r=rf.call(de);const lk=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{})}catch(_){}};if(r&&r.then)r.then(lk).catch(()=>{});else lk()}
+  try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen,inFs=document.fullscreenElement||document.webkitFullscreenElement;const appFs=!!window.Capacitor||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(isTouch&&rf&&!inFs&&!appFs){const r=rf.call(de);const lk=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{})}catch(_){}};if(r&&r.then)r.then(lk).catch(()=>{});else lk()}
     else if(IOS&&!STANDALONE&&!enterGame.tip){enterGame.tip=1;setTimeout(()=>toastMsg('iPhone: para tela cheia, toque em Compartilhar → Adicionar à Tela de Início e abra o jogo pelo ícone'),1500)}}catch(_){}
   $('menu').style.display='none';$('ctl').classList.add('on');running=true;updJoyFixed();gasStop();P.dead=false;if(enterGame.drop){startDrop();gasStart()}}
 $('play').addEventListener('click',()=>{enterGame.drop=false;enterGame()});$('playRange').addEventListener('click',()=>{enterGame.drop=false;enterGame();enterRange()});$('playDrop').addEventListener('click',()=>{enterGame.drop=true;enterGame()});
