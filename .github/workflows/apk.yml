@@ -84,10 +84,13 @@ jobs:
         run: |
           cd ../app/android
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          set -o pipefail
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+          find app/build/outputs -name '*.apk' | tee -a "$GITHUB_WORKSPACE/build.log"
+          UNS=$(find app/build/outputs -name '*release*.apk' | head -1)
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
           OUT="$GITHUB_WORKSPACE/CyberChase-v${{ steps.v.outputs.ver }}.apk"
-          "$ANDROID_HOME/build-tools/$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$ANDROID_HOME/build-tools/$BT/zipalign" -f -p 4 "$UNS" aligned.apk
           "$ANDROID_HOME/build-tools/$BT/apksigner" sign --ks ~/cyberkey/cyber.keystore \
             --ks-key-alias cyber --ks-pass file:$HOME/cyberkey/pass --key-pass file:$HOME/cyberkey/pass --out "$OUT" aligned.apk
           "$ANDROID_HOME/build-tools/$BT/apksigner" verify "$OUT"
@@ -103,3 +106,12 @@ jobs:
             Para atualizar, instale o APK novo por cima do antigo (não precisa desinstalar).
           files: CyberChase-v${{ steps.v.outputs.ver }}.apk
           make_latest: true
+
+      - name: Log da montagem (se falhar)
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-log
+          name: Log da última montagem do APK que falhou
+          prerelease: true
+          files: build.log
