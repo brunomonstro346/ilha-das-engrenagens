@@ -404,7 +404,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 105</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 106</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3037,7 +3037,7 @@ $('bagBody').addEventListener('click',e=>{const o=e.target.closest('[data-opt]')
 // ================= CONTROLES =================
 const T={};let fireN=0;const ctl=$('ctl'),joyEl=$('joy'),knob=$('knob');
 function look(dx,dy,k){k*=S.sens*(aiming?S['sensX'+S.optic]:1)*(1-(AA.fr||0));camYaw-=dx*k;camPitch=clamp(camPitch+dy*k,-.55,1.1)}
-ctl.addEventListener('touchstart',e=>{e.preventDefault();if(editing)return;if($('hWheel').classList.contains('on')&&![...e.changedTouches].some(t=>t.target.closest&&t.target.closest('#hWheel,#bHeal')))hwClose();
+ctl.addEventListener('touchstart',e=>{e.preventDefault();if(editing)return;sweepT(e.touches);if($('hWheel').classList.contains('on')&&![...e.changedTouches].some(t=>t.target.closest&&t.target.closest('#hWheel,#bHeal')))hwClose();
   for(const t of e.changedTouches){const el=t.target&&t.target.closest?t.target.closest('[data-act]'):null;
     if(el){const a=el.dataset.act;el.classList.add('down');
       if(a==='fire'||a==='aimfire'){const af=a==='aimfire'||S.fireAim==='tiro';T[t.identifier]={k:'fire',x:t.clientX,y:t.clientY,el,af:af&&!aiming&&running&&!DROP.mode&&!P.car};if(T[t.identifier].af){aiming=true;$('bAim').classList.add('down')}fireN++;firing=true}
@@ -3052,14 +3052,23 @@ ctl.addEventListener('touchstart',e=>{e.preventDefault();if(editing)return;if($(
       joyEl.style.display='block';joyEl.style.left=c.x+'px';joyEl.style.top=c.y+'px';knob.style.transform='';$('hintMove').style.display='none'}
     else T[t.identifier]={k:'look',x:t.clientX,y:t.clientY}}
 },{passive:false});
-ctl.addEventListener('touchmove',e=>{e.preventDefault();if(editing)return;
+ctl.addEventListener('touchmove',e=>{e.preventDefault();if(editing)return;sweepT(e.touches);
   for(const t of e.changedTouches){const o=T[t.identifier];if(!o)continue;
     if(o.k==='move'){let dx=t.clientX-o.sx,dy=t.clientY-o.sy;const l=Math.hypot(dx,dy),Rr=52;if(l>Rr){dx*=Rr/l;dy*=Rr/l}joy.x=dx/Rr;joy.y=-dy/Rr;knob.style.transform='translate('+dx+'px,'+dy+'px)'}
     else if(o.k==='look'||o.k==='fire'||o.k==='lookbtn'||o.k==='aimhold'||o.k==='gren'){look(t.clientX-o.x,t.clientY-o.y,.0011);o.x=t.clientX;o.y=t.clientY}}
 },{passive:false});
-function tEnd(e){e.preventDefault();for(const t of e.changedTouches){const o=T[t.identifier];if(!o)continue;if(o.el)o.el.classList.remove('down');
-  if(o.k==='fire'){fireN--;if(fireN<=0){fireN=0;firing=false}if(o.af){aiming=false;$('bAim').classList.remove('down')}}if(o.k==='aimhold')aiming=false;if(o.k==='jet')jetRelease();if(o.k==='gren')grenRelease();if(o.k==='swap'){clearTimeout(o.tm);o.el.classList.remove('held');if(!o.done)doAct('swap')}if(o.k==='move'){joy.x=0;joy.y=0;knob.style.transform='';if(S.joyMode!=='fixed')joyEl.style.display='none'}delete T[t.identifier]}}
+// solta um toque (botão, joystick, tiro...) pelo id
+function endT(id){const o=T[id];if(!o)return;if(o.el)o.el.classList.remove('down');
+  if(o.k==='fire'){fireN--;if(fireN<=0){fireN=0;firing=false}if(o.af){aiming=false;$('bAim').classList.remove('down')}}if(o.k==='aimhold')aiming=false;if(o.k==='jet')jetRelease();if(o.k==='gren')grenRelease();if(o.k==='swap'){clearTimeout(o.tm);o.el.classList.remove('held');if(!o.done)doAct('swap')}if(o.k==='move'){joy.x=0;joy.y=0;knob.style.transform='';if(S.joyMode!=='fixed')joyEl.style.display='none'}delete T[id]}
+// toque que sumiu sem aviso de 'soltou' (botão redesenhado embaixo do dedo, notificação, app em segundo plano): solta na hora.
+// Era isso que deixava o tiro preso até reiniciar o jogo.
+function sweepT(list){const ids=new Set();for(const t of list)ids.add(t.identifier);for(const id of Object.keys(T))if(!ids.has(+id))endT(id);
+  if(!Object.values(T).some(o=>o.k==='fire')&&(fireN>0||(firing&&!document.pointerLockElement))){fireN=0;firing=false}}
+function tEnd(e){e.preventDefault();for(const t of e.changedTouches)endT(t.identifier);sweepT(e.touches)}
 ctl.addEventListener('touchend',tEnd,{passive:false});ctl.addEventListener('touchcancel',tEnd,{passive:false});
+// toques em qualquer lugar da tela também conferem; sair do app ou abrir a notificação solta tudo
+for(const ev of ['touchstart','touchend','touchcancel'])addEventListener(ev,e=>{if(!ctl.contains(e.target))sweepT(e.touches)},{capture:true,passive:true});
+{const allUp=()=>{sweepT([]);firing=false;fireN=0};addEventListener('blur',allUp);addEventListener('pagehide',allUp);document.addEventListener('visibilitychange',()=>{if(document.hidden)allUp()})}
 // mouse em botões (desktop)
 ctl.addEventListener('mousedown',e=>{if(editing)return;const el=e.target.closest&&e.target.closest('[data-act]');if(el){e.stopPropagation();const a=el.dataset.act;if(a==='fire'||a==='aimfire')return;if(a==='jet'){jetPress();return}doAct(a)}});
 addEventListener('mouseup',()=>{if(GA.hold)grenRelease()});
@@ -3764,7 +3773,7 @@ const TABS=[
    {k:'gyroSensAds',l:'Giroscópio mirando',r:[.3,2.5,.1],f:'p'},{btn:'Calibrar giroscópio',act:'gyroCal'},{btn:'Apagar calibração',act:'gyroReset'},{k:'gyroInv',l:'Inverter horizontal',o:ON},{k:'gyroInvY',l:'Inverter vertical',o:ON},{k:'gyroSmooth',l:'Suavização',r:[0,.8,.05],f:'p'},{k:'gyroDead',l:'Filtro de tremor',r:[0,3,.25],f:'p'},{gy:1}]},
  {id:'graf',n:'Gráficos e áudio',rows:[{h:'Gráficos'},{k:'preset',l:'Qualidade',o:[['auto','Auto'],['baixo','Baixo'],['medio','Médio'],['alto','Alto'],['ultra','Ultra']],qn:1},{k:'bloom',l:'Brilho das luzes (bloom)',o:[[true,'Ligado'],[false,'Desligado']],note:'Funciona na qualidade Alto e Ultra. Faz luzes, janelas acesas, rastros do jetpack e tiros brilharem.'},{k:'look',l:'Estilo de imagem',o:[['normal','Normal'],['vivido','Vívido'],['realista','Realista'],['cinema','Cinema']],note:'Vívido: cores fortes. Realista: luz e contraste de filme. Cinema: tom quente com bordas escuras. Normal gasta menos bateria.'},{k:'aa',l:'Antisserrilhado',o:[['off','Desligado'],['on','Ligado'],['alto','Alto']],note:'Tira o serrilhado das bordas. Alto deixa mais liso, mas pesa mais. Ligar ou desligar vale na próxima vez que abrir o jogo.'},{k:'shq',l:'Qualidade das sombras',o:[['auto','Auto'],['baixa','Baixa'],['media','Média'],['alta','Alta']]},
    {k:'res',l:'Resolução',r:[.5,1,.05],f:'p'},{k:'view',l:'Distância de visão',r:[200,650,10],f:'m'},{k:'parts',l:'Efeitos',r:[.2,1,.05],f:'p'},{k:'grass',l:'Grama',r:[0,1,.05],f:'p'},
-   {k:'shadows',l:'Sombras dinâmicas',o:ON},{k:'fpsCap',l:'Limite de FPS',o:[[30,'30'],[60,'60']]},{k:'dynres',l:'Resolução dinâmica',o:ON,note:'Baixa um pouco a resolução sozinho quando o jogo pesa, e volta quando alivia. Deixa o FPS estável. Fica parada enquanto você grava um vídeo.'},{k:'recBtn',l:'Botão de gravar vídeo',o:ON,note:'Mostra o botão GRAVAR na tela. O vídeo sai com o som do jogo e fica salvo no aparelho.'},{h:'Áudio'},{k:'vol',l:'Volume geral',r:[0,1,.05],f:'p'},{k:'volSfx',l:'Efeitos (tiros, passos, jetpack)',r:[0,1,.05],f:'p'},{k:'volAmb',l:'Ambiente (vento, rio, pântano)',r:[0,1,.05],f:'p'},{k:'recMic',l:'Microfone na gravação do jogo (GRAVAR)',o:ON,note:'Grava a sua voz junto com o som do jogo no botão GRAVAR. O som do jogo sempre sai como mídia, então outros apps de gravar tela captam o áudio interno.'}]},
+   {k:'shadows',l:'Sombras dinâmicas',o:ON},{k:'fpsCap',l:'Limite de FPS',o:[[30,'30'],[60,'60'],[90,'90'],[120,'120'],[0,'Máximo']],note:'90, 120 e Máximo só valem se a tela do celular tiver essa taxa (ex.: 120 Hz) e o modo de economia de bateria estiver desligado. Mais FPS esquenta e gasta mais bateria.'},{k:'dynres',l:'Resolução dinâmica',o:ON,note:'Baixa um pouco a resolução sozinho quando o jogo pesa, e volta quando alivia. Deixa o FPS estável. Fica parada enquanto você grava um vídeo.'},{k:'recBtn',l:'Botão de gravar vídeo',o:ON,note:'Mostra o botão GRAVAR na tela. O vídeo sai com o som do jogo e fica salvo no aparelho.'},{h:'Áudio'},{k:'vol',l:'Volume geral',r:[0,1,.05],f:'p'},{k:'volSfx',l:'Efeitos (tiros, passos, jetpack)',r:[0,1,.05],f:'p'},{k:'volAmb',l:'Ambiente (vento, rio, pântano)',r:[0,1,.05],f:'p'},{k:'recMic',l:'Microfone na gravação do jogo (GRAVAR)',o:ON,note:'Grava a sua voz junto com o som do jogo no botão GRAVAR. O som do jogo sempre sai como mídia, então outros apps de gravar tela captam o áudio interno.'}]},
  {id:'mira',n:'Mira',mira:1},
  {id:'partida',n:'Partida',rows:[{h:'Conta'},{btn:'Conta e apelido',act:'conta',note:'Veja sua conta, troque o apelido, entre com outra conta ou jogue como convidado.'},{h:'Partida'},{btn:'Sair da partida',act:'quit',note:'Volta para o lobby de qualquer lugar do jogo: ilha, Fronteira, arena, campo de tiro ou online.'}]}];
 TABS.find(t=>t.id==='basico').rows.push({h:'Campo de tiro'},{k:'rgHud',l:'Placar na tela',o:[['full','Completo'],['mini','Pequeno'],['off','Esconder']],note:'No editor de HUD dá para mover o placar, mudar o tamanho e a transparência. Tocar no placar abre ZERAR e VOLTAR À ILHA.'});
@@ -3985,7 +3994,7 @@ teleport(4,-128,PI);
 try{FR.tags=tagRegions()}catch(e){console.warn('regiões',e)}setRegion(false);loadIslandTrees();
 let last=performance.now();
 let lastR=0;const AQ={acc:0,n:0,steps:0};
-function loop(t){requestAnimationFrame(loop);if(S.fpsCap===30&&t-lastR<30)return;lastR=t;const dt=Math.min(.05,(t-last)/1000);last=t;now=t;
+function loop(t){requestAnimationFrame(loop);{const c=+S.fpsCap||0;if(c&&t-lastR<1000/c-2.5)return}lastR=t;const dt=Math.min(.05,(t-last)/1000);last=t;now=t;
   seaMat.uniforms.t.value=t/1000;for(const c of clouds){c.position.x+=dt*2;if(c.position.x>760)c.position.x=-760}
   // gráficos automáticos o jogo todo: se o FPS cai, baixa sombras/distância/resolução na hora; se sobra folga por um tempo, sobe de novo
   if(running&&!REC&&S.preset==='auto'&&!DROP.mode){AQ.acc+=dt;AQ.n++;if(AQ.acc>4){const f=AQ.n/AQ.acc,o=['baixo','medio','alto','ultra'],cap=S.fpsCap===30?30:60;let i=o.indexOf(effQ);AQ.acc=0;AQ.n=0;
