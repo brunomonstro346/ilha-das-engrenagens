@@ -300,7 +300,7 @@ body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:non
 
 <style>
 #mapv{position:fixed;inset:0;z-index:6;background:#0c1a17f2;display:none;place-items:center;padding:12px}
-#mapv.on{display:grid}#mapf{position:absolute;inset:0;width:100%;height:100%;display:none}body.infront #mapf{display:block}body.infront .loc{display:none!important}
+#mapv.on{display:grid}#mapf{position:absolute;inset:0;width:100%;height:100%;display:none}body.infront #mapf{display:block}.floc{font-size:10px!important;padding:2px 5px!important}body.infront .loc:not(.floc),body:not(.infront) .floc{display:none!important}
 #mapMode{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:6px;z-index:2}#mapMode button{font:700 12px 'Chakra Petch',sans-serif;padding:7px 10px;border-radius:8px;border:1.5px solid #ffffff55;background:#101a1ccc;color:#fff}
 #mapMode button[data-mm=go].on{background:#1f8a3fcc;border-color:#3dff7a}#mapMode button[data-mm=enemy].on{background:#a01818cc;border-color:#ff3a3a}#mapMode button[data-mm=item].on{background:#8a6a10cc;border-color:#ffd24a}body.dropping #mapMode,#mapv.drop #mapMode{display:none}
 #mapPg{position:absolute;inset:0;pointer-events:none}#mapPg i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;transform:rotate(45deg);border:2px solid #fff;box-shadow:0 0 6px #000}
@@ -404,7 +404,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 101</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 102</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -729,7 +729,7 @@ function near(x,z,r){qset.clear();for(let gx=Math.floor((x-r)/CELL);gx<=Math.flo
 const BAT={pos:[],nor:[],col:[]},CHK=new Map(),CHS=180,chunkOf=(x,z)=>{const k=Math.floor(x/CHS)*1000+Math.floor(z/CHS);let c=CHK.get(k);if(!c){c={pos:[],nor:[],col:[]};CHK.set(k,c)}return c},GLOW={pos:[],nor:[],col:[]},OIL={pos:[],nor:[],col:[]};
 const G={box:new THREE.BoxGeometry(1,1,1).toNonIndexed(),sph:new THREE.SphereGeometry(1,9,7).toNonIndexed(),ico:new THREE.IcosahedronGeometry(1,0),
   half:new THREE.CylinderGeometry(1,1,1,12,1,true,-PI/2,PI).toNonIndexed()};
-const cylCache={};G.cyl=(seg,t)=>{const k=seg+'_'+t;return cylCache[k]||(cylCache[k]=new THREE.CylinderGeometry(t,1,1,seg).toNonIndexed())};
+const cylCache={};G.cyl=(seg,t)=>{const k=seg+'_'+t;if(!cylCache[k]){cylCache[k]=new THREE.CylinderGeometry(t,1,1,seg).toNonIndexed();cylCache[k].userData.cyl=1}return cylCache[k]};
 {const g=new THREE.BufferGeometry(),A=[-.5,0,-.5],B=[-.5,0,.5],Cc=[-.5,1,0],D=[.5,0,-.5],E=[.5,0,.5],F=[.5,1,0];
  const tri=[A,B,Cc, D,F,E, A,Cc,F, A,F,D, B,E,F, B,F,Cc, A,D,E, A,E,B];g.setAttribute('position',new THREE.Float32BufferAttribute(tri.flat(),3));g.computeVertexNormals();G.prism=g;}
 for(const k in G)if(G[k].computeBoundingBox)G[k].computeBoundingBox();
@@ -754,8 +754,9 @@ const _sgV=new V3();function segHit(a,b){const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,
 function hitXZ(b,x,z,r){const o=b.ob;if(!o)return x+r>b.min.x&&x-r<b.max.x&&z+r>b.min.z&&z-r<b.max.z;const dx=x-o.cx,dz=z-o.cz;return Math.abs(dx*o.ux+dz*o.uz)<o.hx+r&&Math.abs(dx*o.vx+dz*o.vz)<o.hz+r}
 function colM(geo,m,sk){if(!geo.boundingBox)geo.computeBoundingBox();const bb=geo.boundingBox,b=new THREE.Box3(),pa=geo.attributes.position;
   if(pa.count<=240){for(let i=0;i<pa.count;i++){bbV.fromBufferAttribute(pa,i).applyMatrix4(m);b.expandByPoint(bbV)}if(sk&&sk<1){const cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2,hx=(b.max.x-b.min.x)/2*sk,hz=(b.max.z-b.min.z)/2*sk;b.min.x=cx-hx;b.max.x=cx+hx;b.min.z=cz-hz;b.max.z=cz+hz;b.max.y=b.min.y+(b.max.y-b.min.y)*(sk<.9?.94:.97)}
-    if(geo===G.box){const e=m.elements,sx=Math.hypot(e[0],e[1],e[2]),sz=Math.hypot(e[8],e[9],e[10]);if(sx>1e-4&&sz>1e-4&&Math.abs(e[1])/sx<.02&&Math.abs(e[9])/sz<.02&&Math.abs(e[0])/sx>.02&&Math.abs(e[2])/sx>.02){const k=sk&&sk<1?sk:1,c=bb.getCenter(new V3()).applyMatrix4(m);
-      b.ob={cx:c.x,cz:c.z,ux:e[0]/sx,uz:e[2]/sx,vx:e[8]/sz,vz:e[10]/sz,hx:sx*(bb.max.x-bb.min.x)/2*k,hz:sz*(bb.max.z-bb.min.z)/2*k}}}
+    if(!(sk&&sk<1)){const e=m.elements;let ux=0,uz=0;for(const o of [0,8,4]){const L=Math.hypot(e[o],e[o+1],e[o+2]);if(L>1e-4&&Math.abs(e[o+1])/L<.02){const hl=Math.hypot(e[o],e[o+2]);ux=e[o]/hl;uz=e[o+2]/hl;break}}
+      if((ux||uz)&&Math.abs(ux)>.02&&Math.abs(uz)>.02){const vx=-uz,vz=ux;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(let i=0;i<pa.count;i++){bbV.fromBufferAttribute(pa,i).applyMatrix4(m);const a=bbV.x*ux+bbV.z*uz,q=bbV.x*vx+bbV.z*vz;if(a<a0)a0=a;if(a>a1)a1=a;if(q<b0)b0=q;if(q>b1)b1=q}
+        const cu=(a0+a1)/2,cv=(b0+b1)/2;b.ob={cx:cu*ux+cv*vx,cz:cu*uz+cv*vz,ux,uz,vx,vz,hx:(a1-a0)/2,hz:(b1-b0)/2}}}
     addCol(b);return}
   for(let i=0;i<8;i++){bbV.set(i&1?bb.max.x:bb.min.x,i&2?bb.max.y:bb.min.y,i&4?bb.max.z:bb.min.z).applyMatrix4(m);b.expandByPoint(bbV)}addCol(b)}
 const ROOFS=[],_rp=new V3();
@@ -776,6 +777,10 @@ class Kit{
   add(geo,lx,ly,lz,sx,sy,sz,color,o){
     if(o.solid===false&&!o.glow&&!o.noRoof&&this.tops&&geo!==G.prism){const bot=ly-sy/2;for(const t of this.tops)if(lx>t.x0&&lx<t.x1&&lz>t.z0&&lz<t.z1&&bot>=t.top-.08&&bot<=t.top+4){o={...o,solid:true};break}}
     else if(o.solid!==false&&!o.glow&&geo===G.box&&sy>=1.5&&!o.rx&&!o.rz){(this.tops||(this.tops=[])).push({x0:lx-sx/2,x1:lx+sx/2,z0:lz-sz/2,z1:lz+sz/2,top:ly+sy/2})}
+    if(o.solid===false&&!o.glow&&!o.noRoof&&!o.pass&&(geo===G.box||(geo.userData&&geo.userData.cyl))){const q=v=>{const r=Math.abs(v%(PI/2));return r<.02||r>PI/2-.02};
+      if(q(o.rx||0)&&q(o.rz||0)){const m0=this.F.clone().multiply(mk(lx,ly,lz,o.rx||0,o.ry||0,o.rz||0,sx,sy,sz));if(!geo.boundingBox)geo.computeBoundingBox();const gb=geo.boundingBox;let y0=1e9,y1=-1e9,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+        for(let i=0;i<8;i++){bbV.set(i&1?gb.max.x:gb.min.x,i&2?gb.max.y:gb.min.y,i&4?gb.max.z:gb.min.z).applyMatrix4(m0);y0=Math.min(y0,bbV.y);y1=Math.max(y1,bbV.y);x0=Math.min(x0,bbV.x);x1=Math.max(x1,bbV.x);z0=Math.min(z0,bbV.z);z1=Math.max(z1,bbV.z)}
+        if(y1-y0>=.3&&Math.max(x1-x0,z1-z0)>=.45&&y1>H((x0+x1)/2,(z0+z1)/2)+.25)o={...o,solid:true}}}
     const m=this.F.clone().multiply(mk(lx,ly,lz,o.rx||0,o.ry||0,o.rz||0,sx,sy,sz));
     put(geo,m,color,o.glow?GLOW:o.oil?OIL:this.T,!o.glow&&o.vary!==false);if(o.solid!==false&&!o.glow)colM(geo,m,geo===G.ico?.78:geo===G.sph?.86:1);return this}
   b(lx,ly,lz,w,h,d,c,o={}){if(ly===0&&o.solid!==false&&!o.glow&&!o.full&&w>=4.5&&d>=4.5&&h>=3)return this.hb(lx,lz,w,h,d,c,o);return this.add(G.box,lx,ly+h/2,lz,w,h,d,c,o)}
@@ -881,7 +886,7 @@ function giantGear(x,y,z,ry,r,s){const gg=new THREE.Group(),gm=new THREE.MeshLam
   gg.add(new THREE.Mesh(new THREE.TorusGeometry(r,r*.11,6,28),gm));const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.2,r*.2,r*.22,12),gd);hub.rotation.x=PI/2;gg.add(hub);
   for(let i=0;i<6;i++){const sp=new THREE.Mesh(new THREE.BoxGeometry(r*.09,r*1.9,r*.08),gd);sp.rotation.z=i*PI/6;gg.add(sp)}
   for(let i=0;i<18;i++){const t=new THREE.Mesh(new THREE.BoxGeometry(r*.2,r*.2,r*.15),gm),a=i/18*PI*2;t.position.set(Math.cos(a)*r*1.13,Math.sin(a)*r*1.13,0);t.rotation.z=a;gg.add(t)}
-  gg.position.set(x,y,z);gg.rotation.y=ry;scene.add(gg);GEARS.push({g:gg,s});return gg}
+  gg.position.set(x,y,z);gg.rotation.y=ry;scene.add(gg);GEARS.push({g:gg,s});colM(G.box,mk(x,y,z,0,ry,0,r*2.3,r*2.3,Math.max(.6,r*.3)));return gg}
 function airship(x,y,z,ry,s,c){const ship=new THREE.Group(),sm=new THREE.MeshLambertMaterial({color:c||0xe6d6b8}),sd=new THREE.MeshLambertMaterial({color:0x7a4a28}),sr=new THREE.MeshLambertMaterial({color:0xb83226});
   const env=new THREE.Mesh(new THREE.SphereGeometry(1,22,12),sm);env.scale.set(17,5.4,5.4);ship.add(env);
   for(const x0 of [-11,-5,1,7,12]){const r=new THREE.Mesh(new THREE.TorusGeometry(1,.05,4,22),sd),k=Math.sqrt(Math.max(0,1-(x0/17)**2));r.scale.setScalar(5.46*k);r.rotation.y=PI/2;r.position.x=x0;ship.add(r)}
@@ -2946,7 +2951,7 @@ function hud(dt){
   if(DROP.mode)dropHud();
   {const s=curW();$('an').textContent=reload>0?'…':s?s.mag:'–'}{const hb=$('healBar');hb.classList.toggle('on',healT>0);if(healT>0){$('healF').style.width=(100*(1-healT/(HEAL[healItem].t*(CHAR==='vita'?.6:1))))+'%';$('healTx').textContent='Usando '+({sering:'seringa',kit:'kit médico',cel:'célula de escudo',bat:'bateria de escudo'})[healItem]}}{const lb=P.canClimb&&!P.climb&&!P.hop&&S.climbMode==='trad'&&P.canClimb!=='hop'?(P.canClimb==='climb'?'ESCALAR':'SALTAR'):'PULAR';const bj=$('bJump');if(bj.textContent!==lb)bj.textContent=lb}
   const hd=((Math.atan2(Math.sin(camYaw),-Math.cos(camYaw))*180/PI)+360)%360;$('heading').textContent=HEADS[Math.round(hd/45)%8]+' · '+Math.round(hd)+'°';
-  let loc='';for(const l of (P.x>1500?FLOCS:LOCS))if(Math.hypot(P.x-l.x,P.z-l.z)<l.r){loc=l.n;break}
+  let loc='';{const fr=P.x>1500,ox=fr?FR.x:0,oz=fr?FR.z:0;for(const l of (fr?FLOCS:LOCS))if(Math.hypot(P.x-ox-l.x,P.z-oz-l.z)<l.r){loc=l.n;break}}
   $('place').textContent=loc||'Área aberta';
   if(loc&&loc!==lastLoc&&!DROP.mode){const tt=$('toast');tt.textContent=loc;tt.className='hud on';toastT=2.5}
   lastLoc=loc;if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').className='hud'}
@@ -2973,6 +2978,8 @@ function drawMap(){
   const mapTap=e=>{const r=$('mapc').getBoundingClientRect(),v=mapV(),x=v.cx+((e.clientX-r.left)/r.width-.5)*v.W,z=v.cz+((e.clientY-r.top)/r.height-.5)*v.W;
     if(DROP.mode){if(H(x,z)>0){setMark(x,z);setTimeout(closeMap,250)}return}
     if(MAPMODE==='go'){if(MARK.on&&Math.hypot(MARK.x-x,MARK.z-z)<v.W*.02){clearMark();return}setMark(x,z);pingNet('go',x,H(x,z),z)}else addPing(MAPMODE,x,groundAt(x,z,H(x,z)+60)+.2,z,true);updMapPings();setTimeout(closeMap,300)};
+  for(const l of FLOCS){const lx=l.lx??l.x,lz=l.lz??l.z,b=document.createElement('button');b.className='loc floc';b.textContent=l.n;b.style.left=(lx/((FR.R+140)*2)+.5)*100+'%';b.style.top=(lz/((FR.R+140)*2)+.5)*100+'%';
+    b.addEventListener('click',e=>{e.stopPropagation();setMark(FR.x+lx,FR.z+lz);closeMap()});mb.appendChild(b)}
   $('mapc').addEventListener('click',mapTap);$('mapf').addEventListener('click',mapTap);
   for(const b of document.querySelectorAll('#mapMode button'))b.addEventListener('click',e=>{e.stopPropagation();MAPMODE=b.dataset.mm;for(const o of document.querySelectorAll('#mapMode button'))o.classList.toggle('on',o===b)});
   mapDrawn=true;
@@ -3480,7 +3487,9 @@ const ITR={hi:null,lo:null},INDOOR={t:0,on:false};
 const MM={t:0};
 function mmSrc(){if(FR.on){if(!MM.fr){const N=420,W=(FR.R+140)*2,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),img=g.createImageData(N,N);
       for(let py=0;py<N;py++)for(let px=0;px<N;px++){const x=FR.x+(px/N-.5)*W,z=FR.z+(py/N-.5)*W,h=H(x,z),i=(py*N+px)*4;let col;if(h<0)col=[.12,.55,.5];else{col=groundCol(x,z,h);const sh=clamp(.8+(H(x-3,z-3)-h)*-.12,.6,1.15);col=col.map(v=>v*sh)}img.data[i]=col[0]*255;img.data[i+1]=col[1]*255;img.data[i+2]=col[2]*255;img.data[i+3]=255}
-      g.putImageData(img,0,0);MM.fr={c,W,cx:FR.x,cz:FR.z,N}}return MM.fr}
+      g.putImageData(img,0,0);const P2=(x,z)=>[(x/W+.5)*N,(z/W+.5)*N];g.lineCap='round';g.lineJoin='round';
+      for(const [lw,col] of [[N*9/W+2,'#2a2a2e'],[N*7/W,'#7d7a74']]){g.lineWidth=lw;g.strokeStyle=col;g.beginPath();for(const r of FROAD){r.forEach((p,i)=>{const q=P2(p[0],p[1]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])})}g.stroke()}
+      MM.fr={c,W,cx:FR.x,cz:FR.z,N}}return MM.fr}
   if(!mapDrawn)drawMap();return MM.il||(MM.il={c:$('mapc'),W:MAPW,cx:0,cz:0,N:$('mapc').width})}
 // ---------- marcações (1 toque = verde/ir · 2+ toques = vermelho/inimigo · mapa: item amarelo) ----------
 const PINGS=[],PCOL={go:'#21c45a',enemy:'#e01c1c',item:'#e0b020'},PHEX={go:0x2bff6a,enemy:0xff2020,item:0xffc21a},PTXT={go:'IR',enemy:'INIMIGO',item:'ITEM'},PING={taps:0,tm:0},_pgv=new V3(),_pgr=new THREE.Raycaster();
@@ -3520,8 +3529,11 @@ function dmgDirShow(x,z){if(x==null||!isFinite(x))return;let d=DDIR.find(o=>o.t>
 function dmgDirTick(dt){if(!DDIR.length)return;_ddq.copy(camera.quaternion).invert();for(const d of DDIR){if(!(d.t>0)){if(d.e.style.opacity!=='0')d.e.style.opacity='0';continue}d.t-=dt;
   _ddv.set(d.x-camera.position.x,0,d.z-camera.position.z).applyQuaternion(_ddq);const a=Math.atan2(_ddv.x,-_ddv.z);d.e.style.transform='rotate('+(a*180/PI).toFixed(1)+'deg)';d.e.style.opacity=Math.min(1,d.t/.5).toFixed(2)}}
 function loadIslandTrees(){if(!THREE.GLTFLoader||!ITREE.length)return;const L=new THREE.GLTFLoader(),one=g=>{let m=null;g.scene.traverse(o=>{if(o.isMesh&&!m)m=o});return m};
-  Promise.all(['fs/Arvore.json','fs/Arvore_lo.json'].map(u=>new Promise((ok,er)=>L.load(u,ok,undefined,er)))).then(([g,gl])=>{const a=one(g),b=one(gl),mat=a.material;mat.vertexColors=true;mat.metalness=0;mat.roughness=.85;mat.side=THREE.DoubleSide;mat.needsUpdate=true;
-    const n=ITREE.length;for(const [k,geo,sh] of [['hi',a.geometry,true],['lo',b.geometry,false]]){const im=new THREE.InstancedMesh(geo,mat,n);im.frustumCulled=false;im.count=0;im.castShadow=sh;im.receiveShadow=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(im);ITR[k]=im}
+  Promise.all(['fs/Arvore.json','fs/Arvore_lo.json'].map(u=>new Promise((ok,er)=>L.load(u,ok,undefined,er)))).then(([g,gl])=>{const a=one(g),b=one(gl);
+    // cada nível com o seu material (Lambert, como o resto do mapa) e a cor de cada árvore já criada antes do 1º desenho: no celular o material
+    // dividido ficava compilado para um nível e o outro saía preto (cor da instância vazia)
+    const n=ITREE.length,wh=new THREE.Color(1,1,1);for(const [k,geo,sh] of [['hi',a.geometry,true],['lo',b.geometry,false]]){const mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+      const im=new THREE.InstancedMesh(geo,mat,n);for(let i=0;i<n;i++)im.setColorAt(i,wh);im.frustumCulled=false;im.count=0;im.castShadow=sh;im.receiveShadow=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(im);ITR[k]=im}
     const c=new THREE.Color();for(const t of ITREE){_fe.set(0,t.ry,0);_fq.setFromEuler(_fe);t.mt=new THREE.Matrix4().compose(_fp.set(t.x,t.y,t.z),_fq,_fs.setScalar(t.sc));t.col=t.snow?new THREE.Color(.78,.9,.95):new THREE.Color(1,1,1).multiplyScalar(.9+Math.random()*.15)}
     ITR.on=true}).catch(e=>console.warn('árvores',e))}
 function islandTreesLod(){if(!ITR.on)return;camera.updateMatrixWorld();_frM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_frF.setFromProjectionMatrix(_frM);
