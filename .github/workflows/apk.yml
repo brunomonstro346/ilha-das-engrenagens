@@ -32,7 +32,9 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
+      # o Android SDK já vem instalado na máquina do GitHub (ANDROID_HOME)
+      - name: Conferir Android SDK
+        run: echo "$ANDROID_HOME" && ls "$ANDROID_HOME/build-tools" | tail -3
 
       - name: Versão do jogo
         id: v
