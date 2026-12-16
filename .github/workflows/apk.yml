@@ -85,8 +85,11 @@ jobs:
           cd ../app/android
           chmod +x gradlew
           set -o pipefail
-          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
-          find app/build/outputs -name '*.apk' | tee -a "$GITHUB_WORKSPACE/build.log"
+          exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
+          set -x
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          find app/build/outputs -name '*.apk'
+          ls -la ~/cyberkey; ls "$ANDROID_HOME/build-tools"
           UNS=$(find app/build/outputs -name '*release*.apk' | head -1)
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
           OUT="$GITHUB_WORKSPACE/CyberChase-v${{ steps.v.outputs.ver }}.apk"
