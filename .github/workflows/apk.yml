@@ -95,7 +95,7 @@ jobs:
           OUT="$GITHUB_WORKSPACE/CyberChase-v${{ steps.v.outputs.ver }}.apk"
           "$ANDROID_HOME/build-tools/$BT/zipalign" -f -p 4 "$UNS" aligned.apk
           "$ANDROID_HOME/build-tools/$BT/apksigner" sign --ks ~/cyberkey/cyber.keystore \
-            --ks-key-alias cyber --ks-pass file:$HOME/cyberkey/pass --key-pass file:$HOME/cyberkey/pass --out "$OUT" aligned.apk
+            --ks-key-alias cyber --ks-pass file:$HOME/cyberkey/pass --out "$OUT" aligned.apk
           "$ANDROID_HOME/build-tools/$BT/apksigner" verify "$OUT"
           ls -la "$OUT"
 
