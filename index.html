@@ -305,8 +305,8 @@ body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:non
 #mapMode button[data-mm=go].on{background:#1f8a3fcc;border-color:#3dff7a}#mapMode button[data-mm=enemy].on{background:#a01818cc;border-color:#ff3a3a}#mapMode button[data-mm=item].on{background:#8a6a10cc;border-color:#ffd24a}body.dropping #mapMode,#mapv.drop #mapMode{display:none}
 #mapPg{position:absolute;inset:0;pointer-events:none}#mapPg i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;transform:rotate(45deg);border:2px solid #fff;box-shadow:0 0 6px #000}
 #pings{position:fixed;inset:0;pointer-events:none;z-index:3}#pings .pg{position:absolute;left:0;top:0;transform:translate(-50%,-100%);text-align:center;font:800 12px 'Chakra Petch',sans-serif;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}
-#pings .pg b{display:block;margin:0 auto 2px;width:22px;height:22px;border:2.5px solid #fff;transform:rotate(45deg);box-shadow:0 0 8px #000a}#pings .pg.go b{background:#21c45acc}#pings .pg.enemy b{background:#e01c1ccc}#pings .pg.item b{background:#e0b020cc}
-#pings .pg.enemy{color:#ffb3b3}#pings .pg.go{color:#bfffd2}#pings .pg.item{color:#ffeaa8}
+#pings .pg b{display:block;margin:0 auto 2px;width:22px;height:22px;border:2.5px solid #fff;transform:rotate(45deg);box-shadow:0 0 8px #000a}#pings .pg.pk-go b{background:#21c45acc}#pings .pg.pk-enemy b{background:#e01c1ccc}#pings .pg.pk-item b{background:#e0b020cc}
+#pings .pg.pk-enemy{color:#ffb3b3}#pings .pg.pk-go{color:#bfffd2}#pings .pg.pk-item{color:#ffeaa8}
 #bPing{width:48px;height:48px;right:calc(max(14px,env(safe-area-inset-right)) + 236px);top:44px;font-size:9px;line-height:1.1;border-color:#3dff7a}#bPing svg{width:22px;height:22px;display:block;margin:0 auto}
 #mmap{cursor:pointer}
 #mapbox{position:relative;width:min(92vw,86vh);aspect-ratio:1;border:2px solid var(--br);border-radius:8px;overflow:hidden;background:#1a6f5f}
@@ -404,7 +404,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 104</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 105</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2901,8 +2901,8 @@ function step(dt){
       if(P.swim){if(!P.hol){P.hol=true;$('bHolster').textContent='SACAR'}aiming=false;if(P.crouch)setCrouch(false)}
       if(P.sprint&&mag<.08){P.sprint=false;$('bSprint').classList.remove('lock')}
       if(S.autoRun!=='off'&&!P.crouch&&!aiming&&mag>.08){P.arT=mag>.93?(P.arT||0)+dt:0;if(!P.sprint&&(S.autoRun==='sempre'||P.arT>.45)){P.sprint=true;$('bSprint').classList.add('lock')}}if(P.crouch&&P.sprint)setCrouch(false);
-      let spd=mag>.08?((mag>.62||P.sprint)?(P.hol&&(EMB.hT||0)>.9?7.8:7.3):2.3+mag*1.5):0;
-      if(S.moveStyle!=='livre'&&mag>.08){const lat=Math.abs(ix)/(Math.hypot(ix,iy)||1);if(iy<.35)spd=Math.min(spd,2.2);else spd*=1-.25*lat}if(aiming)spd=Math.min(spd,2.6);if(P.crouch)spd=Math.min(spd,mag>.62?2.6:1.8);if(P.swim){spd=mag>.08?(mag>.62||P.sprint?4.4:2.8):0;if(P.speed>1&&Math.random()<dt*10)emit('dust',P.x+Math.sin(P.face)*.8,-.05,P.z+Math.cos(P.face)*.8)}else if(P.y<-.4&&H(P.x,P.z)<-.6){spd*=.55;if(P.speed>1&&Math.random()<.3)emit('dust',P.x,-.05,P.z)}if(iy<-.5&&Math.abs(ix)<.75)spd=Math.min(spd,4.2);
+      let spd=mag>.08?((mag>.62||P.sprint)?(P.hol&&(EMB.hT||0)>.9?8.3:7.7):3.2+mag*2.2):0;
+      if(S.moveStyle!=='livre'&&mag>.08){const lat=Math.abs(ix)/(Math.hypot(ix,iy)||1);if(iy<.35)spd=Math.min(spd,3.1);else spd*=1-.2*lat}if(aiming)spd=Math.min(spd,3.4);if(P.crouch)spd=Math.min(spd,mag>.62?3.1:2.2);if(P.swim){spd=mag>.08?(mag>.62||P.sprint?4.4:2.8):0;if(P.speed>1&&Math.random()<dt*10)emit('dust',P.x+Math.sin(P.face)*.8,-.05,P.z+Math.cos(P.face)*.8)}else if(P.y<-.4&&H(P.x,P.z)<-.6){spd*=.55;if(P.speed>1&&Math.random()<.3)emit('dust',P.x,-.05,P.z)}if(iy<-.5&&Math.abs(ix)<.75)spd=Math.min(spd,4.2);
       if(CHAR==='kai'&&KAI.eye>0)spd*=1.15;const acc=(spd>0?38:30)*dt;P.vx+=clamp(wx*spd-P.vx,-acc,acc);P.vz+=clamp(wz*spd-P.vz,-acc,acc);
       const crM=P.crouch&&mag>.08&&!aiming&&P.aimT<=0&&!firing;
       if(P.crouch&&!P.car&&!P.swim)P.face=turnTo(P.face,camYaw,dt*12)
@@ -3540,7 +3540,7 @@ function netPing(p){if(!p||p.tm!==NET.myTeam||!PCOL[p.k])return;addPing(p.k,p.x+
 function addPing(k,x,y,z,mine,who){let P_;if(k==='go'&&mine)P_=PINGS.find(o=>o.k==='go'&&o.mine&&o.t>0);
   if(!P_){P_=PINGS.find(o=>!(o.t>0));if(!P_){if(PINGS.length>=8){P_=PINGS.reduce((a,b)=>a.t<b.t?a:b)}else{const e=document.createElement('div');e.innerHTML='<b></b><span></span>';$('pings').appendChild(e);
       const beam=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,7,8,1,true),new THREE.MeshBasicMaterial({transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));scene.add(beam);P_={e,beam};PINGS.push(P_)}}}
-  Object.assign(P_,{k,x,y,z,t:5,mine:!!mine,who:who||''});P_.e.className='pg '+k;P_.beam.material.color.setHex(PHEX[k]);P_.beam.position.set(x,y+3.5,z);P_.beam.visible=true;
+  Object.assign(P_,{k,x,y,z,t:5,mine:!!mine,who:who||''});P_.e.className='pg pk-'+k;P_.beam.material.color.setHex(PHEX[k]);P_.beam.position.set(x,y+3.5,z);P_.beam.visible=true;
   play('click',.7,k==='enemy'?.8:k==='item'?1.2:1.5,()=>sfx(k==='enemy'?520:k==='item'?1300:980,.09,.25));if(k==='enemy'&&mine){setTimeout(()=>sfx(520,.07,.2),110)}
   if(mine&&k!=='go')pingNet(k,x,y,z);else if(mine)pingNet(k,x,y,z);MM.t=0;updMapPings()}
 function updMapPings(){const c=$('mapPg');if(!c||!$('mapv').classList.contains('on'))return;c.innerHTML='';for(const p of PINGS){if(!(p.t>0))continue;const q=w2m(p.x,p.z),i=document.createElement('i');i.style.left=q[0]+'%';i.style.top=q[1]+'%';i.style.background=PCOL[p.k];c.appendChild(i)}}
