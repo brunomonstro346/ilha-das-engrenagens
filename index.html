@@ -407,7 +407,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 117</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 118</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2350,8 +2350,7 @@ const JPS=[{n:'PADRÃO DA ASH',d:'Amarelo e preto, o clássico',b:0xf2b80f,s:0x2
 function jpStyle(){const i=(PROF&&PROF.jp)|0;return JPS[i]||JPS[0]}
 function jetPress(){if(!running||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead)return;const bj=$('bJet');bj.classList.add('down');setTimeout(()=>bj.classList.remove('down'),160);
   if(P.fuel<20){sfx(160,.08,.15);toastMsg('Jetpack sem carga');return}
-  const al=P.y-Math.max(H(P.x,P.z),-1.15),room=Math.max(0,JET_MAX-al);if(room<.6){sfx(160,.08,.15);toastMsg('Altura máxima do jetpack');return}
-  if(P.ground){P.ground=false;P.y+=.05}P.vy=Math.min(15.5,Math.sqrt(2*20*room)+1);P.vx*=.12;P.vz*=.12;P.fuel=Math.max(0,P.fuel-25);JET.up=.5;JET.burst=.45;JET.arcT=1.6;P.jetIdle=0;EMB.kick=1;
+  if(P.ground){P.ground=false;P.y+=.05}P.vy=Math.max(P.vy,0)*.35+14.5;P.vx*=.12;P.vz*=.12;P.fuel=Math.max(0,P.fuel-25);JET.up=.5;JET.burst=.45;JET.arcT=1.6;P.jetIdle=0;EMB.kick=1;
   if(!SND.buf.jet)sfx(900,.18,.22);for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<10;i++)emit('jet',_v1.x,_v1.y,_v1.z)}}
 // ================= HABILIDADES DA ASH =================
 // Passiva  Carga Instantânea: abate recarrega todo o jetpack.
