@@ -407,7 +407,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 115</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 116</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -1742,8 +1742,8 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
   // arma guardada: fica presa nas costas, na diagonal (cano para cima no ombro direito), encostada no corpo
   // duas armas nas costas, lado a lado (arma do slot 1 à esquerda, slot 2 à direita), quase em pé, rentes ao corpo
   const backPose=(sd,oo,oq)=>{(b.Spine1||b.Spine2).getWorldPosition(_hp);const bd=(BACKD[CHAR]||.14)+.035;
-    const Db=_he.copy(U).addScaledVector(R,sd*.13).addScaledVector(F,.1).normalize().clone();
-    const gB=_hk.copy(_hp).addScaledVector(F,-bd).addScaledVector(R,sd*.1).addScaledVector(U,-.12).clone();gunPose(Db,R,gB,oo,oq)};
+    const Db=_he.copy(U).multiplyScalar(-1).addScaledVector(F,-.42).addScaledVector(R,sd*.1).normalize().clone();
+    const gB=_hk.copy(_hp).addScaledVector(F,-bd).addScaledVector(R,sd*.11).addScaledVector(U,0).clone();gunPose(Db,R,gB,oo,oq)};
   const up=Math.min(1,hT*1.6);if(up>.01){backPose(INV.cur===0?-1:1,GP.o2,GP.q2);const k=up*up*(3-2*up);GP.o.lerp(GP.o2,k);GP.q.slerp(GP.q2,k)}
   if(gun2.parent!==gun.parent&&gun.parent)gun.parent.add(gun2);
   if(gun2.visible){backPose(INV.cur===0?1:-1,GP.o3,GP.q3);_hm.compose(GP.o3,GP.q3,_hs);_hm2.copy(gun2.parent.matrixWorld).invert().multiply(_hm);_hm2.decompose(gun2.position,gun2.quaternion,_hz);gun2.updateMatrixWorld(true)}
@@ -2239,7 +2239,8 @@ function take(it,idx,auto){if(idx==null)idx=LOOT.indexOf(it);if(idx<0)return;
   else if(it.type==='mochila'){if(it.lv<=bagLv()){toastMsg('Você já tem uma mochila igual ou melhor');return}const old=bagLv();if(old)spawnItem({type:'mochila',lv:old},P.x+Math.sin(P.face+1.6)*.9,P.z+Math.cos(P.face+1.6)*.9);INV.mochila=it.lv;toastMsg('Mochila '+MOCH_N[it.lv]+' · munição até '+ammoMax()+' · curas e granadas a mais')}
   else if(it.type==='pente'){const Q=PENTE[it.id];INV.pente=INV.pente||{leve:0,pesada:0};if((INV.pente[Q.am]|0)>=Q.lv){toastMsg('Você já tem um pente igual ou melhor');return}INV.pente[Q.am]=Q.lv;toastMsg(Q.n+' · '+Q.d)}
   else if(it.type==='granada'){if((INV.gren||0)>=grenMax()){toastMsg('Máximo de '+grenMax()+' granadas');return}INV.gren=(INV.gren||0)+1;toastMsg('Granada · '+INV.gren)}
-  else if(it.type==='mira'){INV.optBag[it.lv]=(INV.optBag[it.lv]||0)+1;const s=curW();if(s&&!s.opt){setOpt(it.lv);toastMsg('Mira '+it.lv+'x encaixada')}else{syncOptics();toastMsg('Mira '+it.lv+'x guardada na mochila')}}
+  else if(it.type==='mira'){const s=curW();if(s){const old=s.opt|0;s.opt=it.lv;S.optic=optZ(it.lv);updOptic();syncOptics();if(old>0){const a=P.face+PI+(Math.random()-.5),x=P.x+Math.sin(a)*1.1,z=P.z+Math.cos(a)*1.1;spawnItem({type:'mira',lv:old,nod:now+6000},x,z,groundAt(x,z,P.y+.6))}
+    toastMsg('Mira '+it.lv+'x encaixada'+(old>0?' · a '+old+'x caiu no chão':''))}else{INV.optBag[it.lv]=(INV.optBag[it.lv]||0)+1;syncOptics();toastMsg('Mira '+it.lv+'x guardada na mochila')}}
   lootGrp.remove(it.m);LOOT.splice(idx,1);play('pickup',.7,1,()=>sfx(1400,.06,.15));updInvHud()}
 function toastMsg(t){const tt=$('toast');tt.textContent=t;tt.className='hud on';toastT=1.8}
 // curas
@@ -2782,7 +2783,7 @@ function opticSVG(n,c){const W=innerWidth,Hh=innerHeight,cx=W/2,cy=Hh/2,R0=Math.
 const SIGHTS={holo3d:'Holográfica 3D',ponto3d:'Ponto vermelho 3D',luneta3d:'Luneta 3D',longa3d:'Luneta longa 3D',ferro:'Mira de ferro',reflex:'Reflex compacta',tatica:'Holográfica tática',circular:'Óptica circular',modular:'Circular modular',longa:'Longo alcance'};
 const SIGHT_DEF={0:'ferro',1:'holo3d',2:'ponto3d',3:'luneta3d',4:'longa3d'};
 // miras com modelo 3D (Meshy). Enquanto carregam, usa a mira simples parecida (fb)
-const SIGHT3D={holo3d:{f:'mira1x.glb?v=1',s:.032,fb:'tatica',fp:1},ponto3d:{f:'mira2x.glb?v=1',s:.075,fb:'reflex'},luneta3d:{f:'mira3x.glb?v=1',s:.085,fb:'circular',ry:PI/2},longa3d:{f:'mira4x.glb?v=1',s:.105,fb:'modular',ry:-PI/2}},SMDL={},SB=d=>SIGHT3D[d]?SIGHT3D[d].fb:d;
+const SIGHT3D={holo3d:{f:'mira1x.glb?v=1',s:.032,fb:'tatica',fp:1},ponto3d:{f:'mira2x.glb?v=1',s:.075,fb:'reflex',fp:1},luneta3d:{f:'mira3x.glb?v=1',s:.085,fb:'circular',ry:PI/2},longa3d:{f:'mira4x.glb?v=1',s:.105,fb:'modular',ry:-PI/2}},SMDL={},SB=d=>SIGHT3D[d]?SIGHT3D[d].fb:d;
 function loadSight3D(){if(!THREE.GLTFLoader)return;for(const [d,M] of Object.entries(SIGHT3D))new THREE.GLTFLoader().load(M.f,gl=>{const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.castShadow=true;const mt=o.material;if(mt&&mt.map){mt.map.encoding=THREE.LinearEncoding;mt.needsUpdate=true}if(mt&&mt.transparent)mt.depthWrite=false}});
   const bb=new THREE.Box3().setFromObject(m);m.scale.setScalar(M.s);m.position.y=-bb.min.y*M.s;if(M.ry)m.rotation.y=M.ry;SMDL[d]=m;
   scene.traverse(o=>{if(o.name==='sight'&&o.userData.s3d===d){for(const c of [...o.children])o.remove(c);o.add(m.clone());o.userData.s3d=null}});try{applySight()}catch(e){}},undefined,e=>console.warn('mira 3D',d,e))}
