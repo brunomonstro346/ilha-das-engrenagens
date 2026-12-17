@@ -230,6 +230,11 @@ body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:non
 #recDone>div{background:#1c2026;border:1px solid #ff6b5a;border-radius:14px;padding:16px 18px;max-width:440px;text-align:center}#recDone video{width:100%;max-height:42vh;border-radius:8px;background:#000;margin:8px 0}
 #recDone a,#recDone button{display:inline-block;margin:4px;padding:9px 14px;border-radius:9px;border:0;font:700 13px 'Chakra Petch',sans-serif;background:#ffd27a;color:#111;text-decoration:none}#recDone button.g{background:#3a3f47;color:#fff}#bBag{left:calc(max(12px,env(safe-area-inset-left)) + 318px)}
 #login{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:radial-gradient(circle at 30% 20%,#2a1a10f2,#0b0d12f8 70%);font-family:'Chakra Petch',sans-serif;color:#fff;overflow:auto;padding:10px}
+#gate{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:radial-gradient(circle at 30% 20%,#1c1030f5,#07080cfa 70%);font-family:'Chakra Petch',sans-serif;color:#fff;overflow:auto;padding:10px}#gate.on{display:grid}
+#gate .lgCard{max-width:380px}#gtKey{width:100%;font:700 22px 'Chakra Petch',monospace;letter-spacing:3px;text-align:center;padding:10px;border-radius:10px;border:2px solid #ff4fb0;background:#0008;color:#fff;margin:8px 0}
+#gate .gtF{display:none}#gate .gtF.on{display:block}#gate input.gtI{width:100%;padding:9px;margin:4px 0;border-radius:8px;border:1px solid #fff4;background:#0007;color:#fff;font:14px 'Chakra Petch'}
+#gate textarea{width:100%;height:70px;border-radius:8px;background:#0007;color:#fff;border:1px solid #fff4;font:11px monospace}#gtMsg{min-height:18px;color:#ffb3d9;font-size:13px;margin:6px 0 0}
+#gate .gtLinks{display:flex;gap:6px;margin-top:10px}#gate .gtLinks button{flex:1;font-size:11px;padding:7px 4px}
 #prog{position:fixed;inset:0;z-index:45;display:none;place-items:center;background:#0b0d12f2;font-family:'Chakra Petch',sans-serif;color:#fff;padding:10px;overflow:auto}#prog.on{display:grid}
 #pgTx{width:100%;height:110px;box-sizing:border-box;border-radius:8px;border:1.5px solid #ffb12a66;background:#0d0a08;color:#ffd9a0;font:11px monospace;padding:6px;resize:none;word-break:break-all}
 #pgInfo{font-size:13px;margin:6px 0;color:#9fffb8;text-align:center;min-height:16px}.pgB{display:flex;gap:8px}.pgB>*{flex:1}#pgMsg{min-height:16px;font-size:12px;color:#ffb0a0;text-align:center;margin:6px 0 0}
@@ -412,7 +417,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 121</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 122</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -443,6 +448,12 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 @media (max-height:420px){#lbChat{display:none}#lbSquad .sl img{width:28px;height:28px}#lbSquad{gap:4px;top:70px}}
 </style>
 <div id="dropUI"><div id="bDrop" role="button" aria-label="Saltar da nave">SALTAR</div><div id="bMark" role="button">MARCAR POUSO</div><div id="mkLbl" class="dlbl mkl"><b>SEU POUSO</b><span></span></div><div id="dInfo"></div><div id="dBar"><div id="dMark"><span id="dAlt"></span></div></div><div id="dSpd"><div id="dSpM"><span id="dSpV"></span></div></div><div id="bDive" role="button">⇊<small>MERGULHAR</small></div><div id="bBoostJ" role="button">⇈<small>IMPULSO <b id="bjN">3</b></small></div></div>
+<div id="gate"><div class="lgCard"><div class="lgT">CYBER CHASE</div><div class="lgS" id="gtSub">Acesso só com chave. Digite a sua chave de acesso.</div>
+  <div class="gtF on" data-g="chave"><input id="gtKey" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="00000-00000"><button class="lgGo" id="gtGo" style="width:100%">ENTRAR NO JOGO</button></div>
+  <div class="gtF" data-g="conta"><input class="gtI" id="gtE" type="email" placeholder="E-mail da sua conta" autocomplete="email"><input class="gtI" id="gtP" type="password" placeholder="Senha" autocomplete="current-password"><button class="lgGo" id="gtGo2" style="width:100%">ENTRAR COM A CONTA</button></div>
+  <div class="gtF" data-g="cod"><textarea id="gtCod" spellcheck="false" autocapitalize="off" placeholder="Cole aqui o código CC1:...:FIM"></textarea><button class="lgGo" id="gtGo3" style="width:100%">USAR CÓDIGO</button></div>
+  <p id="gtMsg"></p>
+  <div class="gtLinks"><button class="lgAlt" data-gt="chave">TENHO CHAVE</button><button class="lgAlt" data-gt="conta">JÁ TENHO CONTA</button><button class="lgAlt" data-gt="cod">CÓDIGO DE PROGRESSO</button></div></div></div>
 <div id="prog"><div class="lgCard"><div class="lgT" id="pgT">PROGRESSO</div><div class="lgS" id="pgS"></div>
   <textarea id="pgTx" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
   <div id="pgInfo"></div><div class="pgB"><button class="lgGo" id="pgGo">COPIAR</button><button class="lgAlt" id="pgAlt">COMPARTILHAR</button></div>
@@ -3249,7 +3260,7 @@ const ACC={get(){try{return JSON.parse(localStorage.getItem('ilha_conta')||'null
 function lgTab(t){document.querySelectorAll('#login .lgTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('#login .lgF').forEach(f=>f.classList.toggle('on',f.dataset.f===t));$('lgMsg').textContent='';document.querySelector('#login .lgTabs').style.display=t==='eu'?'none':''}
 function loginOpen(back){const a=ACC.get();$('login').classList.add('on');$('login').classList.toggle('back',!!back&&!!a);
   if(a&&back){lgTab('eu');$('lgMeN').textContent=a.nick;$('lgMeT').textContent=a.tipo==='conta'?'Conta: '+a.email:'Convidado neste aparelho';$('lgOut').textContent=a.tipo==='conta'?'SAIR DA CONTA':'ENTRAR OU CRIAR CONTA';$('lgN4').value=''}else lgTab('criar')}
-function loginDone(a){ACC.set(a);PROF.name=a.nick;saveProf();$('login').classList.remove('on');try{renderLobby()}catch(e){}try{toastMsg('Olá, '+a.nick+'!')}catch(e){}}
+function loginDone(a){ACC.set(a);try{const g=GATE.get();if(g&&a.tipo==='conta'&&a.tok)ccRpc('cc_vincular',{p_aparelho:g.disp},a.tok).then(r=>{if(r==='ok'){g.lig=1;GATE.set(g)}})}catch(e){}PROF.name=a.nick;saveProf();$('login').classList.remove('on');try{renderLobby()}catch(e){}try{toastMsg('Olá, '+a.nick+'!')}catch(e){}}
 const cleanNick=n=>(n||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,14);
 async function sbAuth(path,body,tok){const r=await fetch(NET.cfg.url+'/auth/v1/'+path,{method:tok?'PUT':'POST',headers:{'apikey':NET.cfg.key,'Content-Type':'application/json',...(tok?{'Authorization':'Bearer '+tok}:{})},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||('erro '+r.status));return j}
@@ -3264,7 +3275,34 @@ $('lgGo4').onclick=async()=>{const a=ACC.get();const n=cleanNick($('lgN4').value
 $('lgOut').onclick=()=>{try{localStorage.removeItem('ilha_conta')}catch(e){}$('login').classList.remove('back');lgTab('entrar');$('lgSub').textContent='Entre, crie uma conta ou jogue como convidado'};
 $('lgX').onclick=()=>$('login').classList.remove('on');
 document.querySelectorAll('#login .lgTabs button').forEach(b=>b.onclick=()=>lgTab(b.dataset.t));
-if(!ACC.get())loginOpen(false);else{const a=ACC.get();if(a.nick&&PROF.name!==a.nick){PROF.name=a.nick;saveProf()}}
+// ---------- acesso por chave (validado no servidor) ----------
+const GATE={ok:false,get(){try{return JSON.parse(localStorage.getItem('ilha_acesso')||'null')}catch(e){return null}},set(v){try{localStorage.setItem('ilha_acesso',JSON.stringify(v))}catch(e){}},
+  disp(){let d=null;try{d=localStorage.getItem('cc_disp')}catch(e){}if(!d||d.length<16){const g=this.get();d=g&&g.disp||((crypto.randomUUID&&crypto.randomUUID())||(Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)));try{localStorage.setItem('cc_disp',d)}catch(e){}}return d}};
+async function ccRpc(fn,body,tok){let r;try{r=await fetch(NET.cfg.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':NET.cfg.key,'Content-Type':'application/json',...(tok?{'Authorization':'Bearer '+tok}:{})},body:JSON.stringify(body)})}catch(e){return 'rede'}
+  if(!r.ok)return r.status===404?'semservidor':'erro';const j=await r.json().catch(()=>null);return typeof j==='string'?j:'erro'}
+function gateTab(t){document.querySelectorAll('#gate .gtF').forEach(f=>f.classList.toggle('on',f.dataset.g===t));$('gtMsg').textContent='';
+  $('gtSub').textContent=t==='conta'?'Entre com a conta de e-mail que já tem acesso.':t==='cod'?'Cole o código de progresso copiado de um aparelho que já tem acesso.':'Acesso só com chave. Digite a sua chave de acesso.'}
+function gateLock(msg){GATE.ok=false;try{localStorage.removeItem('ilha_acesso')}catch(e){}try{if(running||ARN.match)toLobby()}catch(e){}try{$('login').classList.remove('on')}catch(e){}$('gate').classList.add('on');gateTab('chave');if(msg)$('gtMsg').textContent=msg}
+function gatePass(v){GATE.set(v);GATE.ok=true;$('gate').classList.remove('on');if(!ACC.get())loginOpen(false);else{const a=ACC.get();if(a.nick&&PROF.name!==a.nick){PROF.name=a.nick;saveProf()}}}
+const GT_ERR={invalida:'Chave não existe. Confira os números.',usada:'Essa chave já foi usada em outro aparelho.',bloqueada:'Essa chave foi bloqueada.',bloqueado:'Acesso bloqueado.',nao:'Esta conta não tem acesso ao jogo.',rede:'Sem internet. Na primeira vez precisa de internet para liberar.',semservidor:'O servidor de chaves ainda não foi configurado.',erro:'Não deu certo. Tente de novo.'};
+$('gtKey').oninput=()=>{let v=$('gtKey').value.replace(/\D/g,'').slice(0,10);$('gtKey').value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v};
+$('gtGo').onclick=async()=>{const k=$('gtKey').value.replace(/\D/g,'');if(k.length!==10){$('gtMsg').textContent='A chave tem 10 números.';return}$('gtMsg').textContent='Conferindo a chave…';
+  const d=GATE.disp(),r=await ccRpc('cc_resgatar',{p_chave:k,p_aparelho:d});if(r==='ok'){gatePass({t:'chave',k,disp:d});try{toastMsg('Acesso liberado!')}catch(e){}}else $('gtMsg').textContent=GT_ERR[r]||GT_ERR.erro};
+$('gtGo2').onclick=async()=>{const e=$('gtE').value.trim(),p=$('gtP').value;if(!e||!p){$('gtMsg').textContent='Preencha e-mail e senha.';return}$('gtMsg').textContent='Entrando…';
+  let j;try{j=await sbAuth('token?grant_type=password',{email:e,password:p})}catch(err){const m=String(err&&err.message||err);$('gtMsg').textContent=/Failed to fetch|NetworkError|Load failed/i.test(m)?GT_ERR.rede:/Invalid login/i.test(m)?'E-mail ou senha errados.':m;return}
+  const d=GATE.disp(),r=await ccRpc('cc_conta',{p_aparelho:d},j.access_token);if(r!=='ok'){$('gtMsg').textContent=GT_ERR[r]||GT_ERR.erro;return}
+  const u=j.user||{},nick=cleanNick(u.user_metadata&&u.user_metadata.nick)||e.split('@')[0].slice(0,14);ACC.set({tipo:'conta',nick,email:e,tok:j.access_token,ref:j.refresh_token});PROF.name=nick;saveProf();gatePass({t:'conta',disp:d})};
+$('gtGo3').onclick=async()=>{const o=progParse($('gtCod').value);const g=o&&o.ilha_acesso&&(()=>{try{return JSON.parse(o.ilha_acesso)}catch(e){return null}})();
+  if(!o){$('gtMsg').textContent='Não achei o código (precisa começar com CC1:).';return}if(!g||!g.disp){$('gtMsg').textContent='Esse código é de uma versão antiga. Abra o jogo no aparelho antigo, copie o progresso de novo e cole aqui.';return}
+  $('gtMsg').textContent='Conferindo…';const r=await ccRpc('cc_verificar',{p_aparelho:g.disp});if(r!=='ok'){$('gtMsg').textContent=GT_ERR[r]||GT_ERR.erro;return}
+  for(const k in o)if(/^ilha_/.test(k)&&k!=='ilha_nid')try{localStorage.setItem(k,o[k])}catch(e){}try{localStorage.setItem('cc_disp',g.disp)}catch(e){}$('gtMsg').textContent='Progresso recuperado! Abrindo…';setTimeout(()=>location.reload(),700)};
+document.querySelectorAll('#gate [data-gt]').forEach(b=>b.onclick=()=>gateTab(b.dataset.gt));
+async function gateCheck(){const g=GATE.get();if(!g)return;const a=ACC.get();const r=await ccRpc('cc_verificar',{p_aparelho:g.disp||GATE.disp(),p_antigo:g.t==='antigo',p_nick:a&&a.nick||null});
+  if(r==='bloqueado')gateLock('O acesso deste aparelho foi bloqueado.');else if(r==='nao')gateLock('Este aparelho não tem acesso. Digite uma chave.');
+  else if(r==='ok'&&a&&a.tipo==='conta'&&a.ref&&!g.lig){try{const t=await sbAuth('token?grant_type=refresh_token',{refresh_token:a.ref});a.tok=t.access_token;a.ref=t.refresh_token;ACC.set(a);if(await ccRpc('cc_vincular',{p_aparelho:g.disp},t.access_token)==='ok'){g.lig=1;GATE.set(g)}}catch(e){}}}
+function gateBoot(){let g=GATE.get();if(!g&&ACC.get()){g={t:'antigo',disp:GATE.disp()};GATE.set(g)}
+  if(g){if(!g.disp){g.disp=GATE.disp();GATE.set(g)}gatePass(g);setTimeout(gateCheck,1200);setInterval(()=>{if(!running)gateCheck()},10*60*1000)}else gateLock()}
+gateBoot();
 function addXp(v){PROF.xp+=v;while(PROF.xp>=PROF.lv*500){PROF.xp-=PROF.lv*500;PROF.lv++}saveProf()}
 
 // ---------- servidor (pronto para Supabase; sem configuração = só bots) ----------
@@ -4038,7 +4076,7 @@ function lobbyLife(t){const b=EMB.B;if(!b.Hips)return;const n=(a,f)=>Math.sin(t*
   const look=n(1,.21)*.28,lookUp=n(3,.17)*.06;if(b.Spine)rotM(b.Spine,BY,look*.25);if(b.Spine1)rotM(b.Spine1,BZ,n(5,.29)*.025);
   if(b.Neck)rotM(b.Neck,BY,look*.35);if(b.Head){rotM(b.Head,BY,look*.45);rotM(b.Head,BX,lookUp-.02)}
   if(b.Spine2)rotM(b.Spine2,BX,Math.sin(t*1.6)*.012);EMB.holder.updateMatrixWorld(true)}
-function lobbyPlay(){document.body.classList.remove('lobby');lobbySky(false);if(LBX.set)LBX.set.visible=false;if($('play').disabled){toastMsg('Ainda carregando…');return}const md=LOBBY.sel;
+function lobbyPlay(){if(!GATE.ok){gateLock();return}document.body.classList.remove('lobby');lobbySky(false);if(LBX.set)LBX.set.visible=false;if($('play').disabled){toastMsg('Ainda carregando…');return}const md=LOBBY.sel;
   if(MODES[md]&&PROF.friends&&NET.ready()){if(!EMB.ok){toastMsg('A personagem ainda está carregando');return}document.body.classList.add('lobby');lobbySky(true);if(LBX.set)LBX.set.visible=true;onlOpen(md);return}
   if(MODES[md]){if(!EMB.ok){toastMsg('A personagem ainda está carregando');return}LOBBY.on=false;ARN_FX.stage.visible=false;enterGame.drop=false;enterGame();startMatch(md);return}
   if((md==='front'||md==='br')&&PROF.friends&&NET.ready()){brQueue(md);return}
