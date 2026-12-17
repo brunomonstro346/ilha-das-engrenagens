@@ -407,7 +407,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 110</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 111</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2534,12 +2534,12 @@ function jetRelease(){P.jetHold=false}
 const JET_MAX=13;
 function jetPhys(dt){if(JET.up>0){JET.up-=dt;JET.arcT=1.2;P.vx*=Math.max(0,1-8*dt);P.vz*=Math.max(0,1-8*dt)}}
 // jetpacks feitos em 3D (Meshy/Tripo): carregados uma vez e usados por quem tiver o estilo
-const JPM={},JPM_F={rosa:'jp_rosa.glb'};
+const JPM={},JPM_F={rosa:'jp_rosa.glb?v=2'};
 function loadJpModels(){if(!THREE.GLTFLoader)return;for(const [k,f] of Object.entries(JPM_F))new THREE.GLTFLoader().load(f,gl=>{let m=null;gl.scene.traverse(o=>{if(o.isMesh&&!m)m=o});if(!m)return;
   JPM[k]={geo:m.geometry,mat:m.material};if(jpStyle().model===k)JET.st=-1},undefined,e=>console.warn('jetpack',k,e))}
 function buildJetpack(st,NZ){st=st||JPS[0];NZ=NZ||JET.noz;
-  if(st.model&&JPM[st.model]){const M=JPM[st.model],g=new THREE.Group(),m=new THREE.Mesh(M.geo,M.mat),S=.48;m.rotation.y=PI;m.scale.setScalar(S);m.position.set(0,-.22,-.146);g.add(m);
-    for(const x of [-.082,.082]){const e=new THREE.Object3D();e.position.set(x,-.215,-.218);g.add(e);NZ.push(e)}return g}
+  if(st.model&&JPM[st.model]){const M=JPM[st.model],g=new THREE.Group(),m=new THREE.Mesh(M.geo,M.mat),S=.48;m.rotation.y=PI;m.scale.setScalar(S);m.position.set(0,-.2,-.112);g.add(m);
+    for(const x of [-.082,.082]){const e=new THREE.Object3D();e.position.set(x,-.195,-.184);g.add(e);NZ.push(e)}return g}
   const g=new THREE.Group(),M=(c,m=.35,r=.5)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r}),B=(w,h,d,mat,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);g.add(o);return o};
   const Y=M(st.b,.3,.45),K=M(0x1c1b1d,.4,.55),D=M(st.s,.5,.5),GL=new THREE.MeshBasicMaterial({color:st.a});
   if(st.ears)for(const x of [-.09,.09]){const e=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),Y);e.scale.set(.045,.13,.02);e.position.set(x,.38,-.1);e.rotation.z=x>0?-.18:.18;g.add(e);const n=new THREE.Mesh(new THREE.BoxGeometry(.03,.13,.01),GL);n.position.set(x*1.02,.38,-.083);n.rotation.z=e.rotation.z;g.add(n)}
