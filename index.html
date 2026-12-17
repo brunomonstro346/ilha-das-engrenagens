@@ -407,7 +407,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 118</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 119</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3258,7 +3258,7 @@ function addXp(v){PROF.xp+=v;while(PROF.xp>=PROF.lv*500){PROF.xp-=PROF.lv*500;PR
 // ping: tempo de ida e volta até o servidor do jogo (a cada 4 s, só com o FPS ligado)
 const NPING={ms:null,t:0,busy:false};function netPingTick(){const t=performance.now();if(NPING.busy||t-NPING.t<4000)return;NPING.t=t;if(!navigator.onLine){NPING.ms=null;return}NPING.busy=true;const t0=performance.now();
   fetch(NET.cfg.url+'/rest/v1/',{method:'HEAD',cache:'no-store',headers:{apikey:NET.cfg.key}}).then(()=>{NPING.ms=Math.round(performance.now()-t0)}).catch(()=>{NPING.ms=null}).finally(()=>{NPING.busy=false})}
-const NET={cfg:{url:'https://ftzlgvnrymvvynlgmooi.supabase.co',key:'sb_publishable_2EUP2aw9Jzb9sf4aDu2v1w_m7Sx4-uo'},sb:null,ch:null,on:false,
+const NET={cfg:{url:'https://geohyuzjsqrmedajtvvu.supabase.co',key:'sb_publishable_w_uf0bQRbhoZxlhmxTEljg__ynq1wTu'},sb:null,ch:null,on:false,
   id:(()=>{let v=null;try{v=localStorage.getItem('ilha_nid')}catch(e){}if(!v){v=Math.random().toString(36).slice(2,10);try{localStorage.setItem('ilha_nid',v)}catch(e){}}return v})(),
   peers:{},host:false,hostId:null,myTeam:'A',sendT:0,bsT:0,fc:0,lastHost:0,world:null,wp:{},wT:0,wLast:null,
   ready(){return !!(this.cfg.url&&this.cfg.key)},
