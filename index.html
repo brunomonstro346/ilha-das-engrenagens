@@ -186,7 +186,7 @@ body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:non
 .jarw{width:46px;height:46px;border-radius:50%;border-color:#ffd24a;color:#ffe9a0;display:grid;place-items:center;padding:0;background:radial-gradient(#3a2a0acc,#160f06cc)}.jarw svg{width:24px;height:24px;fill:currentColor}.jarw.down{background:#ffd24a;color:#2a1606}
 #bJet>svg,#bDash>svg{display:block;margin:auto;position:relative;z-index:1}
 #bJet,#bDash{width:56px;height:56px;border-radius:50%;border-color:#ffd24a55;color:#fff3c4;padding:0;display:grid;place-items:center;background:radial-gradient(#2a2210d9,#120d06d9);overflow:visible}
-#bJet{right:calc(max(14px,env(safe-area-inset-right)) + 4px);bottom:110px}body.nojet #bJet{display:none!important}
+#bJet{right:calc(max(14px,env(safe-area-inset-right)) + 4px);bottom:110px}
 #bDash{right:calc(max(14px,env(safe-area-inset-right)) + 90px);bottom:22px}
 #bJet.down,#bDash.down{background:radial-gradient(#ffd24a,#c98a10);color:#2a1606}
 #bJet .fr,#bDash .fr{position:absolute;left:-9px;top:-9px;width:calc(100% + 18px);height:calc(100% + 18px);pointer-events:none;z-index:0;overflow:visible}
@@ -407,7 +407,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 113</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 114</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -1704,6 +1704,7 @@ const basis=(a,b,m)=>{_hx.copy(a).normalize();_hz.crossVectors(_hx,b).normalize(
 function orientHand(sd,hd,pd,w){const H=EMB.HB&&EMB.HB[sd];if(!H||w<.01)return;basis(hd,pd,_hm);basis(H.h,H.p,_hm2);_hm.multiply(_hm2.transpose());_hq.setFromRotationMatrix(_hm);setWQ(H.b,_hq,w)}
 function gunToWorld(v,q,o,out){return out.copy(v).applyQuaternion(q).add(o)}
 const GP={o:new V3(),q:new THREE.Quaternion(),o2:new V3(),q2:new THREE.Quaternion(),D:new V3(),F:new V3(),Lf:new V3(),U:new V3(0,1,0),c:new V3(),r:new V3()};
+const BACKD={ash:.135,vita:.13,tork:.2,kai:.15};
 function gunPose(D,yRef,gripW,out,oq){_hz.copy(D).normalize();_hx.crossVectors(yRef,_hz).normalize();_hy.crossVectors(_hz,_hx);_hm.makeBasis(_hx,_hy,_hz);oq.setFromRotationMatrix(_hm);
   out.copy(HG.grip).applyQuaternion(oq).negate().add(gripW)}
 function sitPose(){const b=EMB.B,v=P.car;if(!b.LeftUpLeg)return;
@@ -1738,8 +1739,10 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
     const gR=LG?_ht.copy(_hp).addScaledVector(R,LG[3]+(.135-LG[3])*sp).addScaledVector(F,LG[4]+(.23-LG[4])*sp).addScaledVector(U,LG[5]+(.14-LG[5])*sp+bob):_ht.copy(_hp).addScaledVector(R,.215-.08*sp).addScaledVector(F,.17+.06*sp).addScaledVector(U,.02+.12*sp+bob);
     gunPose(Dx,yR,gR,GP.o2,GP.q2);GP.o.lerp(GP.o2,rw);GP.q.slerp(GP.q2,rw)}
   // guardar na mochila: a arma sobe até as costas e some
-  const up=Math.min(1,hT*2);if(up>.01){(b.Spine2||b.Spine1).getWorldPosition(_hp);
-    const gB=_ht.copy(_hp).addScaledVector(U,.2).addScaledVector(F,-.16).addScaledVector(R,.16);const Db=_hz.copy(U).multiplyScalar(.85).addScaledVector(F,-.35).addScaledVector(R,.2).normalize().clone();
+  // arma guardada: fica presa nas costas, na diagonal (cano para cima no ombro direito), encostada no corpo
+  const up=Math.min(1,hT*1.6);if(up>.01){(b.Spine1||b.Spine2).getWorldPosition(_hp);const bd=BACKD[CHAR]||.14;
+    const Db=_hz.copy(U).multiplyScalar(.93).addScaledVector(R,.36).normalize().clone();
+    const gB=_ht.copy(_hp).addScaledVector(F,-bd).addScaledVector(R,-.13).addScaledVector(U,-.2);
     gunPose(Db,R,gB,GP.o2,GP.q2);const k=up*up*(3-2*up);GP.o.lerp(GP.o2,k);GP.q.slerp(GP.q2,k)}
   // recarga: inclina a arma
   EMB.rl=(EMB.rl||0)+((reload>0?1:0)-(EMB.rl||0))*Math.min(1,dt*10);
@@ -2194,10 +2197,15 @@ function randItem(r){const W=Object.keys(WPN),k=r();
   {const o=[1,2,2,3,3,4];return {type:'mira',lv:o[(r()*o.length)|0]}}}
 // itens dentro das casas, galpões e fábricas (no chão de dentro)
 function lootInHouses(r,f){for(const hb of HOLLOW){if(!f(hb))continue;const n=hb.r>9?3:2;let k=0;for(let t=0;t<n*10&&k<n;t++){const a=r()*PI*2,d=r()*hb.r*.42,x=hb.x+Math.cos(a)*d,z=hb.z+Math.sin(a)*d,fy=hb.ys?hb.ys[Math.floor(r()*hb.ys.length)]:0,h=groundAt(x,z,H(x,z)+fy+1.2);
-    if(blocked(x,z,h,1.4))continue;let ok=true;for(let i=LOOT.length-1;i>=0&&i>LOOT.length-60;i--){const o=LOOT[i];if(Math.abs(o.x-x)<1.1&&Math.abs(o.z-z)<1.1){ok=false;break}}if(!ok)continue;spawnItem(randItem(r),x,z,h);k++}}}
+    if(blocked(x,z,h,1.4))continue;let ok=true;for(let i=LOOT.length-1;i>=0&&i>LOOT.length-60;i--){const o=LOOT[i];if(Math.abs(o.x-x)<1.1&&Math.abs(o.z-z)<1.1){ok=false;break}}if(!ok)continue;spawnItem(randItem(r),x,z,h);k++}
+    // miras extras: uma chance em cada andar de cada prédio/casa
+    for(const fy0 of (hb.ys||[0]))if(r()<.6){for(let t=0;t<12;t++){const a=r()*PI*2,d=r()*hb.r*.4,x=hb.x+Math.cos(a)*d,z=hb.z+Math.sin(a)*d,h=groundAt(x,z,H(x,z)+fy0+1.2);if(blocked(x,z,h,1.4))continue;spawnItem(rndMira(r),x,z,h);break}}}}
+function rndMira(r){const o=[1,1,2,2,3,3,4];return {type:'mira',lv:o[(r()*o.length)|0]}}
 function spawnLoot(){const r=mulberry(77);let tries=0;const place=(cx,cz,rad,n)=>{let k=0;for(let t=0;t<n*12&&k<n;t++){const a=r()*PI*2,d=Math.sqrt(r())*rad,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,h=H(x,z);
     if(h<.5||edgeE(x,z)>.92||blocked(x,z,h,1.4))continue;let ok=true;for(const o of LOOT)if(Math.abs(o.x-x)<1.4&&Math.abs(o.z-z)<1.4){ok=false;break}if(!ok)continue;spawnItem(randItem(r),x,z);k++}};
   for(const l of LOCS)place(l.x,l.z,l.r*.85,45);place(0,0,WR*.85,260);lootInHouses(r,h=>h.x<1500);
+  // mais miras pelo mapa todo (fábricas, galpões, ruas): 8 por local
+  for(const l of LOCS){let k=0;for(let t=0;t<120&&k<8;t++){const a=r()*PI*2,d=Math.sqrt(r())*l.r*.8,x=l.x+Math.cos(a)*d,z=l.z+Math.sin(a)*d,h=groundAt(x,z,H(x,z)+30);if(H(x,z)<.5||blocked(x,z,h,1.4))continue;spawnItem(rndMira(r),x,z,h);k++}}
   // garante cada arma ao menos uma vez perto de um local
   Object.keys(WPN).forEach((id,i)=>{const l=LOCS[i%LOCS.length];for(let t=0;t<40;t++){const x=l.x+(r()-.5)*l.r,z=l.z+(r()-.5)*l.r,h=H(x,z);if(h>.5&&!blocked(x,z,h,1.4)){spawnItem({type:'arma',id},x,z);break}}})}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -2332,7 +2340,7 @@ const JPS=[{n:'PADRÃO DA ASH',d:'Amarelo e preto, o clássico',b:0xf2b80f,s:0x2
   {n:'VERMELHO BRASA',d:'Vermelho com chama quente',b:0xd8261c,s:0x2a2224,a:0xff6a4a,f:[1,.28,.18],img:'items/jp/jp7.png'},
   {n:'DOURADO REAL',d:'Preto com detalhes dourados',b:0x2b2b30,s:0x1c1c1f,a:0xffc81e,f:[1,.8,.22],img:'items/jp/jp8.png',gold:1}];
 function jpStyle(){const i=(PROF&&PROF.jp)|0;return JPS[i]||JPS[0]}
-function jetPress(){if(!running||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead||S.jpShow===false)return;const bj=$('bJet');bj.classList.add('down');setTimeout(()=>bj.classList.remove('down'),160);
+function jetPress(){if(!running||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead)return;const bj=$('bJet');bj.classList.add('down');setTimeout(()=>bj.classList.remove('down'),160);
   if(P.fuel<20){sfx(160,.08,.15);toastMsg('Jetpack sem carga');return}
   const al=P.y-Math.max(H(P.x,P.z),-1.15),room=Math.max(0,JET_MAX-al);if(room<.6){sfx(160,.08,.15);toastMsg('Altura máxima do jetpack');return}
   if(P.ground){P.ground=false;P.y+=.05}P.vy=Math.min(15.5,Math.sqrt(2*20*room)+1);P.vx*=.12;P.vz*=.12;P.fuel=Math.max(0,P.fuel-25);JET.up=.5;JET.burst=.45;JET.arcT=1.6;P.jetIdle=0;EMB.kick=1;
@@ -2575,7 +2583,7 @@ function placePack(){const B=EMB.B,s2=B.Spine2||B.Spine1,lo=B.Spine||B.Hips,hd=B
   _pm.makeBasis(_px,_py,_pz);JET.pack.quaternion.setFromRotationMatrix(_pm);
   JET.pack.position.copy(_v1).addScaledVector(_py,-.03).addScaledVector(_pz,-.06);JET.pack.updateMatrixWorld(true)}
 function updJet(dt){{const si=(PROF.jp|0);if(JET.pack&&JET.st!==si){scene.remove(JET.pack);JET.pack=null}if(!JET.pack&&EMB.ok){JET.noz=[];JET.st=si;JET.pack=buildJetpack(jpStyle());scene.add(JET.pack);if(!JET.rib.length)JET.rib=[makeRibbon(),makeRibbon()]}}
-  document.body.classList.toggle('nojet',S.jpShow===false);if(!JET.pack)return;const jVis=EMB.ok&&EMB.holder.visible&&EMB.root.visible&&!(adsT>.5&&(S.adsView==='luneta'||S.optic>2)),jHide=S.jpShow===false;JET.pack.visible=jVis&&!jHide;placePack();jpBotsVis();
+  if(!JET.pack)return;const jVis=EMB.ok&&EMB.holder.visible&&EMB.root.visible&&!(adsT>.5&&(S.adsView==='luneta'||S.optic>2)),jHide=S.jpShow===false;JET.pack.visible=jVis&&!jHide;placePack();jpBotsVis();
   const dropOn=DROP.mode==='fall'||DROP.mode==='glide',on=(JET.up>0)||JET.burst>0||dropOn,TL=dropOn?2.6:.42;if(JET.burst>0)JET.burst-=dt;
   if(!(JET.up>0)||P.ground)P.jetIdle+=dt;{const om=AB.over>0?1+AB.stk:1;if(P.jetIdle>(AB.over>0?.15:.8))P.fuel=Math.min(100,P.fuel+(P.ground?30:14)*om*dt)}
   jetHud(dt);
@@ -2973,7 +2981,7 @@ function step(dt){
   // câmera
   const SHO=S.adsView==='ombro'&&S.optic<=2,FPV=S.adsView==='fp';camDist+=((DROP.mode==='ship'?58:DROP.mode==='fall'?12:DROP.mode?8:P.car?7.5:(aiming&&SHO&&!P.climb)?2.0:CAMS[camMode])*(1+.25*clamp((innerWidth/innerHeight-1.78)/.6,0,1))-camDist)*Math.min(1,dt*8);adsT+=((aiming&&!P.climb&&!P.car?1:0)-adsT)*Math.min(1,dt*(aiming?11:16));
   const fB=baseFov(),fovT=aiming?fB/(SHO?(S.optic===1?1.2:1+(S.optic-1)*.55):(S.optic===1?1.3:S.optic)):fB;if(Math.abs(camera.fov-fovT)>.05){camera.fov+=(fovT-camera.fov)*Math.min(1,dt*12);camera.updateProjectionMatrix()}
-  const ads=adsT>.5,adsL=adsT>.35&&!SHO;$('optic').classList.toggle('on',adsL);$('optic').style.opacity=FPV?clamp((adsT-(S.optic>=4?.7:.45))/.25,0,1):1;$('cross').style.display=adsL?'none':'';$('cross').classList.toggle('adsc',ads&&SHO);vmGun.visible=adsL&&!!curW()&&(FPV||S.optic>=3)&&!(FPV&&S.optic>=4&&adsT>.9);if(vmGun.visible)vmPlace(dt,FPV);if(adsL)optDistTick(dt);if(FPV!==updOptic.fp){updOptic.fp=FPV;updOptic()}if(EMB.ok){EMB.root.visible=!adsL}gun.visible=!adsL&&!P.climb&&!DROP.mode&&!P.car&&!P.swim&&(EMB.hT||0)<.5;if(EMB.ok)EMB.holder.visible=DROP.mode!=='ship'&&!P.dead;
+  const ads=adsT>.5,adsL=adsT>.35&&!SHO;$('optic').classList.toggle('on',adsL);$('optic').style.opacity=FPV?clamp((adsT-(S.optic>=4?.7:.45))/.25,0,1):1;$('cross').style.display=adsL?'none':'';$('cross').classList.toggle('adsc',ads&&SHO);vmGun.visible=adsL&&!!curW()&&(FPV||S.optic>=3)&&!(FPV&&S.optic>=4&&adsT>.9);if(vmGun.visible)vmPlace(dt,FPV);if(adsL)optDistTick(dt);if(FPV!==updOptic.fp){updOptic.fp=FPV;updOptic()}if(EMB.ok){EMB.root.visible=!adsL}gun.visible=!adsL&&!DROP.mode&&!P.car&&(!P.climb||(EMB.hT||0)>.9);if(EMB.ok)EMB.holder.visible=DROP.mode!=='ship'&&!P.dead;
   const tH=(P.slide>0?.95:P.swim?1.85:1.5-.5*(EMB.crW||0))+.12*(SHO?adsT:0),tx=P.x,ty=P.y+tH,tz=P.z;
   const ld=new V3(Math.sin(camYaw)*Math.cos(camPitch),-Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
   const sh=DROP.mode?0:aiming?(SHO?.78:.75):camMode===0?.55:.35;const base=new V3(tx+r.x*sh,ty,tz+r.z*sh);
@@ -3813,7 +3821,7 @@ const TABS=[
    {k:'aimAssist',l:'Assistência de mira',o:[['off','Desligada'],['leve','Leve'],['forte','Forte']],note:'Ajuda a mirar nas adversárias: a mira fica mais lenta ao passar por cima delas, puxa de leve para o corpo enquanto você atira ou mira, e tiros que passam raspando contam como acerto.'},
    {k:'fireAim',l:'Atirar e mirar ao mesmo tempo',o:[['off','Desligado'],['tiro','ATIRAR já mira'],['botao','Botão MIRA+TIRO']],note:'ATIRAR já mira: segurar o botão de tiro entra na mira e atira junto, ao soltar sai da mira. Botão MIRA+TIRO: aparece um botão extra que faz as duas coisas, e o ATIRAR normal continua igual.'},
    {k:'aimMode',l:'Modo de mira',o:[['toggle','Tocar'],['hold','Segurar']],note:'Tocar: um toque entra e outro sai da mira. Segurar: mira enquanto o dedo estiver no botão MIRAR.'},
-   {h:'Tela'},{k:'jpShow',l:'Jetpack',o:[[true,'Completo'],[false,'Só dash']],note:'Só dash: sem jetpack nas costas e sem voar para cima; fica o dash (no chão e no ar), com as chamas saindo das costas, da cintura e dos pés.'},{k:'mmap',l:'Minimapa na tela',o:ON,note:'Mostra o mapa em volta, a seta de para onde você olha e a zona. Dá para mover e mudar o tamanho em Personalizar HUD.'},{k:'info',l:'Mostrar FPS e ping',o:ON,note:'Mostra só FPS e ping (tempo até o servidor). Dá para mover em Personalizar HUD.'}]},
+   {h:'Tela'},{k:'jpShow',l:'Jetpack nas costas',o:[[true,'Mostrar'],[false,'Esconder']],note:'Esconder: o jetpack some das costas, mas subir, voar e o dash continuam iguais, com as chamas saindo das costas, da cintura e dos pés.'},{k:'mmap',l:'Minimapa na tela',o:ON,note:'Mostra o mapa em volta, a seta de para onde você olha e a zona. Dá para mover e mudar o tamanho em Personalizar HUD.'},{k:'info',l:'Mostrar FPS e ping',o:ON,note:'Mostra só FPS e ping (tempo até o servidor). Dá para mover em Personalizar HUD.'}]},
  {id:'jogo',n:'Jogabilidade',rows:[{h:'Cura e escudo'},{k:'healMode',l:'Botão de cura',o:[['roda','Roda de itens'],['rapido','Modo rápido']],note:'Roda de itens: o botão abre uma roda com seringa, kit médico, célula e bateria de escudo, e você escolhe. Modo rápido: um toque já usa o melhor item (escudo primeiro, depois vida).'},{h:'Mover'},{k:'jumpCam',l:'Usar o botão Pular para girar a câmera',o:ON},
    {h:'Escalar'},{k:'climbMode',l:'Escalada automática',o:[['trad','Não'],['facil','Sim']],note:'Não: perto de uma parede o botão PULAR vira ESCALAR, e você escolhe quando subir. Sim: ela sobe sozinha ao correr contra a parede.'},
    {k:'climbHint',l:'Aviso de escalada',o:ON}]},
