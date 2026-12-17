@@ -151,7 +151,7 @@ body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:non
 #bPick img{width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 2px 3px #000a);pointer-events:none}#bPick .sv{width:64px;height:64px;display:grid;place-items:center;pointer-events:none}#bPick small{font:800 10px 'Chakra Petch',sans-serif;line-height:1.05;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em;pointer-events:none}#bPick.sw small{color:#ffd27a}.editing #bPick,.editing #brCnt{display:grid!important}.editing #brCnt{pointer-events:auto}
 #brCnt{display:none;grid-auto-flow:column;gap:5px;align-items:center;width:auto;height:34px;padding:0 12px 0 9px;border-radius:9px;top:calc(max(8px,env(safe-area-inset-top)) + 106px);left:calc(50% - 38px);background:#170f1fd9;border-color:#b98aff;pointer-events:none}#brCnt svg{width:19px;height:19px;fill:#e8d8ff}#brCnt b{font:800 17px 'Chakra Petch',sans-serif;color:#fff}body.br #brCnt{display:grid}
 #bAmmo b{font-size:28px}#bAmmo span{opacity:.7;font-size:14px}#bAmmo div{font-size:14px}
-#dbg{left:max(12px,env(safe-area-inset-left));top:56px;font:12px/1.35 ui-monospace,monospace;background:#000b;padding:6px 8px;display:none;white-space:pre}
+#dbg{left:max(12px,env(safe-area-inset-left));top:56px;font:700 11px/1.2 'Chakra Petch',ui-monospace,monospace;background:#0009;border-radius:6px;padding:3px 7px;display:none;white-space:pre;color:#c8ffd8}
 </style>
 <div class="hud" id="scope"></div>
 <div class="hud" id="optic"></div>
@@ -186,7 +186,7 @@ body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:non
 .jarw{width:46px;height:46px;border-radius:50%;border-color:#ffd24a;color:#ffe9a0;display:grid;place-items:center;padding:0;background:radial-gradient(#3a2a0acc,#160f06cc)}.jarw svg{width:24px;height:24px;fill:currentColor}.jarw.down{background:#ffd24a;color:#2a1606}
 #bJet>svg,#bDash>svg{display:block;margin:auto;position:relative;z-index:1}
 #bJet,#bDash{width:56px;height:56px;border-radius:50%;border-color:#ffd24a55;color:#fff3c4;padding:0;display:grid;place-items:center;background:radial-gradient(#2a2210d9,#120d06d9);overflow:visible}
-#bJet{right:calc(max(14px,env(safe-area-inset-right)) + 4px);bottom:110px}
+#bJet{right:calc(max(14px,env(safe-area-inset-right)) + 4px);bottom:110px}body.nojet #bJet{display:none!important}
 #bDash{right:calc(max(14px,env(safe-area-inset-right)) + 90px);bottom:22px}
 #bJet.down,#bDash.down{background:radial-gradient(#ffd24a,#c98a10);color:#2a1606}
 #bJet .fr,#bDash .fr{position:absolute;left:-9px;top:-9px;width:calc(100% + 18px);height:calc(100% + 18px);pointer-events:none;z-index:0;overflow:visible}
@@ -407,7 +407,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 112</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 113</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -830,7 +830,7 @@ class Kit{
     let nF=Math.max(1,Math.min(6,Math.round(h/3.4)));const FH=h/nF,RISE=.25,TR=.32,SW=1.5,ns=Math.ceil(FH/RISE),RUN=ns*TR;
     if(nF>1&&(FH>4.4||w-2*t<RUN+2.6||d-2*t<2*SW+1.4))nF=1;this.nF=nF;
     if(nF>1){const ix0=-hw+t+1.25,ix1=ix0+RUN,zA0=-hd+t,zA1=zA0+SW,zB0=zA1+.06,zB1=zB0+SW,FLR=0x6a5848,ys=[];
-      const holes=(len,fr,i)=>{const L=[];if(fr)L.push([0,i?1.2:Math.min(1.8,w*.4),0,i?2.25:Math.min(2.5,FH-.5)]);const k=len>=7?[-len/4,len/4]:len>=3.5&&!fr?[0]:[];for(const hc of k)L.push([hc,1.3,1.0,Math.min(2.3,FH-.6)]);return L};
+      const holes=(len,fr,i)=>{const L=[];if(fr)L.push([0,i?1.2:Math.min(1.8,w*.4),0,i?2.25:Math.min(2.5,FH-.5)]);const k=len>=7?[-len/4,len/4]:len>=3.5&&!fr?[0]:[];for(const hc of k)L.push([hc,Math.min(2.0,len*.36),.8,Math.min(2.85,FH-.42)]);return L};
       const wall=(side,len,yb,yt,H_)=>{const pc=(a0,a1,y0,y1)=>{y0+=yb;y1+=yb;if(side==='f')P_(a0,a1,y0,y1,hd-t,hd);else if(side==='b')P_(a0,a1,y0,y1,-hd,-hd+t);else if(side==='l')P_(-hw,-hw+t,y0,y1,a0,a1);else P_(hw-t,hw,y0,y1,a0,a1)};
         const top=yt-yb,hs=H_.slice().sort((p,q)=>p[0]-q[0]);let a=-len/2;for(const [hc,hw2,h0,h1] of hs){const x0=hc-hw2/2,x1=hc+hw2/2;pc(a,x0,0,top);if(h0>.02)pc(x0,x1,0,h0);pc(x0,x1,h1,top);a=x1}pc(a,len/2,0,top)};
       const slab=(y,hx0,hx1,hz0,hz1)=>{const X0=-hw+t,X1=hw-t,Z0=-hd+t,Z1=hd-t,y0=y-.22;P_(X0,X1,y0,y,hz1,Z1,FLR);P_(X0,X1,y0,y,Z0,hz0,FLR);P_(X0,hx0,y0,y,hz0,hz1,FLR);P_(hx1,X1,y0,y,hz0,hz1,FLR)};
@@ -841,7 +841,7 @@ class Kit{
         if(i<nF-1){const A=i%2===0,r_=FH/ns;for(let j=0;j<ns;j++){const x0=A?ix0+j*TR:ix1-(j+1)*TR,y1=yb+(j+1)*r_;P_(x0-.01,x0+TR+.01,y1-.12,y1,A?zA0:zB0,A?zA1:zB1,0x6a5442)}}}
       {const FLR_=FLR;const ent=dw=>{P_(-hw+t,hw-t,-1.2,.03,-hd+t,hd-t,FLR_);for(let i=0;i<4;i++)P_(-dw/2-.25,dw/2+.25,-1.6,-i*.25,hd-t,hd+.38*(i+1),0x8a8478)};ent(Math.min(1.8,w*.4))}P_(-hw,hw,h-.25,h,-hd,hd);
       {const m=F.F.clone().multiply(mk(lx,0,lz,0,0,0,1,1,1)),e=m.elements;HOLLOW.push({x:e[12],z:e[14],r:Math.hypot(hw,hd),ys,m,w,d,ix0,zA:(zA0+zA1)/2,zB:(zB0+zB1)/2,RUN})}return this}
-    const top=Math.min(h-.3,3.4),DW=Math.min(1.8,w*.4),DH=Math.min(2.5,top-.3),WY0=1.0,WY1=Math.min(2.65,top-.3),WW=1.4;
+    const top=Math.min(h-.3,3.4),DW=Math.min(1.8,w*.4),DH=Math.min(2.5,top-.3),WY0=.8,WY1=Math.min(2.85,top-.25),WW=2.0;
     if(h-top>.05)F.add(G.box,lx,top+(h-top)/2,lz,w,h-top,d,c,{...o,vary:false});
     P_(-hw,-DW/2,0,top,hd-t,hd);P_(DW/2,hw,0,top,hd-t,hd);P_(-DW/2,DW/2,DH,top,hd-t,hd);
     const wins=len=>len>=7?[-len/4,len/4]:len>=3.5?[0]:[],band=(len,holes,mk_)=>{mk_(-len/2,len/2,0,WY0);mk_(-len/2,len/2,WY1,top);let a=-len/2;for(const hc of holes){mk_(a,hc-WW/2,WY0,WY1);a=hc+WW/2}mk_(a,len/2,WY0,WY1)};
@@ -2332,7 +2332,7 @@ const JPS=[{n:'PADRÃO DA ASH',d:'Amarelo e preto, o clássico',b:0xf2b80f,s:0x2
   {n:'VERMELHO BRASA',d:'Vermelho com chama quente',b:0xd8261c,s:0x2a2224,a:0xff6a4a,f:[1,.28,.18],img:'items/jp/jp7.png'},
   {n:'DOURADO REAL',d:'Preto com detalhes dourados',b:0x2b2b30,s:0x1c1c1f,a:0xffc81e,f:[1,.8,.22],img:'items/jp/jp8.png',gold:1}];
 function jpStyle(){const i=(PROF&&PROF.jp)|0;return JPS[i]||JPS[0]}
-function jetPress(){if(!running||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead)return;const bj=$('bJet');bj.classList.add('down');setTimeout(()=>bj.classList.remove('down'),160);
+function jetPress(){if(!running||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead||S.jpShow===false)return;const bj=$('bJet');bj.classList.add('down');setTimeout(()=>bj.classList.remove('down'),160);
   if(P.fuel<20){sfx(160,.08,.15);toastMsg('Jetpack sem carga');return}
   const al=P.y-Math.max(H(P.x,P.z),-1.15),room=Math.max(0,JET_MAX-al);if(room<.6){sfx(160,.08,.15);toastMsg('Altura máxima do jetpack');return}
   if(P.ground){P.ground=false;P.y+=.05}P.vy=Math.min(15.5,Math.sqrt(2*20*room)+1);P.vx*=.12;P.vz*=.12;P.fuel=Math.max(0,P.fuel-25);JET.up=.5;JET.burst=.45;JET.arcT=1.6;P.jetIdle=0;EMB.kick=1;
@@ -2575,7 +2575,7 @@ function placePack(){const B=EMB.B,s2=B.Spine2||B.Spine1,lo=B.Spine||B.Hips,hd=B
   _pm.makeBasis(_px,_py,_pz);JET.pack.quaternion.setFromRotationMatrix(_pm);
   JET.pack.position.copy(_v1).addScaledVector(_py,-.03).addScaledVector(_pz,-.06);JET.pack.updateMatrixWorld(true)}
 function updJet(dt){{const si=(PROF.jp|0);if(JET.pack&&JET.st!==si){scene.remove(JET.pack);JET.pack=null}if(!JET.pack&&EMB.ok){JET.noz=[];JET.st=si;JET.pack=buildJetpack(jpStyle());scene.add(JET.pack);if(!JET.rib.length)JET.rib=[makeRibbon(),makeRibbon()]}}
-  if(!JET.pack)return;const jVis=EMB.ok&&EMB.holder.visible&&EMB.root.visible&&!(adsT>.5&&(S.adsView==='luneta'||S.optic>2)),jHide=S.jpShow===false;JET.pack.visible=jVis&&!jHide;placePack();jpBotsVis();
+  document.body.classList.toggle('nojet',S.jpShow===false);if(!JET.pack)return;const jVis=EMB.ok&&EMB.holder.visible&&EMB.root.visible&&!(adsT>.5&&(S.adsView==='luneta'||S.optic>2)),jHide=S.jpShow===false;JET.pack.visible=jVis&&!jHide;placePack();jpBotsVis();
   const dropOn=DROP.mode==='fall'||DROP.mode==='glide',on=(JET.up>0)||JET.burst>0||dropOn,TL=dropOn?2.6:.42;if(JET.burst>0)JET.burst-=dt;
   if(!(JET.up>0)||P.ground)P.jetIdle+=dt;{const om=AB.over>0?1+AB.stk:1;if(P.jetIdle>(AB.over>0?.15:.8))P.fuel=Math.min(100,P.fuel+(P.ground?30:14)*om*dt)}
   jetHud(dt);
@@ -2676,14 +2676,14 @@ const turnTo=(a,b,k)=>a+(((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI)*Math.min(1,k);
 function moveDir(){const {ix,iy,mag}=input();if(mag>.08){const f=camFwd(),r=camRight(),dx=r.x*ix+f.x*iy,dz=r.z*ix+f.z*iy,l=Math.hypot(dx,dz)||1;return {x:dx/l,z:dz/l}}
   const sp=Math.hypot(P.vx,P.vz);if(sp>1)return {x:P.vx/sp,z:P.vz/sp};return {x:Math.sin(P.face),z:Math.cos(P.face)}}
 function climbCheck(dx,dz){const feet=P.y;let best=-1e9,wallD=-1;
-  const topAt=(px,pz)=>{let top=H(px,pz);for(const i of near(px,pz,.3)){const b=boxes[i];if(hitXZ(b,px,pz,.2)&&b.min.y<feet+1.9&&b.max.y>top)top=b.max.y}return top};
+  const reach=P.ground?1.9:2.5,topAt=(px,pz)=>{let top=H(px,pz);for(const i of near(px,pz,.3)){const b=boxes[i];if(hitXZ(b,px,pz,.2)&&b.min.y<feet+reach&&b.max.y>top)top=b.max.y}return top};
   for(let d=.1;d<=.9;d+=.05){const t=topAt(P.x+dx*d,P.z+dz*d);if(t-feet>.6&&wallD<0)wallD=d;if(d>=.45&&t>best)best=t}
   const h=best-feet;if(wallD<0||h<.7||h>5.5)return null;
   let depth=0;for(let d=wallD;d<wallD+3;d+=.1){if(topAt(P.x+dx*d,P.z+dz*d)-feet>.3)depth=d-wallD+.1;else break}
   const onTop=h>1.7||depth>1.4,ld=onTop?wallD+.55:wallD+depth+.55;
   const tx=P.x+dx*ld,tz=P.z+dz*ld;
   for(const i of near(tx,tz,.4)){const b=boxes[i];if(hitXZ(b,tx,tz,.3)&&b.min.y>best-.05&&b.min.y<best+1.7)return null}
-  if(h>1.3)return null;let type='hop';
+  if(h>(P.ground?1.3:2.2))return null;let type='hop';
   // obstáculo fino e baixo (mureta, caixa, peitoril de janela): passa por cima com a animação, se houver espaço livre acima
   if(!onTop&&depth<=1.2&&EMB.V){let free=true;const wx=P.x+dx*(wallD+depth*.5),wz=P.z+dz*(wallD+depth*.5);
     for(const i of near(wx,wz,.4)){const b=boxes[i];if(hitXZ(b,wx,wz,.25)&&b.min.y<best+1.1&&b.max.y>best+.08){free=false;break}}if(free)type='vault'}
@@ -2951,7 +2951,7 @@ function step(dt){
     {const sw=P.ground&&P.y<-.9&&H(P.x,P.z)<-1.35&&!inRange(P.x,P.z);if(sw&&!P.swim)play('land',.5,.6);P.swim=sw}
     // escalada
     const cd=mag>.08?{x:wx,z:wz}:{x:Math.sin(P.face),z:Math.cos(P.face)};const cl=P.slide>0?null:climbCheck(cd.x,cd.z);P.canClimb=cl?cl.type:false;
-    if(cl&&((S.climbMode==='facil'&&bl&&mag>.3)||(P.wantClimb>0&&bl))){startClimb(cl,cd)}
+    if(cl&&((S.climbMode==='facil'&&bl&&mag>.3)||(P.wantClimb>0&&bl)||(!P.ground&&P.vy<2&&cl.h>.45&&(mag>.2||P.vy<-2)&&!JET.up))){startClimb(cl,cd)}
     if(P.wantClimb>0)P.wantClimb-=dt;
   }
   vehUpdate(dt,ix,iy);rangeTick(dt);if(!LOBBY.on)arenaTick(dt);
@@ -3020,7 +3020,7 @@ function hud(dt){
   if(loc&&loc!==lastLoc&&!DROP.mode){const tt=$('toast');tt.textContent=loc;tt.className='hud on';toastT=2.5}
   lastLoc=loc;if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').className='hud'}
   fpsAcc+=dt;fpsN++;if(fpsAcc>.5){fpsV=Math.round(fpsN/fpsAcc);fpsAcc=0;fpsN=0;
-    if(info)$('dbg').textContent='FPS '+fpsV+'\nX '+P.x.toFixed(1)+'  Z '+P.z.toFixed(1)+'  alt '+P.y.toFixed(1)+'\nchão '+(P.ground?'sim':'não')+'  vel '+P.speed.toFixed(1)+'\ncolisores '+boxes.length+'  triângulos ~'+Math.round(triCount/1000)+' mil\n'+(loc||'área aberta')}
+    if(info){netPingTick();$('dbg').textContent='FPS '+fpsV+'  ·  '+(NPING.ms!=null?NPING.ms+' ms':'— ms')}}
 }
 
 // ================= MAPA =================
@@ -3221,6 +3221,9 @@ function addXp(v){PROF.xp+=v;while(PROF.xp>=PROF.lv*500){PROF.xp-=PROF.lv*500;PR
 // ---------- servidor (pronto para Supabase; sem configuração = só bots) ----------
 // Para ligar: preencha url e key do seu projeto Supabase (Project Settings > API) e ative "Partidas com amigos" no lobby.
 // ================= ONLINE (Supabase Realtime: canais ao vivo, sem tabelas) =================
+// ping: tempo de ida e volta até o servidor do jogo (a cada 4 s, só com o FPS ligado)
+const NPING={ms:null,t:0,busy:false};function netPingTick(){const t=performance.now();if(NPING.busy||t-NPING.t<4000)return;NPING.t=t;if(!navigator.onLine){NPING.ms=null;return}NPING.busy=true;const t0=performance.now();
+  fetch(NET.cfg.url+'/rest/v1/',{method:'HEAD',cache:'no-store',headers:{apikey:NET.cfg.key}}).then(()=>{NPING.ms=Math.round(performance.now()-t0)}).catch(()=>{NPING.ms=null}).finally(()=>{NPING.busy=false})}
 const NET={cfg:{url:'https://ftzlgvnrymvvynlgmooi.supabase.co',key:'sb_publishable_2EUP2aw9Jzb9sf4aDu2v1w_m7Sx4-uo'},sb:null,ch:null,on:false,
   id:(()=>{let v=null;try{v=localStorage.getItem('ilha_nid')}catch(e){}if(!v){v=Math.random().toString(36).slice(2,10);try{localStorage.setItem('ilha_nid',v)}catch(e){}}return v})(),
   peers:{},host:false,hostId:null,myTeam:'A',sendT:0,bsT:0,fc:0,lastHost:0,world:null,wp:{},wT:0,wLast:null,
@@ -3718,7 +3721,7 @@ function vehAct(a){const v=P.car;
   return ['abtac','abult','crouch','swap','jet','aim','fire','reload','optic','sprint','holster','slot0','slot1','heal','slide'].includes(a)}
 
 const BTN_IDS=['bPing','bDash','bEmote','bPick','brCnt','bAbT','bAbU','abP','bRec','bCrouch','bSwap','bAimFire','bRgReset','bRgLobby','bRange','bGren','bBag','bCar','bBoost','bFire','bAim','bOptic','bFire2','bJump','bJet','bReload','bHeal','bSlot0','bSlot1','bAmmo','bBars','bSprint','bMap','bInfo','bCam','bSet'];
-const INFO_IDS=['gasHud','toast','mBan','kfeed','dInfo','comp','mmap'],INFO_PH={mmap:'Minimapa',gasHud:'ZONA FECHA EM 1:30 · 30 VIVOS',toast:'Mensagens de itens',mBan:'Avisos grandes (vitória, eliminação)',kfeed:'Abates da partida',dInfo:'Dicas da nave e da queda',comp:'Bússola e nome do lugar',hitm:'Marcador de acerto'};
+const INFO_IDS=['gasHud','toast','mBan','kfeed','dInfo','comp','mmap','dbg'],INFO_PH={dbg:'FPS 60 · 40 ms',mmap:'Minimapa',gasHud:'ZONA FECHA EM 1:30 · 30 VIVOS',toast:'Mensagens de itens',mBan:'Avisos grandes (vitória, eliminação)',kfeed:'Abates da partida',dInfo:'Dicas da nave e da queda',comp:'Bússola e nome do lugar',hitm:'Marcador de acerto'};
 let layout={};try{layout=JSON.parse(localStorage.getItem('ilha_hud')||'{}')}catch(e){}
 if(!layout._v32){delete layout.bAmmo;layout._v32=1;try{localStorage.setItem('ilha_hud',JSON.stringify(layout))}catch(e){}}
 function applyLayout(){recBtnUpd();for(const id of BTN_IDS){const el=$(id),L=layout[id],sc=((L&&L.s)||1)*S.btnScale;
@@ -3810,7 +3813,7 @@ const TABS=[
    {k:'aimAssist',l:'Assistência de mira',o:[['off','Desligada'],['leve','Leve'],['forte','Forte']],note:'Ajuda a mirar nas adversárias: a mira fica mais lenta ao passar por cima delas, puxa de leve para o corpo enquanto você atira ou mira, e tiros que passam raspando contam como acerto.'},
    {k:'fireAim',l:'Atirar e mirar ao mesmo tempo',o:[['off','Desligado'],['tiro','ATIRAR já mira'],['botao','Botão MIRA+TIRO']],note:'ATIRAR já mira: segurar o botão de tiro entra na mira e atira junto, ao soltar sai da mira. Botão MIRA+TIRO: aparece um botão extra que faz as duas coisas, e o ATIRAR normal continua igual.'},
    {k:'aimMode',l:'Modo de mira',o:[['toggle','Tocar'],['hold','Segurar']],note:'Tocar: um toque entra e outro sai da mira. Segurar: mira enquanto o dedo estiver no botão MIRAR.'},
-   {h:'Tela'},{k:'jpShow',l:'Mostrar o jetpack nas costas',o:ON,note:'Não: o jetpack some das costas (de todos), mas tudo continua igual — subir, voar, dash e combustível. As chamas saem das costas, da cintura e dos pés.'},{k:'mmap',l:'Minimapa na tela',o:ON,note:'Mostra o mapa em volta, a seta de para onde você olha e a zona. Dá para mover e mudar o tamanho em Personalizar HUD.'},{k:'info',l:'Mostrar FPS e posição',o:ON}]},
+   {h:'Tela'},{k:'jpShow',l:'Jetpack',o:[[true,'Completo'],[false,'Só dash']],note:'Só dash: sem jetpack nas costas e sem voar para cima; fica o dash (no chão e no ar), com as chamas saindo das costas, da cintura e dos pés.'},{k:'mmap',l:'Minimapa na tela',o:ON,note:'Mostra o mapa em volta, a seta de para onde você olha e a zona. Dá para mover e mudar o tamanho em Personalizar HUD.'},{k:'info',l:'Mostrar FPS e ping',o:ON,note:'Mostra só FPS e ping (tempo até o servidor). Dá para mover em Personalizar HUD.'}]},
  {id:'jogo',n:'Jogabilidade',rows:[{h:'Cura e escudo'},{k:'healMode',l:'Botão de cura',o:[['roda','Roda de itens'],['rapido','Modo rápido']],note:'Roda de itens: o botão abre uma roda com seringa, kit médico, célula e bateria de escudo, e você escolhe. Modo rápido: um toque já usa o melhor item (escudo primeiro, depois vida).'},{h:'Mover'},{k:'jumpCam',l:'Usar o botão Pular para girar a câmera',o:ON},
    {h:'Escalar'},{k:'climbMode',l:'Escalada automática',o:[['trad','Não'],['facil','Sim']],note:'Não: perto de uma parede o botão PULAR vira ESCALAR, e você escolhe quando subir. Sim: ela sobe sozinha ao correr contra a parede.'},
    {k:'climbHint',l:'Aviso de escalada',o:ON}]},
