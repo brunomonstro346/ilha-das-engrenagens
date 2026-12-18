@@ -424,7 +424,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 130</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 131</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -1459,7 +1459,7 @@ function makeDummy(x,z,w){const g=new THREE.Group(),bm=new THREE.MeshLambertMate
   g.position.set(x,RG.y,z);scene.add(g);const d={g,bar,hpb,shb,x0:x,z,w,ph:Math.random()*6,hp:150,sh:50,dead:0,box:new THREE.Box3()};DUM.push(d);return d}
 for(const [d,w] of [[25,10],[40,14],[65,18]])makeDummy(RG.x,RG.z+48-d,w);
 // itens nas bancadas (voltam sozinhos)
-function initRangeItems(){if(RITEMS.length)return;const L_=[];for(const id of Object.keys(WPN))L_.push({type:'arma',id});for(const lv of [1,2,3,4])L_.push({type:'mira',lv});
+function initRangeItems(){if(RITEMS.length)return;const L_=[];for(const id of Object.keys(WPN))L_.push({type:'arma',id});for(const lv of [1,2,3,4,5])L_.push({type:'mira',lv});
   const L2=[];for(const id of Object.keys(AMMO_N))L2.push({type:'municao',id,q:120});for(const id of ['sering','kit','cel','bat'])L2.push({type:'cura',id});for(const lv of [1,2,3,4])L2.push({type:'colete',lv});L2.push({type:'granada'},{type:'granada'});
   L_.forEach((it,i)=>RITEMS.push({it,x:RG.x-54+i*(108/(L_.length-1)),z:RG.z+60,ref:null,t:0}));L2.forEach((it,i)=>RITEMS.push({it,x:RG.x-54+i*(108/(L2.length-1)),z:RG.z+70,ref:null,t:0}))}
 function rangeItemsTick(dt){initRangeItems();for(const r of RITEMS){if(r.ref&&LOOT.includes(r.ref))continue;r.t-=dt;if(r.t>0)continue;r.t=2.5;r.ref=spawnItem(Object.assign({},r.it),r.x,r.z,RG.y+1.12)}}
@@ -2098,7 +2098,7 @@ function doAct(a){if(a==='dash'){jetDash(null);const d=$('bDash');d.classList.ad
   if(a==='cam'){camMode=(camMode+1)%CAMS.length;return}
   if(a==='set'){openSet();return}
   if(a==='aim'){if(running){aiming=!aiming;$('bAim').classList.toggle('down',aiming)}return}
-  if(a==='optic'){const ol=optList(),s=curW();if(!s)return;const i=ol.indexOf(s.opt);setOpt(ol[(i+1)%ol.length]);return}
+  if(a==='optic'){const ol=optList(),s=curW();if(!s)return;if(s.opt===5&&S.dualZ===1){S.dualZ=5;S.optic=5;updOptic();toastMsg('Mira em 5X');saveS();return}const i=ol.indexOf(s.opt);setOpt(ol[(i+1)%ol.length]);return}
   if(a==='heal'){if(healT>0||S.healMode==='rapido'){hwClose();startHeal()}else hwToggle();return}
   if(a.startsWith('hw_')){hwClose();healWith(a.slice(3));return}
   if(a==='slot0'||a==='slot1'){switchSlot(+a[4]);return}
@@ -2192,7 +2192,7 @@ function weaponIcon(id){if(WICON[id])return WICON[id];try{const W=200,Hh=60,rr=w
 // inventário
 function optList(){const s=curW(),L=[0];for(const k in INV.optBag)if(INV.optBag[k]>0&&!L.includes(+k))L.push(+k);if(s&&s.opt>0&&!L.includes(s.opt))L.push(s.opt);return L.sort((a,b)=>a-b)}
 // põe a mira n na arma atual: a que estava nela volta para a mochila; só dá se houver uma solta desse tipo
-function setOpt(n){const s=curW();if(!s||s.opt===n)return false;if(n>0){if(!(INV.optBag[n]>0)){toastMsg('Essa mira já está na outra arma · pegue outra igual');return false}INV.optBag[n]--}
+function setOpt(n){const s=curW();if(!s||s.opt===n)return false;if(n===5&&!dualOk(s)){toastMsg('A mira 1X/5X só encaixa no ÓRION e no FALCÃO');return false}if(n===5)S.dualZ=1;if(n>0){if(!(INV.optBag[n]>0)){toastMsg('Essa mira já está na outra arma · pegue outra igual');return false}INV.optBag[n]--}
   if(s.opt>0)INV.optBag[s.opt]=(INV.optBag[s.opt]||0)+1;s.opt=n;S.optic=optZ(n);updOptic();syncOptics();return true}
 function syncOptics(){INV.optics=new Set([0,...optList(),...INV.slots.filter(Boolean).map(q=>q.opt||0)])}
 const INV={slots:[{id:'vespa',mag:30,opt:1},null],cur:0,ammo:{leve:90,pesada:0,energia:0,precisao:0},sering:0,kit:0,cel:0,bat:0,gren:1,optics:new Set([0]),optBag:{},hp:100,sh:0,shMax:0,colete:0,mochila:0,pente:{leve:0,pesada:0}};
@@ -2227,7 +2227,7 @@ function itemMesh(it){const g=new THREE.Group(),col=itemCol(it);
   else if(it.type==='mira'){const sm=sightModel(sightOf(it.lv));sm.scale.setScalar(3.2);sm.position.y=-.12;body.add(sm)}
   else if(it.type==='granada'){const gm=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),wm(0x2a2d32));body.add(gm);const gb=new THREE.Mesh(new THREE.TorusGeometry(.13,.03,4,12),wm(0xff8a1a,1));gb.rotation.x=PI/2;body.add(gb)}
   g.userData.body=body;return g}
-const ITEM_N=it=>it.type==='arma'?WPN[it.id].n:it.type==='municao'?'Munição '+AMMO_N[it.id]+' ×'+it.q:it.type==='colete'?'Colete '+COLN[it.lv]+' · escudo '+COLCAP[it.lv]:it.type==='mira'?'Mira '+it.lv+'X · '+SIGHTS[sightOf(it.lv)]:it.type==='granada'?'Granada':it.type==='mochila'?'Mochila '+MOCH_N[it.lv]+' · nível '+it.lv:it.type==='pente'?PENTE[it.id].n:({sering:'Seringa',kit:'Kit médico',cel:'Célula de escudo',bat:'Bateria de escudo'})[it.id];
+const ITEM_N=it=>it.type==='arma'?WPN[it.id].n:it.type==='municao'?'Munição '+AMMO_N[it.id]+' ×'+it.q:it.type==='colete'?'Colete '+COLN[it.lv]+' · escudo '+COLCAP[it.lv]:it.type==='mira'?'Mira '+optL(it.lv)+' · '+SIGHTS[sightOf(it.lv)]:it.type==='granada'?'Granada':it.type==='mochila'?'Mochila '+MOCH_N[it.lv]+' · nível '+it.lv:it.type==='pente'?PENTE[it.id].n:({sering:'Seringa',kit:'Kit médico',cel:'Célula de escudo',bat:'Bateria de escudo'})[it.id];
 function spawnItem(it,x,z,y){it.x=x;it.z=z;it.y=y??groundAt(x,z,H(x,z)+.5);it.m=itemMesh(it);it.m.position.set(it.x,it.y,it.z);lootGrp.add(it.m);LOOT.push(it);return it}
 function randItem(r){const W=Object.keys(WPN),k=r();
   if(k<.2){const id=W[(r()*W.length)|0];return {type:'arma',id}}
@@ -2237,13 +2237,13 @@ function randItem(r){const W=Object.keys(WPN),k=r();
   if(k<.86){const q=r();return {type:'mochila',lv:q<.55?1:q<.87?2:3}}
   if(k<.895){const q=r();return {type:'pente',id:q<.45?'leve':q<.8?'pesada1':'pesada2'}}
   if(k<.915)return {type:'granada'};
-  {const o=[1,2,2,3,3,4];return {type:'mira',lv:o[(r()*o.length)|0]}}}
+  {const o=[1,2,2,3,3,4,5];return {type:'mira',lv:o[(r()*o.length)|0]}}}
 // itens dentro das casas, galpões e fábricas (no chão de dentro)
 function lootInHouses(r,f){for(const hb of HOLLOW){if(!f(hb))continue;const n=hb.r>9?3:2;let k=0;for(let t=0;t<n*10&&k<n;t++){const a=r()*PI*2,d=r()*hb.r*.42,x=hb.x+Math.cos(a)*d,z=hb.z+Math.sin(a)*d,fy=hb.ys?hb.ys[Math.floor(r()*hb.ys.length)]:0,h=groundAt(x,z,H(x,z)+fy+1.2);
     if(blocked(x,z,h,1.4))continue;let ok=true;for(let i=LOOT.length-1;i>=0&&i>LOOT.length-60;i--){const o=LOOT[i];if(Math.abs(o.x-x)<1.1&&Math.abs(o.z-z)<1.1){ok=false;break}}if(!ok)continue;spawnItem(randItem(r),x,z,h);k++}
     // miras extras: uma chance em cada andar de cada prédio/casa
     for(const fy0 of (hb.ys||[0]))if(r()<.6){for(let t=0;t<12;t++){const a=r()*PI*2,d=r()*hb.r*.4,x=hb.x+Math.cos(a)*d,z=hb.z+Math.sin(a)*d,h=groundAt(x,z,H(x,z)+fy0+1.2);if(blocked(x,z,h,1.4))continue;spawnItem(rndMira(r),x,z,h);break}}}}
-function rndMira(r){const o=[1,1,2,2,3,3,4];return {type:'mira',lv:o[(r()*o.length)|0]}}
+function rndMira(r){const o=[1,1,2,2,3,3,4,5];return {type:'mira',lv:o[(r()*o.length)|0]}}
 function spawnLoot(){const r=mulberry(77);let tries=0;const place=(cx,cz,rad,n)=>{let k=0;for(let t=0;t<n*12&&k<n;t++){const a=r()*PI*2,d=Math.sqrt(r())*rad,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,h=H(x,z);
     if(h<.5||edgeE(x,z)>.92||blocked(x,z,h,1.4))continue;let ok=true;for(const o of LOOT)if(Math.abs(o.x-x)<1.4&&Math.abs(o.z-z)<1.4){ok=false;break}if(!ok)continue;spawnItem(randItem(r),x,z);k++}};
   for(const l of LOCS)place(l.x,l.z,l.r*.85,45);place(0,0,WR*.85,260);lootInHouses(r,h=>h.x<1500);
@@ -2275,8 +2275,8 @@ function take(it,idx,auto){if(idx==null)idx=LOOT.indexOf(it);if(idx<0)return;
   if(it.type==='arma'){let s=INV.slots[0]?INV.slots[1]?INV.cur:1:0;const old=INV.slots[s];
     INV.slots[s]={id:it.id,mag:it.mag??WPN[it.id].mag,opt:it.opt??WPN[it.id].opt};
     // a mira da arma que sai fica com você: vai para a arma nova (se ela não tiver) ou para a mochila
-    if(old&&old.opt>0){if(!INV.slots[s].opt)INV.slots[s].opt=old.opt;else INV.optBag[old.opt]=(INV.optBag[old.opt]||0)+1;old.opt=0}
-    else if(!INV.slots[s].opt&&INV.pendOpt&&INV.optBag[INV.pendOpt]>0){INV.optBag[INV.pendOpt]--;INV.slots[s].opt=INV.pendOpt;INV.pendOpt=0}
+    if(old&&old.opt>0){if(!INV.slots[s].opt&&(old.opt!==5||dualOk(INV.slots[s])))INV.slots[s].opt=old.opt;else INV.optBag[old.opt]=(INV.optBag[old.opt]||0)+1;old.opt=0}
+    else if(!INV.slots[s].opt&&INV.pendOpt&&INV.optBag[INV.pendOpt]>0&&(INV.pendOpt!==5||dualOk(INV.slots[s]))){INV.optBag[INV.pendOpt]--;INV.slots[s].opt=INV.pendOpt;INV.pendOpt=0}
     try{syncOptics()}catch(e){}
     if(old)spawnItem({type:'arma',id:old.id,mag:old.mag,opt:old.opt},P.x+Math.sin(P.face+1.6)*.9,P.z+Math.cos(P.face+1.6)*.9);INV.cur=s;equipVisual();toastMsg(WPN[it.id].n+' · '+WPN[it.id].t)}
   else if(it.type==='municao'){if(!usesAmmo(it.id)){if(!auto)toastMsg(INV.slots.some(Boolean)?'Essa munição não é das suas armas':'Pegue uma arma primeiro');return}const add=Math.max(0,Math.min(it.q,(auto?Math.min(ammoMax(),autoLim(it.id)):ammoMax())-INV.ammo[it.id]));INV.ammo[it.id]+=add;it.q-=add;if(it.q>0){updInvHud();return}}
@@ -2285,8 +2285,8 @@ function take(it,idx,auto){if(idx==null)idx=LOOT.indexOf(it);if(idx<0)return;
   else if(it.type==='mochila'){if(it.lv<=bagLv()){toastMsg('Você já tem uma mochila igual ou melhor');return}const old=bagLv();if(old)spawnItem({type:'mochila',lv:old},P.x+Math.sin(P.face+1.6)*.9,P.z+Math.cos(P.face+1.6)*.9);INV.mochila=it.lv;toastMsg('Mochila '+MOCH_N[it.lv]+' · munição até '+ammoMax()+' · curas e granadas a mais')}
   else if(it.type==='pente'){const Q=PENTE[it.id];INV.pente=INV.pente||{leve:0,pesada:0};if((INV.pente[Q.am]|0)>=Q.lv){toastMsg('Você já tem um pente igual ou melhor');return}INV.pente[Q.am]=Q.lv;toastMsg(Q.n+' · '+Q.d)}
   else if(it.type==='granada'){if((INV.gren||0)>=grenMax()){toastMsg('Máximo de '+grenMax()+' granadas');return}INV.gren=(INV.gren||0)+1;toastMsg('Granada · '+INV.gren)}
-  else if(it.type==='mira'){const s=curW();if(s){const old=s.opt|0;s.opt=it.lv;S.optic=optZ(it.lv);updOptic();syncOptics();if(old>0){const a=P.face+PI+(Math.random()-.5),x=P.x+Math.sin(a)*1.1,z=P.z+Math.cos(a)*1.1;spawnItem({type:'mira',lv:old,nod:now+6000},x,z,groundAt(x,z,P.y+.6))}
-    toastMsg('Mira '+it.lv+'x encaixada'+(old>0?' · a '+old+'x caiu no chão':''))}else{INV.optBag[it.lv]=(INV.optBag[it.lv]||0)+1;syncOptics();toastMsg('Mira '+it.lv+'x guardada na mochila')}}
+  else if(it.type==='mira'){const s0=curW(),s=it.lv===5&&!dualOk(s0)?null:s0;if(s){if(it.lv===5)S.dualZ=1;const old=s.opt|0;s.opt=it.lv;S.optic=optZ(it.lv);updOptic();syncOptics();if(old>0){const a=P.face+PI+(Math.random()-.5),x=P.x+Math.sin(a)*1.1,z=P.z+Math.cos(a)*1.1;spawnItem({type:'mira',lv:old,nod:now+6000},x,z,groundAt(x,z,P.y+.6))}
+    toastMsg('Mira '+optL(it.lv)+' encaixada'+(old>0?' · a '+optL(old)+' caiu no chão':''))}else{INV.optBag[it.lv]=(INV.optBag[it.lv]||0)+1;syncOptics();toastMsg(it.lv===5&&s0?'A mira 1X/5X só encaixa no ÓRION e no FALCÃO · guardada na mochila':'Mira '+optL(it.lv)+' guardada na mochila')}}
   lootGrp.remove(it.m);LOOT.splice(idx,1);play('pickup',.7,1,()=>sfx(1400,.06,.15));updInvHud()}
 function toastMsg(t){const tt=$('toast');tt.textContent=t;tt.className='hud on';toastT=1.8}
 // curas
@@ -2854,15 +2854,16 @@ function opticSVG(n,c){const W=innerWidth,Hh=innerHeight,cx=W/2,cy=Hh/2,R0=Math.
       g+=dot(cx,cy,2.3,'#ff2a2a')}}
   return g}
 // ================= MIRAS (5 modelos) =================
-const SIGHTS={holo3d:'Holográfica 3D',ponto3d:'Ponto vermelho 3D',luneta3d:'Luneta 3D',longa3d:'Luneta longa 3D',ferro:'Mira de ferro',reflex:'Reflex compacta',tatica:'Holográfica tática',circular:'Óptica circular',modular:'Circular modular',longa:'Longo alcance'};
-const SIGHT_DEF={0:'ferro',1:'holo3d',2:'ponto3d',3:'luneta3d',4:'longa3d'};
+const SIGHTS={dual3d:'Variável 1X/5X',holo3d:'Holográfica 3D',ponto3d:'Ponto vermelho 3D',luneta3d:'Luneta 3D',longa3d:'Luneta longa 3D',ferro:'Mira de ferro',reflex:'Reflex compacta',tatica:'Holográfica tática',circular:'Óptica circular',modular:'Circular modular',longa:'Longo alcance'};
+const SIGHT_DEF={0:'ferro',1:'holo3d',2:'ponto3d',3:'luneta3d',4:'longa3d',5:'dual3d'};
+const LRW=id=>id==='orion'||id==='falcao',dualOk=s=>!!s&&LRW(s.id);
 // miras com modelo 3D (Meshy). Enquanto carregam, usa a mira simples parecida (fb)
-const SIGHT3D={holo3d:{f:'mira1x.glb?v=1',s:.032,fb:'tatica',fp:1},ponto3d:{f:'mira2x.glb?v=1',s:.075,fb:'reflex',fp:1},luneta3d:{f:'mira3x.glb?v=1',s:.085,fb:'circular',ry:PI/2},longa3d:{f:'mira4x.glb?v=1',s:.105,fb:'modular',ry:-PI/2}},SMDL={},SB=d=>SIGHT3D[d]?SIGHT3D[d].fb:d;
+const SIGHT3D={holo3d:{f:'mira1x.glb?v=1',s:.032,fb:'tatica',fp:1},ponto3d:{f:'mira2x.glb?v=1',s:.075,fb:'reflex',fp:1},luneta3d:{f:'mira3x.glb?v=1',s:.085,fb:'circular',ry:PI/2},longa3d:{f:'mira4x.glb?v=1',s:.105,fb:'modular',ry:-PI/2},dual3d:{f:'mira_x1x5.glb?v=1',s:.05,fb:'tatica',fp:1}},SMDL={},SB=d=>SIGHT3D[d]?SIGHT3D[d].fb:d;
 function loadSight3D(){if(!THREE.GLTFLoader)return;for(const [d,M] of Object.entries(SIGHT3D))new THREE.GLTFLoader().load(M.f,gl=>{const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.castShadow=true;const mt=o.material;if(mt&&mt.map){mt.map.encoding=THREE.LinearEncoding;mt.needsUpdate=true}if(mt&&mt.transparent)mt.depthWrite=false}});
   const bb=new THREE.Box3().setFromObject(m);m.scale.setScalar(M.s);m.position.y=-bb.min.y*M.s;if(M.ry)m.rotation.y=M.ry;SMDL[d]=m;
   scene.traverse(o=>{if(o.name==='sight'&&o.userData.s3d===d){for(const c of [...o.children])o.remove(c);o.add(m.clone());o.userData.s3d=null}});try{applySight()}catch(e){}},undefined,e=>console.warn('mira 3D',d,e))}
-const sightOf=n=>n===0?'ferro':S['sight'+n]||SIGHT_DEF[n]||'circular';const optZ=o=>Math.max(1,o|0),optL=n=>n?n+'X':'FERRO',curOpt=()=>{const s=curW();return s?s.opt:S.optic};
-const LENS={holo3d:[.0346,0,.2],ponto3d:[.0315,0,.2],luneta3d:[.039,0,.19],longa3d:[.035,0,.19],ferro:[.03,-.045,.17],reflex:[.046,.022,.2],tatica:[.052,.02,.2],circular:[.04,.044,.19],modular:[.042,.035,.19],longa:[.044,.106,.13]};
+const sightOf=n=>n===0?'ferro':n===5?'dual3d':S['sight'+n]||SIGHT_DEF[n]||'circular';const optZ=o=>o===5?(S.dualZ===1?1:5):Math.max(1,o|0),optL=n=>n===5?'1X/5X':n?n+'X':'FERRO',curOpt=()=>{const s=curW();return s?s.opt:S.optic};
+const LENS={dual3d:[.026,0,.2],holo3d:[.0346,0,.2],ponto3d:[.0315,0,.115],luneta3d:[.039,0,.19],longa3d:[.035,0,.19],ferro:[.03,-.045,.17],reflex:[.046,.022,.2],tatica:[.052,.02,.2],circular:[.04,.044,.19],modular:[.042,.035,.19],longa:[.044,.106,.13]};
 function sightModel(d,fp){if(SIGHT3D[d]&&fp&&!SIGHT3D[d].fp)d=SIGHT3D[d].fb;if(SIGHT3D[d]){if(SMDL[d]){const g=new THREE.Group();g.name='sight';g.add(SMDL[d].clone());return g}const g=sightModel(SIGHT3D[d].fb);g.userData.s3d=d;return g}const g=new THREE.Group();g.name='sight';const L=c=>new THREE.MeshLambertMaterial({color:c}),Gl=c=>new THREE.MeshBasicMaterial({color:c}),
   B=(w,h,dd,m,x,y,z,rx=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,dd),m);o.position.set(x,y,z);o.rotation.x=rx;g.add(o);return o},
   C=(r,l,m,x,y,z,seg=14,r2,op)=>{if(op){const ln=new THREE.Mesh(new THREE.CylinderGeometry((r2??r)*.97,r*.97,l,seg,1,true),new THREE.MeshBasicMaterial({color:0x15161a,side:THREE.BackSide}));ln.rotation.x=PI/2;ln.position.set(x,y,z);g.add(ln)}const o=new THREE.Mesh(new THREE.CylinderGeometry(r2??r,r,l,seg,1,!!op),m);o.rotation.x=PI/2;o.position.set(x,y,z);g.add(o);return o},
