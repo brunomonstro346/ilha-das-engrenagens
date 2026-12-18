@@ -417,7 +417,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 125</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 126</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -541,7 +541,7 @@ function charLOD(b,d){d=Math.hypot(b.holder.position.x-camera.position.x,b.holde
   const lw=effKey()==='baixo',lv=d<(lw?7:20)?0:d<(lw?30:65)?1:2;if(b.lodL!==lv){b.lodL=lv;for(const L of b.lods)L.m.geometry=L.g[lv]}}
 const DEF={upSharp:false,upScale:.7,fewBots:true,voice:true,voiceVol:1,autoGun:true,vc_armas:1,vc_passos:1,vc_jetpack:1,vc_agua:1,vc_vento:1,vc_queda:1,vc_deserto:1,vc_neve:1,vc_pantano:1,vc_fabrica:1,vc_itens:1,vc_outros:1,preset:'auto',res:.85,shadows:true,view:420,parts:.7,grass:.45,fpsCap:60,btnAlpha:.85,btnScale:1,ret:'holo',retColor:'#2ee6ff',retSize:1,info:false,gyro:'off',gyroSens:1,gyroSensAds:.7,adsView:'fp',rgHud:'full',look:'normal',aa:'on',sight1:'holo3d',sight2:'ponto3d',sight3:'luneta3d',sight4:'longa3d',sight6:'longa',optStyle:'padrao',optDist:true,volSfx:1,volAmb:.7,recAudio:true,recMic:false,fireAim:'off',aimAssist:'leve',mmap:true,jpShow:false,bloom:true,dynres:true,healMode:'roda',shq:'auto',gyroInv:false,gyroInvY:false,gyroSmooth:.3,gyroDead:1,gyroBias:[0,0,0],sens:5,sensAds:4,leftFire:true,aimMode:'toggle',jumpCam:false,climbMode:'trad',moveStyle:'camera',optic:1,sensX1:.9,sensX2:.7,sensX3:.55,sensX4:.45,sensX5:.38,sensX6:.32,climbHint:true,joyMode:'float',vol:.8,autoRun:'off',recBtn:true,auto_sering:12,auto_kit:6,auto_cel:12,auto_bat:5,auto_gren:12,auto_leve:480,auto_pesada:480,auto_energia:480,auto_precisao:480,autoBetter:true};
 const S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('ilha_set')||'{}'))}catch(e){}
-if((S._v||0)<2){S.climbMode='trad';S._v=2}S.adsView='fp';if(S.optic>4)S.optic=4;for(const n of [1,2,3,4])if(S['sight'+n]==='longa')S['sight'+n]=null;delete S.sight6;if(S.moveStyle==='apex')S.moveStyle='camera';if((S._v||0)<3){if(S.gyroInv)S.gyroInvY=true;S._v=3}if(S._v<4){S.adsView='fp';S._v=4}if(S._v<5){if(S.sight1==='reflex')S.sight1='holo3d';if(S.sight2==='tatica')S.sight2='ponto3d';S._v=5}if(S._v<6){if(S.sight3==='circular')S.sight3='luneta3d';if(S.sight4==='modular')S.sight4='longa3d';S._v=6}
+if((S._v||0)<2){S.climbMode='trad';S._v=2}if(!S._gy3){S._gy3=1;S.gyroInv=false;S.gyroInvY=false;S.gyroCalOk=0}S.adsView='fp';if(S.optic>4)S.optic=4;for(const n of [1,2,3,4])if(S['sight'+n]==='longa')S['sight'+n]=null;delete S.sight6;if(S.moveStyle==='apex')S.moveStyle='camera';if((S._v||0)<3){if(S.gyroInv)S.gyroInvY=true;S._v=3}if(S._v<4){S.adsView='fp';S._v=4}if(S._v<5){if(S.sight1==='reflex')S.sight1='holo3d';if(S.sight2==='tatica')S.sight2='ponto3d';S._v=5}if(S._v<6){if(S.sight3==='circular')S.sight3='luneta3d';if(S.sight4==='modular')S.sight4='longa3d';S._v=6}
 const saveS=()=>{try{localStorage.setItem('ilha_set',JSON.stringify(S))}catch(e){}};
 const PRESETS={baixo:{res:1,shadows:false,view:240,parts:.3,grass:0,cap:.8,sm:512},medio:{res:.85,shadows:true,view:420,parts:.7,grass:.45,cap:1.1,sm:512},alto:{res:1,shadows:true,view:560,parts:1,grass:1,cap:1.5,sm:1024},ultra:{res:1,shadows:true,view:700,parts:1,grass:1,cap:1.75,sm:2048}};
 const DR={v:1,acc:0,n:0};const upsOn=()=>!!S.upSharp&&effKey()==='baixo';const prNow=()=>upsOn()?Math.min(devicePixelRatio||1,1):Math.min(devicePixelRatio||1,PRESETS[effKey()]?PRESETS[effKey()].cap:1.5)*S.res*(S.aa==='alto'&&!isTouch?1.35:1)*DR.v;
@@ -3934,7 +3934,11 @@ function gyRates(e){const r=e.rotationRate;const b=S.gyroBias||[0,0,0];const w=[
   const ag=e.accelerationIncludingGravity,F=gyAxes();let up=F.up;
   if(ag&&ag.x!=null){const a=[ag.x,ag.y,ag.z];if(!GY.G)GY.G=a.slice();else for(let i=0;i<3;i++)GY.G[i]+=(a[i]-GY.G[i])*.08;const l=Math.hypot(...GY.G);if(l>5)up=GY.G.map(v=>v/l)}
   let rt=F.rt.slice();const d=rt[0]*up[0]+rt[1]*up[1]+rt[2]*up[2];rt=rt.map((v,i)=>v-d*up[i]);const rl=Math.hypot(...rt);rt=rl>.2?rt.map(v=>v/rl):F.rt;
-  const dot=(a,c)=>a[0]*c[0]+a[1]*c[1]+a[2]*c[2];return {w,yaw:dot(w,up),pitch:-dot(w,rt)}}
+  const dot=(a,c)=>a[0]*c[0]+a[1]*c[1]+a[2]*c[2];
+  if(S.gyroAxR&&S.gyroAxU){let aR=S.gyroAxR,aU=S.gyroAxU;const da=(((gyAng()-(S.gyroAng||0))%360)+360)%360;if(da===180){aR=[-aR[0],-aR[1],aR[2]];aU=[-aU[0],-aU[1],aU[2]]}
+    return {w,yaw:-dot(w,aR),pitch:-dot(w,aU),learned:1}}
+  return {w,yaw:dot(w,up),pitch:-dot(w,rt)}}
+function gyAng(){let a=0;try{a=screen.orientation?screen.orientation.angle:(window.orientation||0)}catch(_){}return ((a%360)+360)%360}
 function onMotion(e){const r=e.rotationRate;if(!r||(r.alpha==null&&r.beta==null))return;gyroGot=true;
   const tn=performance.now();let dt=GY.t0?(tn-GY.t0)/1000:0;GY.t0=tn;if(!(dt>0))return;dt=Math.min(dt,.05);
   if(GY.cal){gyCalSample(e,dt);return}
@@ -3949,21 +3953,21 @@ function bindGyro(){if(gyroBound)return;gyroBound=true;
 // assistente de calibração
 const GCAL_STEPS=[
   {t:'1 de 3 · Segure o celular do jeito que você joga e deixe PARADO.',d:2.5},
-  {t:'2 de 3 · Agora vire o celular devagar para a DIREITA, como se fosse filmar algo do seu lado direito.',m:'yaw'},
-  {t:'3 de 3 · Agora aponte o celular para CIMA, como se fosse filmar o céu.',m:'pitch'}];
+  {t:'2 de 3 · Agora mexa o celular devagar para a DIREITA, do jeito que você quer que a mira vá para a direita.',m:'yaw'},
+  {t:'3 de 3 · Agora incline o celular devagar para CIMA, do jeito que você quer que a mira suba.',m:'pitch'}];
 function gyCalMsg(t,p,end){const o=$('gyCal');if(!o)return;o.querySelector('.gct').textContent=t;o.querySelector('.gcb i').style.width=Math.round((p||0)*100)+'%';o.querySelector('.gcok').style.display=end?'':'none';o.querySelector('.gcx').textContent=end?'Fechar':'Cancelar'}
 function gyCalStart(){let o=$('gyCal');if(!o){o=document.createElement('div');o.id='gyCal';
     o.innerHTML='<div class="gcw"><div class="shd">Calibrar giroscópio</div><p class="gct"></p><div class="gcb"><i></i></div><div><button class="sbtn gcok">Calibrar de novo</button><button class="sbtn gcx">Cancelar</button></div></div>';
-    document.body.appendChild(o);o.querySelector('.gcx').onclick=()=>{if(GY.cal){const O=GY.cal.old;S.gyroBias=O.b||[0,0,0];S.gyroInv=O.ix;S.gyroInvY=O.iy}GY.cal=null;o.style.display='none'};o.querySelector('.gcok').onclick=()=>gyCalStart()}
-  o.style.display='flex';gyroGot=false;bindGyro();GY.cal={step:0,t:0,n:0,s:[0,0,0],s2:[0,0,0],acc:0,old:{b:S.gyroBias,ix:S.gyroInv,iy:S.gyroInvY}};S.gyroBias=[0,0,0];GY.G=null;gyCalMsg(GCAL_STEPS[0].t,0);
+    document.body.appendChild(o);o.querySelector('.gcx').onclick=()=>{if(GY.cal){const O=GY.cal.old;S.gyroBias=O.b||[0,0,0];S.gyroInv=O.ix;S.gyroInvY=O.iy;S.gyroAxR=O.r;S.gyroAxU=O.u;S.gyroAng=O.a}GY.cal=null;o.style.display='none'};o.querySelector('.gcok').onclick=()=>gyCalStart()}
+  o.style.display='flex';gyroGot=false;bindGyro();GY.cal={step:0,t:0,n:0,s:[0,0,0],s2:[0,0,0],acc:0,v:[0,0,0],old:{b:S.gyroBias,ix:S.gyroInv,iy:S.gyroInvY,r:S.gyroAxR,u:S.gyroAxU,a:S.gyroAng}};S.gyroBias=[0,0,0];GY.G=null;gyCalMsg(GCAL_STEPS[0].t,0);
   setTimeout(()=>{if(GY.cal&&!gyroGot)gyCalMsg('O giroscópio não respondeu. Dentro do visualizador do Claude o navegador bloqueia esse sensor; abra o jogo pelo link do GitHub Pages e tente de novo.',0,1)},2600)}
 function gyCalSample(e,dt){const C=GY.cal,st=GCAL_STEPS[C.step],r=e.rotationRate;
   if(C.step===0){const w=[r.beta||0,r.gamma||0,r.alpha||0];C.t+=dt;C.n++;for(let i=0;i<3;i++){C.s[i]+=w[i];C.s2[i]+=w[i]*w[i]}gyRates(e);
     if(C.t>=st.d){const m=C.s.map(v=>v/C.n),sd=Math.max(...C.s2.map((v,i)=>Math.sqrt(Math.max(0,v/C.n-m[i]*m[i]))));
       if(sd>4){C.t=0;C.n=0;C.s=[0,0,0];C.s2=[0,0,0];gyCalMsg('O celular mexeu. '+st.t,0);return}
-      S.gyroBias=m;C.step=1;C.acc=0;C.t=0;gyCalMsg(GCAL_STEPS[1].t,0)}else gyCalMsg(st.t,C.t/st.d);return}
-  const R=gyRates(e),v=st.m==='yaw'?R.yaw:R.pitch;C.acc+=v*dt;C.t+=dt;gyCalMsg(st.t,Math.min(1,Math.abs(C.acc)/30));
-  if(Math.abs(C.acc)>=30){if(st.m==='yaw')S.gyroInv=C.acc>0;else S.gyroInvY=C.acc>0;C.step++;C.acc=0;C.t=0;
+      S.gyroBias=m;S.gyroAxR=null;S.gyroAxU=null;C.step=1;C.acc=0;C.v=[0,0,0];C.t=0;gyCalMsg(GCAL_STEPS[1].t,0)}else gyCalMsg(st.t,C.t/st.d);return}
+  const R=gyRates(e);for(let i=0;i<3;i++)C.v[i]+=R.w[i]*dt;C.acc=Math.hypot(...C.v);C.t+=dt;gyCalMsg(st.t,Math.min(1,C.acc/30));
+  if(C.acc>=30){const n=C.v.map(x=>x/C.acc);if(st.m==='yaw'){S.gyroAxR=n;S.gyroInv=false}else{const r=S.gyroAxR||[0,0,0],d=n[0]*r[0]+n[1]*r[1]+n[2]*r[2];let u=n.map((x,i)=>x-d*r[i]);const l=Math.hypot(...u);u=l>.3?u.map(x=>x/l):n;S.gyroAxU=u;S.gyroInvY=false;S.gyroAng=gyAng()}C.step++;C.acc=0;C.v=[0,0,0];C.t=0;
     if(C.step>=GCAL_STEPS.length){GY.cal=null;if(S.gyro==='off')S.gyro='on';S.gyroCalOk=1;saveS();gyCalMsg('Pronto! Giroscópio calibrado e ligado. Se ainda tremer, aumente a Suavização.',1,1);if(typeof renderSet==='function'&&$('sBody'))renderSet()}
     else gyCalMsg(GCAL_STEPS[C.step].t,0)}
   else if(C.t>10){gyCalMsg('Não percebi o movimento. '+st.t,0);C.t=0;C.acc=0}}
@@ -4031,7 +4035,7 @@ function onSet(k){
 $('sTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)renderSet(b.dataset.t)});
 $('sBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.sact==='expProg'){progExport();return}if(b.dataset.sact==='impProg'){progImport();return}
-  if(b.dataset.sact==='conta'){closeSet();loginOpen(true);return}if(b.dataset.sact==='quit'){closeSet();if(running||ARN.match)toLobby();return}if(b.dataset.sact==='edit'){startEdit();return}if(b.dataset.sact==='gyroCal'){gyCalStart();return}if(b.dataset.sact==='gyroReset'){S.gyroBias=[0,0,0];S.gyroInv=false;S.gyroInvY=false;S.gyroCalOk=0;saveS();renderSet();return}if(b.dataset.sact==='resetHud'){layout={};try{localStorage.removeItem('ilha_hud')}catch(_){}applyLayout();return}
+  if(b.dataset.sact==='conta'){closeSet();loginOpen(true);return}if(b.dataset.sact==='quit'){closeSet();if(running||ARN.match)toLobby();return}if(b.dataset.sact==='edit'){startEdit();return}if(b.dataset.sact==='gyroCal'){gyCalStart();return}if(b.dataset.sact==='gyroReset'){S.gyroBias=[0,0,0];S.gyroInv=false;S.gyroInvY=false;S.gyroCalOk=0;S.gyroAxR=null;S.gyroAxU=null;saveS();renderSet();return}if(b.dataset.sact==='resetHud'){layout={};try{localStorage.removeItem('ilha_hud')}catch(_){}applyLayout();return}
   if(b.dataset.r){S.ret=b.dataset.r;saveS();renderSet();return}if(b.dataset.c){S.retColor=b.dataset.c;saveS();renderSet();return}
   const k=b.dataset.k;if(!k)return;const row=findRow(k);
   if(b.dataset.j!=null&&row&&row.o){S[k]=row.o[+b.dataset.j][0];onSet(k);renderSet();return}
