@@ -45,7 +45,7 @@ jobs:
       - name: Montar projeto Capacitor
         run: |
           mkdir -p ../app/www
-          rsync -a --exclude='.git' --exclude='.github' --exclude='README.md' --exclude='_test.html' ./ ../app/www/
+          rsync -a --exclude='.git' --exclude='.github' --exclude='fs' --exclude='README.md' --exclude='_test.html' ./ ../app/www/
           cd ../app
           npm init -y >/dev/null
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6

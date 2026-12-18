@@ -59,7 +59,8 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;position:fixed;inse
 #lbSquad .sl img{width:34px;height:34px;border-radius:7px;object-fit:cover;background:#3a2414;border:2px solid #4fb4ff}#lbSquad .sl.me img{border-color:#ffd27a}#lbSquad .sl:not(.me) span{color:#9fd4ff}
 #lbPanel{position:absolute;right:max(12px,env(safe-area-inset-right));top:56px;bottom:78px;width:min(300px,38vw);overflow:auto;display:flex;flex-direction:column;gap:7px;scrollbar-width:none}
 #lbPanel .hd{align-self:stretch;text-align:right;font:italic 700 16px 'Chakra Petch';letter-spacing:.06em;background:linear-gradient(90deg,#0000,#123a6ad8 40%);padding:6px 12px;border-right:4px solid #2ec8ff;clip-path:polygon(8% 0,100% 0,100% 100%,0 100%)}
-#lbPanel .mc{all:unset;cursor:pointer;position:relative;display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:11px;background:linear-gradient(110deg,color-mix(in srgb,var(--c) 38%,#1a120c) ,#1a120ce6 70%);border:2px solid #ffffff22;box-shadow:0 3px 10px #0006}
+#lbPanel .mc.soon{filter:grayscale(.85);opacity:.75}.mc.soon::after{content:'EM BREVE';position:absolute;right:8px;top:8px;transform:rotate(-4deg);background:#ffd24a;color:#111;font:800 13px 'Chakra Petch',sans-serif;padding:3px 9px;border-radius:6px;letter-spacing:.08em}
+.mc{all:unset;cursor:pointer;position:relative;display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:11px;background:linear-gradient(110deg,color-mix(in srgb,var(--c) 38%,#1a120c) ,#1a120ce6 70%);border:2px solid #ffffff22;box-shadow:0 3px 10px #0006}
 #lbPanel .mc.on{border-color:#ffd24a;box-shadow:0 0 0 2px #ffb12a55,0 0 18px #ffb12a55}
 #lbPanel .mc i{flex:none;width:40px;height:40px;border-radius:9px;background:#0005;display:grid;place-items:center;color:#fff}#lbPanel .mc i svg{width:26px;height:26px;fill:#fff}
 #lbPanel .mc b{display:block;font:italic 700 14px 'Chakra Petch';letter-spacing:.03em}#lbPanel .mc small{display:block;font-size:10.5px;line-height:1.25;opacity:.82;margin-top:2px}
@@ -425,7 +426,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 136</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 137</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3703,6 +3704,7 @@ function arenaTick(dt){const m=ARN.match;if(!m)return;
   hudMatch()}
 
 // ---------- Fronteira Solar: modelos 3D do Meshy (carregados só quando o mapa é escolhido) ----------
+const SHARED_F=new Set(["Aether_Spire.col.json", "Aether_Spire_lo.json", "Arvore.col.json", "Arvore.json", "Arvore_lo.json", "Desert_Mesa_Haven.col.json", "Desert_Mesa_Haven_lo.json", "Luminous_Signal_Dish.col.json", "Luminous_Signal_Dish_lo.json", "Luminous_Wave_Bench.col.json", "Luminous_Wave_Bench.json", "Modular_Spaceport_Hangar.col.json", "Modular_Spaceport_Hangar_lo.json", "Neon_Cargo_Stack.col.json", "Neon_Cargo_Stack.json", "Neon_Cube_Portal.col.json", "Neon_Cube_Portal.json", "Neon_Hazard_Barricade.col.json", "Neon_Hazard_Barricade.json", "Neon_Power_Beacon.col.json", "Neon_Power_Beacon_lo.json", "Neon_Power_Crate.col.json", "Neon_Power_Crate.json", "Neon_Sentinel.col.json", "Neon_Sentinel.json", "Neon_Solar_Station.col.json", "Neon_Solar_Station_lo.json", "Solar_Arcade_Hub.col.json", "Solar_Arcade_Hub_lo.json", "Yellow_Halo_Cargo_Drone.col.json", "Yellow_Halo_Cargo_Drone.json"]),FSP=f=>(SHARED_F.has(f)?'shared/':'fs/')+f;
 const FMOD={spire:['Aether_Spire',34],hub:['Solar_Arcade_Hub',9],sta:['Neon_Solar_Station',9.5],hangar:['Modular_Spaceport_Hangar',9],stop:['Aqua_Transit_Haven',3.2],
   mesa:['Desert_Mesa_Haven',10],palm:['Arvore',7.5],hauler:['Hover_Hauler',3.6],dish:['Luminous_Signal_Dish',10],bench:['Luminous_Wave_Bench',.95],cargo:['Neon_Cargo_Stack',2.6],
   board:['Neon_Cube_Portal',4],tank:['Neon_Fusion_Tank',8],barr:['Neon_Hazard_Barricade',1.15],beacon:['Neon_Power_Beacon',22],crate:['Neon_Power_Crate',.85],lamp:['Neon_Sentinel',5.5],
@@ -3747,7 +3749,7 @@ const _fm=new THREE.Matrix4(),_fq=new THREE.Quaternion(),_fs=new V3(),_fp=new V3
 async function loadFront(onProg){if(FR.loaded)return true;if(FR.loading)return false;FR.loading=true;
   const L=frontLayout(),need=[...new Set(L.map(e=>e[0]))],loader=new THREE.GLTFLoader(),MD={};let done=0;
   const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()}),gl=u=>new Promise((ok,er)=>loader.load(u,ok,undefined,er)),one=g=>{let m=null;g.scene.traverse(o=>{if(o.isMesh&&!m)m=o});return m};
-  await Promise.all(need.map(k=>Promise.all([gl('fs/'+FMOD[k][0]+'.json'),gl('fs/'+FMOD[k][0]+'_lo.json').catch(()=>null),get('fs/'+FMOD[k][0]+'.col.json')]).then(([g,gLo,c])=>{
+  await Promise.all(need.map(k=>Promise.all([gl(FSP(FMOD[k][0]+'.json')),gl(FSP(FMOD[k][0]+'_lo.json')).catch(()=>null),get(FSP(FMOD[k][0]+'.col.json'))]).then(([g,gLo,c])=>{
     const mesh=one(g),m=mesh.material;if(m.map){m.map.encoding=THREE.LinearEncoding;m.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());m.map.needsUpdate=true}
     m.metalness=0;m.roughness=.72;m.side=k==='palm'?THREE.DoubleSide:THREE.FrontSide;m.needsUpdate=true;const lo=gLo?one(gLo):null;if(lo&&lo.material.map)lo.material.map.dispose();
     MD[k]={geo:mesh.geometry,lo:lo?lo.geometry:mesh.geometry,mat:m,col:c,s:FMOD[k][1]/(c.max[1]-c.min[1])};done++;if(onProg)onProg(done/need.length)})));
@@ -3823,7 +3825,7 @@ function dmgDirShow(x,z){if(x==null||!isFinite(x))return;let d=DDIR.find(o=>o.t>
 function dmgDirTick(dt){if(!DDIR.length)return;_ddq.copy(camera.quaternion).invert();for(const d of DDIR){if(!(d.t>0)){if(d.e.style.opacity!=='0')d.e.style.opacity='0';continue}d.t-=dt;
   _ddv.set(d.x-camera.position.x,0,d.z-camera.position.z).applyQuaternion(_ddq);const a=Math.atan2(_ddv.x,-_ddv.z);d.e.style.transform='rotate('+(a*180/PI).toFixed(1)+'deg)';d.e.style.opacity=Math.min(1,d.t/.5).toFixed(2)}}
 function loadIslandTrees(){if(!THREE.GLTFLoader||!ITREE.length)return;const L=new THREE.GLTFLoader(),one=g=>{let m=null;g.scene.traverse(o=>{if(o.isMesh&&!m)m=o});return m};
-  Promise.all(['fs/Arvore.json','fs/Arvore_lo.json'].map(u=>new Promise((ok,er)=>L.load(u,ok,undefined,er)))).then(([g,gl])=>{const a=one(g),b=one(gl);
+  Promise.all(['shared/Arvore.json','shared/Arvore_lo.json'].map(u=>new Promise((ok,er)=>L.load(u,ok,undefined,er)))).then(([g,gl])=>{const a=one(g),b=one(gl);
     // cada nível com o seu material (Lambert, como o resto do mapa) e a cor de cada árvore já criada antes do 1º desenho: no celular o material
     // dividido ficava compilado para um nível e o outro saía preto (cor da instância vazia)
     const n=ITREE.length,wh=new THREE.Color(1,1,1);for(const [k,geo,sh] of [['hi',a.geometry,true],['lo',b.geometry,false]]){const mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
@@ -3848,7 +3850,7 @@ function tagRegions(){scene.updateMatrixWorld(true);const skip=new Set([EMB&&EMB
   return [nF,nI]}
 function setRegion(front){FR.on=!!front;camera.layers.set(0);camera.layers.enable(front?2:3);
   hemi.groundColor.setHex(front?0xb89c80:0x7a5038)}
-function enterFront(){const t=$('frLoad');t.style.display='grid';$('frLoadT').textContent='Carregando a Fronteira Solar… 0%';
+function enterFront(){if(FRONT_LOCK){toastMsg('FRONTEIRA SOLAR · em breve');return}const t=$('frLoad');t.style.display='grid';$('frLoadT').textContent='Carregando a Fronteira Solar… 0%';
   loadFront(p=>{$('frLoadT').textContent='Carregando a Fronteira Solar… '+Math.round(p*100)+'%'}).then(ok=>{t.style.display='none';if(!ok)return;
     enterGame.drop=false;enterGame();teleport(FR.x+70,FR.z+40,PI);setRegion(true);document.body.classList.add('infront');startDrop(true);gasStart();toastMsg('FRONTEIRA SOLAR · salte da nave e escolha onde pousar')})
   .catch(e=>{console.error(e);$('frLoadT').textContent='Não consegui carregar os modelos. Confira a internet e tente de novo.';setTimeout(()=>{t.style.display='none';FR.loading=false},2600)})}
@@ -4086,13 +4088,13 @@ info=!!S.info;$('dbg').style.display=info?'block':'none';
 if(S.preset==='auto')setPreset('auto');else applyGraphics();applyLayout();syncUI();updOptic();
 
 // ================= LOBBY =================
-const LBX={};const LOBBY={on:true,sel:PROF.mode,panel:'modos',av:null,frames:0};
+const LBX={};const LOBBY={on:true,sel:PROF.mode==='front'?'br':PROF.mode,panel:'modos',av:null,frames:0};
 const LB_MODES=[{id:'4x4',n:'MATA-MATA 4x4',d:'Rodadas · o esquadrão eliminado primeiro perde · vence quem fizer 4',tag:'NOVO',c:'#ff8a1a',ic:'sq'},
   {id:'5x5',n:'TÁTICO 5x5',d:'Ataque e defesa · capture o ponto A ou B',c:'#2e8dff',ic:'sq'},
   {id:'1x1',n:'DUELO 1x1',d:'Você contra uma Ash · vence quem fizer 3',c:'#c03aff',ic:'one'},
   {id:'br',n:'ILHA · SALTAR DA NAVE',d:'Escolha onde pousar e explore as 8 cidades',c:'#2fb56a',ic:'ship'},
   {id:'exp',n:'EXPLORAR A ILHA',d:'Comece direto no chão, sem a nave',c:'#8a6a3a',ic:'map'},
-  {id:'front',n:'FRONTEIRA SOLAR',d:'Mapa novo futurista · salte da nave e escolha onde pousar',tag:'MAPA NOVO',c:'#ff9a1a',ic:'map'},
+  {id:'front',n:'FRONTEIRA SOLAR',d:'Mapa novo futurista · em breve',c:'#6b6f78',ic:'map',soon:1},
   {id:'treino',n:'TREINO',d:'Campo de tiro com todas as armas e miras',c:'#5a6270',ic:'tgt'}];
 const LB_IC={sq:'<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="8" r="3.2"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6zM10 20c0-4 3-6 6-6s6 2 6 6z"/></svg>',
   one:'<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 4-8 8-8s8 3 8 8z"/></svg>',
@@ -4106,7 +4108,7 @@ function renderLobby(){$('lbName').textContent=PROF.name;$('lbLv').textContent='
   const P_=$('lbPanel');P_.innerHTML='';
   if(LOBBY.panel==='modos'){P_.className='modos';const h=document.createElement('div');h.className='hd';h.textContent='ESCOLHA O MODO';P_.append(h);
     for(const m of LB_MODES){const c=document.createElement('button');c.className='mc'+(m.id===LOBBY.sel?' on':'');c.style.setProperty('--c',m.c);c.innerHTML='<i>'+LB_IC[m.ic]+'</i><div><b></b><small></small></div>'+(m.tag?'<em>'+m.tag+'</em>':'');
-      c.querySelector('b').textContent=m.n;c.querySelector('small').textContent=m.d;if(LBX.thumbs&&LBX.thumbs[m.id])c.style.backgroundImage='linear-gradient(90deg,#140c08f0 0%,#140c08b8 48%,#140c0820 100%),url('+LBX.thumbs[m.id]+')';c.onclick=()=>{LOBBY.sel=m.id;PROF.mode=m.id;saveProf();renderLobby()};P_.append(c)}
+      c.querySelector('b').textContent=m.n;c.querySelector('small').textContent=m.d;if(LBX.thumbs&&LBX.thumbs[m.id])c.style.backgroundImage='linear-gradient(90deg,#140c08f0 0%,#140c08b8 48%,#140c0820 100%),url('+LBX.thumbs[m.id]+')';c.onclick=()=>{if(m.soon){toastMsg(m.n+' · em breve');return}LOBBY.sel=m.id;PROF.mode=m.id;saveProf();renderLobby()};if(m.soon)c.classList.add('soon');P_.append(c)}
     if(MODES[LOBBY.sel]){const d=document.createElement('div');d.className='dif';d.innerHTML='<span>BOTS</span>';for(const k of ['facil','normal','dificil']){const b=document.createElement('button');b.textContent=BOTDIF[k].n;b.className=PROF.dif===k?'on':'';b.onclick=()=>{PROF.dif=k;saveProf();renderLobby()};d.append(b)}
       const mp=document.createElement('small');mp.textContent='Mapa: Fundição do Vapor';d.append(mp);P_.append(d)}}
   else if(LOBBY.panel==='armas'){P_.className='armas';const h=document.createElement('div');h.className='hd';h.textContent='ARMA DAS PARTIDAS';P_.append(h);
@@ -4156,7 +4158,8 @@ function lobbyLife(t){const b=EMB.B;if(!b.Hips)return;const n=(a,f)=>Math.sin(t*
   if(b.Neck)rotM(b.Neck,BY,look*.35);if(b.Head){rotM(b.Head,BY,look*.45);rotM(b.Head,BX,lookUp-.02)}
   if(b.Spine2)rotM(b.Spine2,BX,Math.sin(t*1.6)*.012);EMB.holder.updateMatrixWorld(true)}
 function prewarmGPU(){if(prewarmGPU.t&&performance.now()-prewarmGPU.t<20000)return;prewarmGPU.t=performance.now();try{const tx=new Set();scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>{for(const k of ['map','normalMap','emissiveMap','roughnessMap','metalnessMap','alphaMap'])if(m[k]&&m[k].isTexture)tx.add(m[k])})});for(const t of tx)try{renderer.initTexture(t)}catch(e){}renderer.compile(scene,camera)}catch(e){}}
-function lobbyPlay(){if(!GATE.ok){gateLock();return}DR.dropped=0;DR.lowN=0;DR.hiN=0;try{mergeMovers()}catch(e){}setTimeout(prewarmGPU,400);if(AQ.up&&S.preset==='auto'){AQ.up=0;const o=['baixo','medio','alto','ultra'],i=o.indexOf(effQ);if(i<3){effQ=o[i+1];setPreset('auto')}}document.body.classList.remove('lobby');lobbySky(false);if(LBX.set)LBX.set.visible=false;if($('play').disabled){toastMsg('Ainda carregando…');return}const md=LOBBY.sel;
+const FRONT_LOCK=true;
+function lobbyPlay(){if(!GATE.ok){gateLock();return}if(FRONT_LOCK&&LOBBY.sel==='front'){toastMsg('FRONTEIRA SOLAR · em breve');return}DR.dropped=0;DR.lowN=0;DR.hiN=0;try{mergeMovers()}catch(e){}setTimeout(prewarmGPU,400);if(AQ.up&&S.preset==='auto'){AQ.up=0;const o=['baixo','medio','alto','ultra'],i=o.indexOf(effQ);if(i<3){effQ=o[i+1];setPreset('auto')}}document.body.classList.remove('lobby');lobbySky(false);if(LBX.set)LBX.set.visible=false;if($('play').disabled){toastMsg('Ainda carregando…');return}const md=LOBBY.sel;
   if(MODES[md]&&PROF.friends&&NET.ready()){if(!EMB.ok){toastMsg('A personagem ainda está carregando');return}document.body.classList.add('lobby');lobbySky(true);if(LBX.set)LBX.set.visible=true;onlOpen(md);return}
   if(MODES[md]){if(!EMB.ok){toastMsg('A personagem ainda está carregando');return}LOBBY.on=false;ARN_FX.stage.visible=false;enterGame.drop=false;enterGame();startMatch(md);return}
   if((md==='front'||md==='br')&&PROF.friends&&NET.ready()){brQueue(md);return}
@@ -4229,7 +4232,7 @@ function loadLobbySet(){if(LBX.setLoaded)return;LBX.setLoaded=true;const loader=
   const ITEMS=[['palm',-7.5,-9,.4,.8,0],['palm',8.5,-10,2,.75,0],['board',-3.1,-6.2,.35,.85,0],['lamp',-6.4,-3.2,.6,.75,0],['lamp',6.6,-3.6,-.6,.75,0],['cargo',7.4,-8,-.3,1,0],['crate',5.2,-4.6,.5,.9,0],['crate',5.9,-3.9,1.4,.8,0],
     ['bench',2.8,-5.4,-.2,.9,0],['barr',-5.6,-1.2,.9,.9,0],['drone',3.6,-8.5,.5,.8,3.6],['hub',-16,-30,.5,1.1,0,1],['sta',17,-33,-.5,1.1,0,1],['spire',3,-75,0,1,0,1],['hangar',-42,-62,.7,1.2,0,1],['dish',36,-58,-.6,1.2,0,1],['mesa',-70,-90,0,2,0,1],['mesa',80,-100,1,2.4,0,1],['beacon',-26,-48,.3,1,0,1],['beacon',28,-50,0,1,0,1]];
   const need=[...new Set(ITEMS.map(e=>e[0]+(e[6]?'_lo':'')))],geo={};
-  Promise.all(need.map(n=>{const k=n.replace('_lo',''),f=FMOD[k][0]+(n.endsWith('_lo')?'_lo':'');return Promise.all([new Promise((ok,er)=>loader.load('fs/'+f+'.json',ok,undefined,er)),fetch('fs/'+FMOD[k][0]+'.col.json').then(r=>r.json())]).then(([g,c])=>{let m=null;g.scene.traverse(o=>{if(o.isMesh&&!m)m=o});
+  Promise.all(need.map(n=>{const k=n.replace('_lo',''),f=FMOD[k][0]+(n.endsWith('_lo')?'_lo':'');return Promise.all([new Promise((ok,er)=>loader.load(FSP(f+'.json'),ok,undefined,er)),fetch(FSP(FMOD[k][0]+'.col.json')).then(r=>r.json())]).then(([g,c])=>{let m=null;g.scene.traverse(o=>{if(o.isMesh&&!m)m=o});
     let mt=m.material;if(n.endsWith('_lo')){mt.dispose();m.material=new THREE.MeshLambertMaterial({color:[0x3a3a68,0x463c70,0x2f3560][need.indexOf(n)%3]})}else{if(mt.map){mt.map.encoding=THREE.LinearEncoding;mt.map.needsUpdate=true}mt.metalness=0;mt.roughness=.7;mt.needsUpdate=true}geo[n]={m,c,s:FMOD[k][1]/(c.max[1]-c.min[1])}}).catch(e=>console.warn('lobby',n,e))}))
   .then(()=>{for(const [k,x,z,ry,sc,dy,far] of ITEMS){const G_=geo[k+(far?'_lo':'')];if(!G_)continue;const o=new THREE.Mesh(G_.m.geometry,G_.m.material),s=G_.s*sc;o.scale.setScalar(s);o.rotation.y=ry;o.position.set(x,(dy||0)-G_.c.min[1]*s-(far?0:.02),z);
       o.castShadow=!far;o.receiveShadow=!far;LBX.set.add(o);LBX.objs.push(o);if(k==='drone'){LBX.drone=o;o.userData.y0=o.position.y}}})}
@@ -4240,7 +4243,7 @@ function snapThumb(p,t,fov,hide){const W=renderer.domElement.width,Hh=renderer.d
   scene.fog.far=ff;scene.fog.near=fn;EMB.holder.visible=hv;ARN_FX.stage.visible=true;CHUNKS.cT=0;try{return cv.toDataURL('image/jpeg',.8)}catch(e){return ''}}
 function lobbyThumbs(){const X=ARN.x,Y=ARN.y,Z=ARN.z,A=LOC('NOVA AURORA'),T={};lobbySky(false);
   T['4x4']=snapThumb([X+48,Y+40,Z+72],[X,Y,Z],48,1);T['5x5']=snapThumb([X-74,Y+30,Z+6],[X,Y+2,Z-4],48,1);T['1x1']=snapThumb([X+9,Y+3.5,Z+26],[X,Y+7,Z-6],55,1);
-  T['br']=snapThumb([60,420,620],[0,0,-40],50,1);T['exp']=snapThumb([A.x+70,A.h+55,A.z+95],[A.x,A.h+4,A.z],50,1);T['front']='fs/thumb.jpg';T['treino']=snapThumb([RG.x+20,RG.y+12,RG.z+96],[RG.x,RG.y+2,RG.z+30],52,1);
+  T['br']=snapThumb([60,420,620],[0,0,-40],50,1);T['exp']=snapThumb([A.x+70,A.h+55,A.z+95],[A.x,A.h+4,A.z],50,1);T['treino']=snapThumb([RG.x+20,RG.y+12,RG.z+96],[RG.x,RG.y+2,RG.z+30],52,1);
   lobbySky(true);LBX.thumbs=T;renderLobby()}
 
 // ================= LAÇO =================
