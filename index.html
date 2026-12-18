@@ -245,16 +245,23 @@ body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:non
 .lgGo{all:unset;text-align:center;padding:10px;border-radius:9px;background:linear-gradient(90deg,#ffd24a,#ff9a1a);color:#2a1606;font:italic 800 15px 'Chakra Petch';cursor:pointer}.lgAlt{all:unset;text-align:center;padding:8px;border-radius:9px;background:#ffffff18;font-weight:700;font-size:12px;cursor:pointer}
 .lgF small{font-size:11px;opacity:.7;text-align:center}.lgMe{text-align:center;padding:4px}.lgMe b{display:block;font:italic 800 18px 'Chakra Petch';color:#ffd24a}.lgMe small{font-size:11px;opacity:.75}
 #lgMsg{min-height:16px;font-size:12px;color:#ffb0a0;text-align:center;margin:8px 0 0}.lgX{all:unset;display:none;margin:6px auto 0;font-size:12px;opacity:.75;cursor:pointer;text-align:center;width:100%}#login.back .lgX{display:block}
-#bagTrash{display:none;position:absolute;right:16px;bottom:16px;width:96px;height:96px;border-radius:50%;background:#b3202acc;border:3px dashed #ffd0d0;color:#fff;place-items:center;align-content:center;text-align:center;z-index:5;transition:transform .12s}#bagTrash b{font-size:40px;line-height:40px;display:block}#bagTrash small{font-size:9px;display:block;padding:0 8px}#bagTrash.hot{transform:scale(1.18);background:#e02a36}
-#bag.dropm #bagTrash{display:grid}#bagHint{display:none;position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12px;color:#ffd27a;margin:0}#bag.dropm #bagHint{display:block}#bag.dropm [data-drop]{outline:2px dashed #ff6a6a88;cursor:grab;touch-action:none}#bagDropB.on{background:#c0303a;color:#fff}
-.dragGhost{position:fixed;z-index:99;pointer-events:none;opacity:.85;transform:translate(-50%,-50%) scale(.9);max-width:240px}
-#bag{position:fixed;inset:0;z-index:6;background:#0d0f12ee;display:none;padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));color:#fff;font:13px 'Chakra Petch',sans-serif;overflow:auto}#bag.on{display:block}
-#bagTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#bagTop b{font-size:17px;letter-spacing:1px}#bagBody{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.bgCol .shd{margin:8px 0 6px;color:#ffd27a;font-size:12px;text-transform:uppercase}.bgW{display:flex;gap:8px;align-items:center;background:#1c2026;border:1px solid #3a3f47;border-radius:10px;padding:6px 8px;margin-bottom:6px;cursor:pointer}.bgW.on{border-color:#ffd27a}.bgW.empty{color:#888;justify-content:center;height:46px}
-.bgW img{width:86px;height:26px;object-fit:contain}.bgW small{display:block;color:#aab;font-size:11px}.bgW>div:nth-child(2){flex:1}.bgSi{text-align:center}.bgSi small{color:#2ef0ff}
-.bgRow{display:flex;gap:8px;align-items:center;background:#1c2026;border-radius:8px;padding:6px 10px;margin-bottom:4px}.bgRow i{width:10px;height:10px;border-radius:2px}.bgRow b{margin-left:auto}
-.bgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.bgO,.bgH{background:#1c2026;border:1px solid #3a3f47;border-radius:10px;color:#fff;font:inherit;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
-.bgO.on{border-color:#2ef0ff}.bgO small,.bgH small{color:#aab;font-size:10px;text-align:center}.bgH i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;color:#0d0f12;font-weight:700}.bgH[disabled]{opacity:.4}
+
+
+#bag{position:fixed;top:0;bottom:0;right:0;width:min(440px,56vw);z-index:30;display:none;color:#fff;font:12px 'Chakra Petch',sans-serif;background:linear-gradient(90deg,#0b0d1200,#0b0d12f2 6%);padding:8px max(8px,env(safe-area-inset-right)) 8px 14px;gap:6px}#bag.on{display:flex}
+#bagPan{flex:1;overflow:auto;scrollbar-width:none}#bagPan::-webkit-scrollbar{display:none}
+#bagSide{width:54px;display:flex;flex-direction:column;align-items:center;gap:8px}#bagClose{width:46px;height:46px;border-radius:10px;border:1px solid #fff3;background:#1b1e26;color:#fff;font-size:22px}
+#bagSide .bsI{width:46px;height:46px;border-radius:10px;background:#c0305a;display:grid;place-items:center}#bagSide .bsI img{width:34px;height:34px;object-fit:contain}
+#bagTrash{margin-top:auto;margin-bottom:40%;width:52px;height:64px;border-radius:12px;border:2px dashed #ffffff44;color:#ddd;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .12s}#bagTrash small{font-size:9px}
+#bagTrash.hot{transform:scale(1.2);background:#d0283a;border-color:#fff;color:#fff}#bag.drag #bagTrash{border-color:#ff7a7a;color:#ff9a9a}
+.bW{position:relative;background:linear-gradient(180deg,#1c2029,#141720);border:1px solid #ffffff22;border-radius:8px;margin-bottom:6px;padding:20px 8px 6px;min-height:72px;touch-action:none}
+.bW.on{border-color:#ffd24a}.bW .n{position:absolute;left:0;top:0;background:#2a2f3a;padding:1px 7px;border-radius:7px 0 6px 0;font-weight:700}.bW.on .n{background:#ffd24a;color:#111}.bW .t{position:absolute;left:26px;top:2px;font-weight:700}
+.bW img.wi{display:block;height:30px;max-width:58%;object-fit:contain;margin:0 auto 4px 30%}.bW .at{display:flex;gap:5px}.bW .at span{width:30px;height:30px;border-radius:5px;background:#0006;border:1px solid #ffffff22;display:grid;place-items:center}.bW .at span.has{border-color:#2ef0ff;background:#2ef0ff22}
+.bW .am{position:absolute;right:8px;bottom:6px;text-align:right}.bW .am b{font-size:13px}.bW .am img{display:block;width:30px;height:30px;object-fit:contain;margin-left:auto}.bW.empty{color:#888;text-align:center;padding-top:26px}
+#bagG{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.bS{position:relative;aspect-ratio:1;border-radius:7px;background:#ffffff0d;border:1px solid #ffffff1f;display:grid;place-items:center;touch-action:none;user-select:none}
+.bS img,.bS svg{width:62%;height:62%;object-fit:contain;pointer-events:none}.bS b{position:absolute;right:4px;bottom:9px;font-size:12px;text-shadow:0 1px 2px #000}.bS i{position:absolute;left:5px;right:5px;bottom:4px;height:3px;background:#ffffff22;border-radius:2px}.bS i u{display:block;height:100%;background:#e8e8e8;border-radius:2px}
+.bS.on{border-color:#2ef0ff}.bS.lk{background:transparent;border-style:dashed;opacity:.45}.bS.lk::after{content:'🔒';font-size:15px;filter:grayscale(1)}.bS em{position:absolute;left:4px;top:2px;font-style:normal;font-size:10px;color:#2ef0ff;font-weight:700}
+.dragGhost{position:fixed;z-index:99;pointer-events:none;opacity:.9;transform:translate(-50%,-50%) scale(1.05);width:64px!important;height:64px!important}
+#bagTip{display:none;position:fixed;z-index:98;background:#151821f2;border:1px solid #ffffff33;border-radius:10px;padding:8px 10px;max-width:220px;pointer-events:none}#bagTip.on{display:block}#bagTip b{display:block;color:#ffd24a}
 .editing .btn{outline:2px dashed #ffd27a;outline-offset:3px}
 .editing .btn.sel{outline-color:#4dffb0;background:#2a6a4acc}
 .editing #hintMove{display:none}
@@ -330,7 +337,7 @@ body.hudEd #bMic,body.hudEd #bSpk{display:block}
 #mapTop{position:absolute;left:10px;top:8px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;pointer-events:none}
 #mapTop button{pointer-events:auto;font:700 14px "Chakra Petch",sans-serif;background:var(--ru);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
 </style>
-<div id="bag" role="dialog" aria-label="Mochila"><div id="bagTop"><b>MOCHILA</b><button class="sbtn" id="bagDropB">JOGAR FORA</button><button class="sbtn" id="bagClose">FECHAR</button></div><div id="bagBody"></div><div id="bagTrash"><b>✕</b><small>arraste aqui para jogar fora</small></div><p id="bagHint">Arraste um item até o X para jogar no chão</p></div>
+<div id="bag" role="dialog" aria-label="Mochila"><div id="bagPan"><div id="bagBody"></div></div><div id="bagSide"><button id="bagClose" aria-label="Fechar mochila">✕</button><div class="bsI" title="Mochila"><img id="bagLvI" alt=""></div><div id="bagTrash" aria-label="Lixeira: arraste aqui para jogar fora"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zM6 8h12l-1 13H7zm4 2v9h1.6v-9zm2.4 0v9H14v-9z"/></svg><small>Lixeira</small></div></div><div id="bagTip"></div></div>
 <div id="rotHint"><div><b>📱</b>Gire o celular e jogue deitado<br><small>O jogo foi feito para a tela na horizontal.</small><br><button onclick="window.__rotSkip=true;this.closest('#rotHint').classList.remove('on')">CONTINUAR ASSIM</button></div></div><div id="glLost"></div>
 <div id="gasV"></div><div id="gasHud"></div>
 <div id="mapv">
@@ -417,7 +424,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 129</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 130</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2251,13 +2258,14 @@ function lootUpdate(dt){nearIt=null;let nd=2.6;const t=now*.002,lw=effKey()==='b
   for(let i=LOOT.length-1;i>=0;i--){const it=LOOT[i],dx=it.x-P.x,dz=it.z-P.z,d2=dx*dx+dz*dz;const vis=d2<LV*LV;it.m.visible=vis;if(vis&&lw&&!it.m.userData.lw&&now-(it.m.userData.lwT||-1e9)>3000){it.m.userData.lwT=now;let hv=0;it.m.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.userData.lod&&o.geometry.attributes.position.count>2500){o.geometry=lodGeo(o.geometry,.025);hv=1}});if(hv)it.m.userData.lw=1}if(!vis||d2>60*60)continue;
     {const nr=d2<NR*NR;if(it.m.userData.nr!==nr){it.m.userData.nr=nr;for(const c of it.m.children)if(c!==it.m.userData.body)c.visible=nr}if(!nr)continue}
     it.m.userData.body.rotation.y+=dt*.9;it.m.userData.body.position.y=.35+Math.sin(t+i)*.05;
-    const d=Math.sqrt(d2);if(Math.abs(it.y-P.y)<1.6){if(d<1.6&&canAuto(it)){take(it,i,true);continue}if(d<nd){nd=d;nearIt=it}}}
+    const d=Math.sqrt(d2);if(Math.abs(it.y-P.y)<1.6){if(d<1.6&&canAuto(it)){take(it,i,true);continue}if(d<nd&&!(it.type==='municao'&&!usesAmmo(it.id))){nd=d;nearIt=it}}}
   const b=$('bPick');if(nearIt&&!DROP.mode){b.style.display='grid';const sw=nearIt.type==='arma'&&INV.slots[0]&&INV.slots[1],lb=(sw?'TROCAR · ':'')+ITEM_N(nearIt);if(b.dataset.l!==lb){b.dataset.l=lb;const ic=itemIcon(nearIt);
     b.innerHTML=(ic?'<img alt="">':'<div class="sv">'+(nearIt.type==='mira'?sightIcon(sightOf(nearIt.lv),60):'')+'</div>')+'<small></small>';if(ic)b.querySelector('img').src=ic;b.querySelector('small').textContent=lb;b.classList.toggle('sw',!!sw);b.style.setProperty('--pc','#'+itemCol(nearIt).toString(16).padStart(6,'0'))}}else if(!editing)b.style.display='none'}
 const CAP={sering:6,kit:3,cel:6,bat:2};
 const autoLim=k=>S['auto_'+k]==null?99:+S['auto_'+k];
+function usesAmmo(a){return INV.slots.some(q=>q&&WPN[q.id]&&WPN[q.id].am===a)}
 function canAuto(it){if(it.nod&&now<it.nod)return false;
-  if(it.type==='municao')return INV.ammo[it.id]<Math.min(ammoMax(),autoLim(it.id));
+  if(it.type==='municao')return usesAmmo(it.id)&&INV.ammo[it.id]<Math.min(ammoMax(),autoLim(it.id));
   if(it.type==='cura')return (INV[it.id]||0)<Math.min(capOf(it.id),autoLim(it.id));
   if(it.type==='granada')return (INV.gren||0)<Math.min(grenMax(),autoLim('gren'));
   if(it.type==='arma')return !!S.autoGun&&(!INV.slots[0]||!INV.slots[1])&&!INV.slots.some(q=>q&&q.id===it.id);
@@ -2271,7 +2279,7 @@ function take(it,idx,auto){if(idx==null)idx=LOOT.indexOf(it);if(idx<0)return;
     else if(!INV.slots[s].opt&&INV.pendOpt&&INV.optBag[INV.pendOpt]>0){INV.optBag[INV.pendOpt]--;INV.slots[s].opt=INV.pendOpt;INV.pendOpt=0}
     try{syncOptics()}catch(e){}
     if(old)spawnItem({type:'arma',id:old.id,mag:old.mag,opt:old.opt},P.x+Math.sin(P.face+1.6)*.9,P.z+Math.cos(P.face+1.6)*.9);INV.cur=s;equipVisual();toastMsg(WPN[it.id].n+' · '+WPN[it.id].t)}
-  else if(it.type==='municao'){const add=Math.max(0,Math.min(it.q,(auto?Math.min(ammoMax(),autoLim(it.id)):ammoMax())-INV.ammo[it.id]));INV.ammo[it.id]+=add;it.q-=add;if(it.q>0){updInvHud();return}}
+  else if(it.type==='municao'){if(!usesAmmo(it.id)){if(!auto)toastMsg(INV.slots.some(Boolean)?'Essa munição não é das suas armas':'Pegue uma arma primeiro');return}const add=Math.max(0,Math.min(it.q,(auto?Math.min(ammoMax(),autoLim(it.id)):ammoMax())-INV.ammo[it.id]));INV.ammo[it.id]+=add;it.q-=add;if(it.q>0){updInvHud();return}}
   else if(it.type==='cura'){INV[it.id]=(INV[it.id]||0)+1}
   else if(it.type==='colete'){const cap=COLCAP[it.lv];if(it.lv<=INV.colete&&INV.colete){toastMsg('Você já tem um colete igual ou melhor');return}INV.colete=it.lv;INV.shMax=cap;INV.sh=Math.max(INV.sh,cap);toastMsg('Colete '+COLN[it.lv]+' · escudo '+cap)}
   else if(it.type==='mochila'){if(it.lv<=bagLv()){toastMsg('Você já tem uma mochila igual ou melhor');return}const old=bagLv();if(old)spawnItem({type:'mochila',lv:old},P.x+Math.sin(P.face+1.6)*.9,P.z+Math.cos(P.face+1.6)*.9);INV.mochila=it.lv;toastMsg('Mochila '+MOCH_N[it.lv]+' · munição até '+ammoMax()+' · curas e granadas a mais')}
@@ -2945,7 +2953,7 @@ function sightIcon(d,sz){d=SB(d);const c=sz/2,r=sz*.3;let g='';
     g+='<rect x="'+(c-r*.35)+'" y="'+(c-r*.25)+'" width="'+r*.7+'" height="'+r*.5+'" rx="3" fill="none" stroke="#2ef0ff" stroke-width="2"/>'}
   return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'" aria-hidden="true">'+g+'</svg>'}
 function openBag(){renderBag();$('bag').classList.add('on')}
-function closeBag(){$('bag').classList.remove('on','dropm');$('bagDropB').classList.remove('on')}
+function closeBag(){$('bag').classList.remove('on','drag');$('bagTip').classList.remove('on')}
 // jogar itens fora: liga o modo, arrasta o item até o X
 function dropOut(k){const f=P.face,x=P.x+Math.sin(f)*1.3,z=P.z+Math.cos(f)*1.3;let it=null;
   if(k==='w0'||k==='w1'){const i=+k[1],sl=INV.slots[i];if(!sl)return;if(sl.opt>0){INV.optBag[sl.opt]=(INV.optBag[sl.opt]||0)+1;INV.pendOpt=sl.opt;try{syncOptics()}catch(e){}}it={type:'arma',id:sl.id,mag:sl.mag,opt:0};INV.slots[i]=null;if(INV.cur===i&&INV.slots[1-i])INV.cur=1-i;equipVisual()}
@@ -2955,24 +2963,31 @@ function dropOut(k){const f=P.face,x=P.x+Math.sin(f)*1.3,z=P.z+Math.cos(f)*1.3;l
   else if(k.startsWith('opt:')){const n=+k.slice(4);if(INV.optBag[n]>0)INV.optBag[n]--;else{const c=curW(),sl=c&&c.opt===n?c:INV.slots.find(q=>q&&q.opt===n);if(!sl)return;sl.opt=0}const c=curW();if(c){S.optic=optZ(c.opt);updOptic()}syncOptics();it={type:'mira',lv:n}}
   else if(k.startsWith('heal:')){const h=k.slice(5);if(!INV[h])return;INV[h]--;it={type:'cura',id:h}}
   if(!it)return;it.nod=now+6000;spawnItem(it,x,z,groundAt(x,z,P.y+.6));play('land',.5,1.3);toastMsg(ITEM_N(it)+' jogado no chão');updInvHud();renderBag()}
-$('bagDropB').addEventListener('click',()=>{const on=$('bag').classList.toggle('dropm');$('bagDropB').classList.toggle('on',on)});
-{let drag=null;const tr=()=>$('bagTrash').getBoundingClientRect(),over=(x,y)=>{const r=tr();return x>r.left-14&&x<r.right+14&&y>r.top-14&&y<r.bottom+14};
-  $('bag').addEventListener('pointerdown',e=>{if(!$('bag').classList.contains('dropm'))return;const el=e.target.closest('[data-drop]');if(!el)return;e.preventDefault();e.stopPropagation();
-    const g=el.cloneNode(true);g.className+=' dragGhost';g.style.width=el.offsetWidth+'px';document.body.appendChild(g);g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';drag={k:el.dataset.drop,g,id:e.pointerId};try{el.setPointerCapture(e.pointerId)}catch(_){}},true);
-  addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';$('bagTrash').classList.toggle('hot',over(e.clientX,e.clientY))});
-  const end=e=>{if(!drag||e.pointerId!==drag.id)return;const k=drag.k,hit=over(e.clientX,e.clientY);drag.g.remove();drag=null;$('bagTrash').classList.remove('hot');if(hit)dropOut(k)};
+// mochila: toque usa/equipa · segure para ver o que é · arraste até a lixeira para jogar fora
+{let D=null,lpT=0,eat=false;const tr=()=>$('bagTrash').getBoundingClientRect(),over=(x,y)=>{const r=tr();return x>r.left-18&&x<r.right+18&&y>r.top-18&&y<r.bottom+18};
+  const tip=(el,x,y)=>{const t=$('bagTip');t.innerHTML=el.dataset.tip||'';t.style.left=Math.max(6,x-230)+'px';t.style.top=Math.max(6,y-70)+'px';t.classList.add('on')};
+  $('bag').addEventListener('pointerdown',e=>{eat=false;const el=e.target.closest('[data-drop],[data-tip]');if(!el||!$('bag').contains(el))return;D={el,k:el.dataset.drop,x:e.clientX,y:e.clientY,id:e.pointerId,g:null};
+    clearTimeout(lpT);lpT=setTimeout(()=>{if(D&&!D.g){tip(el,D.x,D.y);eat=true}},450)},true);
+  addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;if(!D.g){if(!D.k||Math.hypot(e.clientX-D.x,e.clientY-D.y)<10)return;clearTimeout(lpT);$('bagTip').classList.remove('on');
+      const g=D.el.cloneNode(true);g.classList.add('dragGhost');g.removeAttribute('id');document.body.appendChild(g);D.g=g;$('bag').classList.add('drag')}
+    D.g.style.left=e.clientX+'px';D.g.style.top=e.clientY+'px';$('bagTrash').classList.toggle('hot',over(e.clientX,e.clientY))});
+  const end=e=>{if(!D||e.pointerId!==D.id)return;clearTimeout(lpT);$('bagTip').classList.remove('on');if(D.g){const k=D.k,hit=over(e.clientX,e.clientY);D.g.remove();eat=true;$('bag').classList.remove('drag');$('bagTrash').classList.remove('hot');D=null;if(hit)dropOut(k);return}D=null};
   addEventListener('pointerup',end);addEventListener('pointercancel',end);
-  $('bag').addEventListener('click',e=>{if($('bag').classList.contains('dropm')&&e.target.closest('[data-drop]')){e.stopPropagation();e.preventDefault()}},true)}
-function renderBag(){const b=$('bagBody');if(!b)return;const cs=curW();
-  const wcard=(s,i)=>{if(!s)return '<div class="bgW empty">'+(i+1)+' · vazio</div>';const W=WPN[s.id];
-    return '<div class="bgW'+(i===INV.cur?' on':'')+'" data-slot="'+i+'" data-drop="w'+i+'"><img src="'+(weaponIcon(s.id)||'')+'" alt=""><div><b style="color:'+W.c+'">'+W.n+'</b><small>'+W.t+'</small><small>'+s.mag+' / '+magCap(s.id)+' · reserva '+INV.ammo[W.am]+' ('+AMMO_N[W.am]+')</small></div><div class="bgSi">'+sightIcon(sightOf(s.opt),40)+'<small>'+optL(s.opt)+'</small></div></div>'};
-  const ol=optList();
-  let h='<div class="bgCol"><div class="shd">Armas</div>'+wcard(INV.slots[0],0)+wcard(INV.slots[1],1)+
-    '<div class="shd">Colete</div><div class="bgRow"'+(INV.colete?' data-drop="colete"':'')+'>'+(INV.colete?'<img class="ic" src="items/colete'+INV.colete+'.png" alt="">Colete '+COLN[INV.colete]+' · escudo '+Math.round(INV.sh)+' / '+INV.shMax:'Sem colete')+'</div>'+
-    '<div class="shd">Mochila e pentes</div><div class="bgRow">'+(bagLv()?'<img class="ic" src="items/mochila'+bagLv()+'.png" alt="">Mochila '+MOCH_N[bagLv()]+' · nível '+bagLv()+'<b>munição '+ammoMax()+'</b>':'Sem mochila · munição até 240')+'</div>'+['leve','pesada'].map(am=>{const lv=(INV.pente&&INV.pente[am])|0,id=am==='leve'?'leve':'pesada'+lv;return lv?'<div class="bgRow"><img class="ic" src="items/pente_'+id+'.png" alt="">'+PENTE[id].n+'<b>'+PENTE[id].d.split(' · ')[1]+'</b></div>':''}).join('')+'<div class="shd">Granadas</div><div class="bgRow"'+(INV.gren?' data-drop="gren"':'')+'><img class="ic" src="items/granada.png" alt="">Granada<b>'+(INV.gren||0)+' / '+grenMax()+'</b></div><div class="shd">Munição</div>'+Object.keys(AMMO_N).map(k=>'<div class="bgRow"'+(INV.ammo[k]?' data-drop="am:'+k+'"':'')+'><img class="ic" src="items/am_'+k+'.png" alt="">'+AMMO_N[k]+'<b>'+INV.ammo[k]+'</b></div>').join('')+'</div>';
-  h+='<div class="bgCol"><div class="shd">Miras · toque para usar na arma atual</div><div class="bgGrid">'+ol.map(n=>'<button class="bgO'+(cs&&cs.opt===n?' on':'')+'" data-opt="'+n+'"'+(n>0?' data-drop="opt:'+n+'"':'')+'>'+sightIcon(sightOf(n),48)+'<b>'+optL(n)+'</b><small>'+(n>0?(cs&&cs.opt===n?'nesta arma':'')+(INV.optBag[n]>0?(cs&&cs.opt===n?' · ':'')+'na mochila ×'+INV.optBag[n]:''):SIGHTS[sightOf(n)])+'</small></button>').join('')+'</div>'+
-    '<div class="shd">Cura · toque para usar</div><div class="bgGrid">'+Object.keys(HEAL_N).map(k=>'<button class="bgH" data-heal="'+k+'"'+(INV[k]?' data-drop="heal:'+k+'"':' disabled')+'><img class="ic" src="items/'+k+'.png" alt=""><b>'+HEAL_N[k][0]+' ×'+INV[k]+'</b><small>'+HEAL_N[k][1]+'</small></button>').join('')+'</div></div>';
-  b.innerHTML=h}
+  $('bag').addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true)}
+function renderBag(){const b=$('bagBody');if(!b)return;const cs=curW(),esc=t=>String(t).replace(/"/g,'&quot;');
+  const wcard=(s,i)=>{if(!s)return '<div class="bW empty"><span class="n">'+(i+1)+'</span>Sem arma</div>';const W=WPN[s.id];
+    return '<div class="bW'+(i===INV.cur?' on':'')+'" data-slot="'+i+'" data-drop="w'+i+'" data-tip="'+esc('<b>'+W.n+'</b>'+W.t+' · munição '+AMMO_N[W.am]+'<br>Toque para usar · arraste até a lixeira para jogar fora')+'"><span class="n">'+(i+1)+'</span><span class="t" style="color:'+W.c+'">'+W.n+'</span><img class="wi" src="'+(weaponIcon(s.id)||'')+'" alt="">'+
+      '<div class="at"><span class="'+(s.opt>0?'has':'')+'">'+sightIcon(sightOf(s.opt),26)+'</span></div><div class="am"><img src="items/am_'+W.am+'.png" alt=""><b>'+s.mag+'</b>/'+INV.ammo[W.am]+'</div></div>'};
+  const G=[],bar=(v,m)=>'<i><u style="width:'+Math.round(Math.max(0,Math.min(1,v/m))*100)+'%"></u></i>';
+  for(const a of ['leve','pesada','energia','precisao'])if(INV.ammo[a]>0)G.push('<div class="bS" data-drop="am:'+a+'" data-tip="'+esc('<b>Munição '+AMMO_N[a]+'</b>'+INV.ammo[a]+' balas')+'"><img src="items/am_'+a+'.png" alt=""><b>'+INV.ammo[a]+'</b>'+bar(INV.ammo[a],ammoMax())+'</div>');
+  for(const k of Object.keys(HEAL_N))if(INV[k]>0)G.push('<div class="bS" data-heal="'+k+'" data-drop="heal:'+k+'" data-tip="'+esc('<b>'+HEAL_N[k][0]+'</b>'+HEAL_N[k][1]+'<br>Toque para usar')+'"><img src="items/'+k+'.png" alt=""><b>'+INV[k]+'</b>'+bar(INV[k],capOf(k))+'</div>');
+  if(INV.gren>0)G.push('<div class="bS" data-drop="gren" data-tip="'+esc('<b>Granada</b>'+INV.gren+' / '+grenMax())+'"><img src="items/granada.png" alt=""><b>'+INV.gren+'</b>'+bar(INV.gren,grenMax())+'</div>');
+  for(const n in INV.optBag)if(INV.optBag[n]>0)G.push('<div class="bS" data-opt="'+n+'" data-drop="opt:'+n+'" data-tip="'+esc('<b>Mira '+optL(+n)+'</b>'+SIGHTS[sightOf(+n)]+'<br>Toque para colocar na arma atual')+'">'+sightIcon(sightOf(+n),40)+'<em>'+optL(+n)+'</em><b>'+INV.optBag[n]+'</b></div>');
+  if(INV.colete)G.push('<div class="bS" data-drop="colete" data-tip="'+esc('<b>Colete '+COLN[INV.colete]+'</b>Escudo '+Math.round(INV.sh)+' / '+INV.shMax)+'"><img src="items/colete'+INV.colete+'.png" alt="">'+bar(INV.sh,INV.shMax||1)+'</div>');
+  ['leve','pesada'].forEach(am=>{const lv=(INV.pente&&INV.pente[am])|0,id=am==='leve'?'leve':'pesada'+lv;if(lv)G.push('<div class="bS" data-tip="'+esc('<b>'+PENTE[id].n+'</b>'+PENTE[id].d)+'"><img src="items/pente_'+id+'.png" alt=""></div>')});
+  const open=Math.min(16,8+bagLv()*2+(bagLv()>=3?2:0)),tot=Math.max(16,G.length);let gh='';for(let i=0;i<tot;i++)gh+=G[i]||('<div class="bS'+(i>=open?' lk':'')+'"></div>');
+  b.innerHTML=wcard(INV.slots[0],0)+wcard(INV.slots[1],1)+'<div id="bagG">'+gh+'</div>';
+  const bi=$('bagLvI');if(bi){bi.parentNode.style.display=bagLv()?'':'none';if(bagLv())bi.src='items/mochila'+bagLv()+'.png'}}
 // roda de cura: abre em volta do botão, cada ponto é um item
 const HW_K=['sering','kit','cel','bat'];
 function hwRender(){const w=$('hWheel'),b=$('bHeal').getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2,R_=Math.max(112,b.width*2.2),side=cx<innerWidth/2?1:-1;
