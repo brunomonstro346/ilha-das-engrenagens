@@ -425,7 +425,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 135</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 136</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -1753,6 +1753,14 @@ function sitPose(){const b=EMB.B,v=P.car;if(!b.LeftUpLeg)return;
   ik2(b.LeftArm,b.LeftForeArm,b.LeftHand,W(.38+.2,VSEAT.wy+st*.1,VSEAT.wz),new V3(-sn*.3+cs*.6,-1,-cs*.3-sn*.6),1);
   ik2(b.RightArm,b.RightForeArm,b.RightHand,W(.38-.2,VSEAT.wy-st*.1,VSEAT.wz),new V3(-sn*.3-cs*.6,-1,-cs*.3+sn*.6),1)}
 const VSEAT={py:-.35,wy:.75,wz:.55};
+function torsoFrame(b){const pH=new V3(),pN=new V3(),pL=new V3(),pR=new V3();b.Hips.getWorldPosition(pH);(b.Neck||b.Spine2).getWorldPosition(pN);(b.LeftArm||b.LeftShoulder).getWorldPosition(pL);(b.RightArm||b.RightShoulder).getWorldPosition(pR);
+  const up=pN.clone().sub(pH).normalize(),rt=pR.clone().sub(pL);rt.addScaledVector(up,-rt.dot(up)).normalize();const fw=new V3().crossVectors(rt,up).normalize();return new THREE.Matrix4().makeBasis(rt,up,fw).setPosition(pN.clone().lerp(pH,.4))}
+// durante o emote as armas ficam presas nas costas, seguindo o tronco
+function emotePin(){const b=EMB.B;if(!b||!b.Hips)return;EMB.holder.updateMatrixWorld(true);const F=torsoFrame(b),m=new THREE.Matrix4(),one=new V3(1,1,1);
+  if(!EMOTE.L){// posição fixa nas costas, no referencial do tronco (x: direita, y: para cima, z: para trás)
+    const bk=(BACKD[CHAR]||.14)+.05,mk=sd=>{const Z=new V3(sd*.18,-1,.12).normalize(),Y=new V3(0,0,1);Y.addScaledVector(Z,-Y.dot(Z)).normalize();const X=new V3().crossVectors(Y,Z);return new THREE.Matrix4().makeBasis(X,Y,Z).setPosition(sd*.12,-.02,bk)};
+    EMOTE.L=[mk(INV.cur===0?-1:1),mk(INV.cur===0?1:-1)]}
+  for(const [g,L] of [[gun,EMOTE.L[0]],[gun2,EMOTE.L[1]]]){if(!g.parent)continue;m.multiplyMatrices(F,L);const loc=new THREE.Matrix4().copy(g.parent.matrixWorld).invert().multiply(m);loc.decompose(g.position,g.quaternion,new V3());g.updateMatrixWorld(true)}}
 function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)return;if(P.car){sitPose();return}const hg=gunPts();
   const f=P.face,F=GP.F.set(Math.sin(f),0,Math.cos(f)),Lf=GP.Lf.set(Math.cos(f),0,-Math.sin(f)),U=GP.U;
   const rw=EMB.rw*(1-cw),hT=EMB.hT||0,sp=EMB.spr||0,mv=Math.min(1,P.speed/4);
@@ -1795,7 +1803,7 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
   _hm.compose(GP.o,GP.q,_hs);_hm2.copy(gun.parent.matrixWorld).invert().multiply(_hm);_hm2.decompose(gun.position,gun.quaternion,_hz);gun.updateMatrixWorld(true);
   // eixos da arma
   const Gx=_hx.set(1,0,0).applyQuaternion(GP.q).clone(),Gy=_hy.set(0,1,0).applyQuaternion(GP.q).clone(),Gz=_hz.set(0,0,1).applyQuaternion(GP.q).clone();
-  const fF=EMB.fF||0,stow=!curW()?1:hT>.5?Math.min(1,(hT-.5)*2):0,ikw=(1-cw)*(1-stow)*(DROP.mode?0:1);
+  const fF=EMB.fF||0,stow=!curW()||EMOTE.L?1:hT>.5?Math.min(1,(hT-.5)*2):0,ikw=(1-cw)*(1-stow)*(DROP.mode?0:1);
   // mão direita fechada no punho (polegar para cima ao longo do cabo)
   const hand=(sd,A,Bn,C,cpt,ax,kn,pole,w)=>{const H=EMB.HB[sd];if(!H||w<.01)return;const sg=sd==='R'?1:-1;// R: c=polegar ; L: -c=polegar
     const c=ax.clone().normalize().multiplyScalar(sg),a=kn.clone().addScaledVector(c,-kn.dot(c)).normalize(),n=new V3().crossVectors(c,a);if(a.lengthSq()<.5||n.lengthSq()<.5)return;
@@ -1953,7 +1961,7 @@ function updEmber(dt){
   if(EMB.DV){const on=DROP.mode==='fall';EMB.DV.weight=on?1:0;if(on){const dv=DROP.dive||0;EMB.DV.time=clamp(.015+.2*dv+.015*Math.sin(now/260),0,EMB.DVd-.001)}}
   {const want=EMOTE.t>0&&!!EMB.WV;EMOTE.t=Math.max(0,EMOTE.t-dt);EMOTE.w+=((want?1:0)-EMOTE.w)*Math.min(1,dt*9);if(EMOTE.w<.01)EMOTE.w=0}
   if(EMOTE.w>0&&EMB.WV){const sv=[],k=1-EMOTE.w;for(const a of EMB.mixer._actions)if(a!==EMB.WV){sv.push([a,a.weight]);a.weight*=k}EMB.WV.weight=EMOTE.w;EMB.mixer.update(dt);for(const [a,w] of sv)a.weight=w}
-  else{if(EMB.WV&&EMB.WV.weight){EMB.WV.weight=0;EMB.WV.time=0}EMB.mixer.update(dt)}h.updateMatrixWorld(true);
+  else{if(EMB.WV&&EMB.WV.weight){EMB.WV.weight=0;EMB.WV.time=0}EMB.mixer.update(dt)}h.updateMatrixWorld(true);if(EMOTE.t>0||EMOTE.w>0)emotePin();else EMOTE.L=null;
   const legs=(Ld,Rd,w)=>{if(w<.01)return;for(const [sd,D] of [['Left',Ld],['Right',Rd]]){aimBone(b[sd+'UpLeg'],b[sd+'Leg'],D[0],w);aimBone(b[sd+'Leg'],b[sd+'Foot'],D[1],w);aimBone(b[sd+'Foot'],b[sd+'ToeBase'],D[2],w)}};
   if(false&&DROP.mode==='fall'&&EMB.LF){EMB.tiltS=(EMB.tiltS||0)+(DROP.tilt-(EMB.tiltS||0))*Math.min(1,dt*3);
     h.position.set(P.x,P.y+1.1,P.z);h.rotation.set(EMB.tiltS,P.face,0,'YXZ');h.updateMatrixWorld(true);return}
@@ -2010,7 +2018,7 @@ function updEmber(dt){
   if(aw>.01&&!DROP.mode&&cw<.5&&EMB.free){const jt=JET.up>0,vy=clamp(P.vy/8,-1,1),o=jt?.5:.34,lift=jt?.05:clamp(-vy*.25,-.15,.2),br=Math.sin(now*.003)*.02;
     for(const [sd,sg] of [['Left',1],['Right',-1]]){aimBone(b[sd+'Arm'],b[sd+'ForeArm'],[o*sg,-.85+lift,jt?-.12:.06+br*sg],aw);aimBone(b[sd+'ForeArm'],b[sd+'Hand'],[(o*.55)*sg,-.55+lift,.45],aw)}h.updateMatrixWorld(true)}
   EMB.spr=(EMB.spr||0)+(((P.ground&&P.speed>4.6)?1:0)-(EMB.spr||0))*Math.min(1,dt*6);
-  if(!DROP.mode&&EMOTE.w<.5)holdGun(dt,cw);
+  if(!DROP.mode&&EMOTE.w<.5)holdGun(dt,cw);if(EMOTE.t>0||EMOTE.w>0)emotePin();
   if(CHAR==='vita')updDrone(dt);
   jetBody(dt);
   finUpd(dt);
@@ -2384,8 +2392,8 @@ function brTick(DT0){let dt=DT0;if(!BRB.on)return;const LWB=effKey()==='baixo';c
 // ================= JETPACK (estilo jato) =================
 P.fuel=100;P.jetHold=false;P.jetIdle=9;
 const EMOTE={t:0,w:0};
-function emoteGo(){if(!running||DROP.mode||P.car||P.swim||P.climb||P.dead||!EMB.WV){return}if(EMOTE.t>0){EMOTE.t=0;return}if(curW()&&!P.hol){P.hol=true;EMOTE.unhol=true;try{$('bHolster').textContent='SACAR'}catch(e){}}EMOTE.t=EMB.WVd||2.6;EMB.WV.time=0;EMB.WV.paused=false;EMB.WV.enabled=true;firing=false;aiming=false;play('pickup',.35,1.3)}
-function emoteTick(){if(EMOTE.t>0&&(P.speed>.8||firing||aiming||!P.ground||P.car||DROP.mode||P.dead))EMOTE.t=0;const on=EMOTE.t>0;if(on!==EMOTE.on){EMOTE.on=on;if(!on&&EMOTE.unhol){EMOTE.unhol=false;if(P.hol&&curW()){P.hol=false;try{$('bHolster').textContent='GUARDAR'}catch(e){}}}const b=$('bEmote');if(b)b.classList.toggle('on',on)}}
+function emoteGo(){if(!running||DROP.mode||P.car||P.swim||P.climb||P.dead||!EMB.WV){return}if(EMOTE.t>0){EMOTE.t=0;return}if(curW()&&!P.hol){P.hol=true;EMOTE.unhol=true;try{$('bHolster').textContent='SACAR'}catch(e){}}if(curW()&&(EMB.hT||0)<.97){EMOTE.pend=performance.now();firing=false;aiming=false;return}EMOTE.L=null;EMOTE.t=EMB.WVd||2.6;EMB.WV.time=0;EMB.WV.paused=false;EMB.WV.enabled=true;firing=false;aiming=false;play('pickup',.35,1.3)}
+function emoteTick(){if(EMOTE.pend){if(P.speed>.8||firing||!P.ground||P.dead){EMOTE.pend=0;if(EMOTE.unhol){EMOTE.unhol=false;P.hol=false}}else if((EMB.hT||0)>=.97||performance.now()-EMOTE.pend>1500){EMOTE.pend=0;EMOTE.L=null;EMOTE.t=EMB.WVd||2.6;EMB.WV.time=0;EMB.WV.paused=false;EMB.WV.enabled=true}}if(EMOTE.t>0&&(P.speed>.8||firing||aiming||!P.ground||P.car||DROP.mode||P.dead))EMOTE.t=0;const on=EMOTE.t>0;if(on!==EMOTE.on){EMOTE.on=on;if(!on&&EMOTE.unhol){EMOTE.unhol=false;if(P.hol&&curW()){P.hol=false;try{$('bHolster').textContent='GUARDAR'}catch(e){}}}const b=$('bEmote');if(b)b.classList.toggle('on',on)}}
 const JET={pack:null,noz:[],rib:[],burst:0,st:-1};
 // estilos de jetpack (EQUIPAMENTOS no lobby). b=laterais/topo, s=corpo, a=luzes, f=cor da chama
 const JPS=[{n:'PADRÃO DA ASH',d:'Amarelo e preto, o clássico',b:0xf2b80f,s:0x2e2e33,a:0xff7a12,f:[1,.58,.12],img:''},
