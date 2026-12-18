@@ -424,7 +424,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 132</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 133</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2224,7 +2224,7 @@ function itemMesh(it){const g=new THREE.Group(),col=itemCol(it);
     else if(it.id==='cel'){P_(body,cyl(.05,.2),wm(0x2a6fd8,1),0,0,0,PI/2,0,0,false);P_(body,boxg(.12,.04,.12),wm(0xcfd6dd),0,.12,0,0,0,0,false)}
     else{P_(body,boxg(.2,.3,.12),wm(0x2a6fd8,1),0,0,0,0,0,0,false);P_(body,boxg(.22,.06,.14),wm(0xcfd6dd),0,.17,0,0,0,0,false)}}
   else if(it.type==='colete'){const m=wm(col);P_(body,boxg(.42,.48,.14),m,0,0,0,0,0,0,false);P_(body,boxg(.14,.2,.15),wm(0x1c1c1f),0,.24,0,0,0,0,false)}
-  else if(it.type==='mira'){const sm=sightModel(sightOf(it.lv));sm.scale.setScalar(3.2);sm.position.y=-.12;body.add(sm)}
+  else if(it.type==='mira'){const sm=sightModel(sightOf(it.lv));sm.scale.setScalar(3.2);sm.position.y=-.12;sm.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position.count>4000)o.geometry=lodGeo(o.geometry,.02)});body.add(sm)}
   else if(it.type==='granada'){const gm=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),wm(0x2a2d32));body.add(gm);const gb=new THREE.Mesh(new THREE.TorusGeometry(.13,.03,4,12),wm(0xff8a1a,1));gb.rotation.x=PI/2;body.add(gb)}
   g.userData.body=body;return g}
 const ITEM_N=it=>it.type==='arma'?WPN[it.id].n:it.type==='municao'?'Munição '+AMMO_N[it.id]+' ×'+it.q:it.type==='colete'?'Colete '+COLN[it.lv]+' · escudo '+COLCAP[it.lv]:it.type==='mira'?'Mira '+optL(it.lv)+' · '+SIGHTS[sightOf(it.lv)]:it.type==='granada'?'Granada':it.type==='mochila'?'Mochila '+MOCH_N[it.lv]+' · nível '+it.lv:it.type==='pente'?PENTE[it.id].n:({sering:'Seringa',kit:'Kit médico',cel:'Célula de escudo',bat:'Bateria de escudo'})[it.id];
@@ -2858,12 +2858,12 @@ const SIGHTS={dual3d:'Variável 1X/4X',holo3d:'Holográfica 3D',ponto3d:'Ponto v
 const SIGHT_DEF={0:'ferro',1:'holo3d',2:'ponto3d',3:'luneta3d',4:'longa3d',5:'dual3d'};
 const dualOk=s=>!!s&&s.id!=='cobra';
 // miras com modelo 3D (Meshy). Enquanto carregam, usa a mira simples parecida (fb)
-const SIGHT3D={holo3d:{f:'mira1x.glb?v=1',s:.032,fb:'tatica',fp:1},ponto3d:{f:'mira2x.glb?v=1',s:.075,fb:'reflex',fp:1},luneta3d:{f:'mira3x.glb?v=1',s:.085,fb:'circular',ry:PI/2},longa3d:{f:'mira4x.glb?v=1',s:.105,fb:'modular',ry:-PI/2},dual3d:{f:'mira_x1x5.glb?v=1',s:.05,fb:'tatica',fp:1}},SMDL={},SB=d=>SIGHT3D[d]?SIGHT3D[d].fb:d;
+const SIGHT3D={holo3d:{f:'mira1x.glb?v=1',s:.032,fb:'tatica',fp:1},ponto3d:{f:'mira2x.glb?v=1',s:.075,fb:'reflex',fp:1},luneta3d:{f:'mira3x.glb?v=1',s:.085,fb:'circular',ry:PI/2},longa3d:{f:'mira4x.glb?v=1',s:.105,fb:'modular',ry:-PI/2},dual3d:{f:'mira_x1x5.glb?v=2',s:.05,fb:'tatica',fp:1}},SMDL={},SB=d=>SIGHT3D[d]?SIGHT3D[d].fb:d;
 function loadSight3D(){if(!THREE.GLTFLoader)return;for(const [d,M] of Object.entries(SIGHT3D))new THREE.GLTFLoader().load(M.f,gl=>{const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.castShadow=true;const mt=o.material;if(mt&&mt.map){mt.map.encoding=THREE.LinearEncoding;mt.needsUpdate=true}if(mt&&mt.transparent)mt.depthWrite=false}});
   const bb=new THREE.Box3().setFromObject(m);m.scale.setScalar(M.s);m.position.y=-bb.min.y*M.s;if(M.ry)m.rotation.y=M.ry;SMDL[d]=m;
-  scene.traverse(o=>{if(o.name==='sight'&&o.userData.s3d===d){for(const c of [...o.children])o.remove(c);o.add(m.clone());o.userData.s3d=null}});try{applySight()}catch(e){}},undefined,e=>console.warn('mira 3D',d,e))}
+  scene.traverse(o=>{if(o.name==='sight'&&o.userData.s3d===d){for(const c of [...o.children])o.remove(c);o.add(m.clone());o.userData.s3d=null;{let p=o;while(p&&p!==lootGrp)p=p.parent;if(p)o.traverse(q=>{if(q.isMesh&&q.geometry&&q.geometry.attributes.position.count>4000)q.geometry=lodGeo(q.geometry,.02)})}}});try{applySight()}catch(e){}},undefined,e=>console.warn('mira 3D',d,e))}
 const sightOf=n=>n===0?'ferro':n===5?'dual3d':S['sight'+n]||SIGHT_DEF[n]||'circular';const optZ=o=>o===5?(S.dualZ===1?1:4):Math.max(1,o|0),optL=n=>n===5?'1X/4X':n?n+'X':'FERRO',curOpt=()=>{const s=curW();return s?s.opt:S.optic};
-const LENS={dual3d:[.0222,0,.2],holo3d:[.0346,0,.2],ponto3d:[.0315,0,.115],luneta3d:[.039,0,.19],longa3d:[.035,0,.19],ferro:[.03,-.045,.17],reflex:[.046,.022,.2],tatica:[.052,.02,.2],circular:[.04,.044,.19],modular:[.042,.035,.19],longa:[.044,.106,.13]};
+const LENS={dual3d:[.0222,0,.2],holo3d:[.0346,0,.2],ponto3d:[.0315,0,.115],luneta3d:[.039,0,.19],longa3d:[.035,0,.19],ferro:[.03,-.045,.17],reflex:[.046,.022,.2],tatica:[.052,.02,.2],circular:[.04,.044,.19],modular:[.042,.035,.34],longa:[.044,.106,.13]};
 function sightModel(d,fp){if(SIGHT3D[d]&&fp&&!SIGHT3D[d].fp)d=SIGHT3D[d].fb;if(SIGHT3D[d]){if(SMDL[d]){const g=new THREE.Group();g.name='sight';g.add(SMDL[d].clone());return g}const g=sightModel(SIGHT3D[d].fb);g.userData.s3d=d;return g}const g=new THREE.Group();g.name='sight';const L=c=>new THREE.MeshLambertMaterial({color:c}),Gl=c=>new THREE.MeshBasicMaterial({color:c}),
   B=(w,h,dd,m,x,y,z,rx=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,dd),m);o.position.set(x,y,z);o.rotation.x=rx;g.add(o);return o},
   C=(r,l,m,x,y,z,seg=14,r2,op)=>{if(op){const ln=new THREE.Mesh(new THREE.CylinderGeometry((r2??r)*.97,r*.97,l,seg,1,true),new THREE.MeshBasicMaterial({color:0x15161a,side:THREE.BackSide}));ln.rotation.x=PI/2;ln.position.set(x,y,z);g.add(ln)}const o=new THREE.Mesh(new THREE.CylinderGeometry(r2??r,r,l,seg,1,!!op),m);o.rotation.x=PI/2;o.position.set(x,y,z);g.add(o);return o},
@@ -3000,7 +3000,7 @@ function hwClose(){$('hWheel').classList.remove('on')}
 function healWith(k){if(!INV[k]){toastMsg('Sem '+HEAL_N[k][0].toLowerCase());return}const h=HEAL[k];if(h.hp&&INV.hp>=100){toastMsg('Vida cheia');return}if(h.sh&&(!INV.shMax||INV.sh>=INV.shMax)){toastMsg(INV.shMax?'Escudo cheio':'Precisa de um colete');return}
   healItem=k;healT=h.t*(CHAR==='vita'?.6:1);play('heal',.7,1,()=>sfx(500,.1,.15));closeBag()}
 
-function updOptic(){$('optic').innerHTML='<svg aria-hidden="true">'+(S.adsView==='fp'&&S.optic<=3?retOnlySVG(S.optic,sightOf(curOpt())):lensSVG(S.optic,S.retColor,sightOf(curOpt()),S.adsView==='fp'))+'</svg>';try{applySight()}catch(e){console.warn(e)}if($('bag').classList.contains('on'))renderBag();$('bOptic').textContent=curOpt()===0?'FERRO':'X'+S.optic}
+function updOptic(){$('optic').innerHTML='<svg aria-hidden="true">'+(S.adsView==='fp'&&S.optic<=4?retOnlySVG(S.optic,sightOf(curOpt())):lensSVG(S.optic,S.retColor,sightOf(curOpt()),S.adsView==='fp'))+'</svg>';try{applySight()}catch(e){console.warn(e)}if($('bag').classList.contains('on'))renderBag();$('bOptic').textContent=curOpt()===0?'FERRO':'X'+S.optic}
 addEventListener('resize',updOptic);setInterval(recTick,500);$('recClose').onclick=()=>{$('recDone').classList.remove('on');$('recVid').pause()};
 let lastLoc='',toastT=0,fpsAcc=0,fpsN=0,fpsV=0;
 function step(dt){try{padTick(dt)}catch(e){}
@@ -3069,7 +3069,7 @@ function step(dt){try{padTick(dt)}catch(e){}
   // câmera
   const SHO=S.adsView==='ombro'&&S.optic<=2,FPV=S.adsView==='fp';camDist+=((DROP.mode==='ship'?58:DROP.mode==='fall'?12:DROP.mode?8:P.car?7.5:(aiming&&SHO&&!P.climb)?2.0:CAMS[camMode])*(1+.25*clamp((innerWidth/innerHeight-1.78)/.6,0,1))-camDist)*Math.min(1,dt*8);adsT+=((aiming&&!P.climb&&!P.car?1:0)-adsT)*Math.min(1,dt*(aiming?11:16));
   const fB=baseFov(),fovT=aiming?fB/(SHO?(S.optic===1?1.2:1+(S.optic-1)*.55):(S.optic===1?1.3:S.optic)):fB;if(Math.abs(camera.fov-fovT)>.05){camera.fov+=(fovT-camera.fov)*Math.min(1,dt*12);camera.updateProjectionMatrix()}
-  const ads=adsT>.5,adsL=adsT>.35&&!SHO;$('optic').classList.toggle('on',adsL);$('optic').style.opacity=FPV?clamp((adsT-(S.optic>=4?.7:.45))/.25,0,1):1;$('cross').style.display=adsL?'none':'';$('cross').classList.toggle('adsc',ads&&SHO);vmGun.visible=adsL&&!!curW()&&(FPV||S.optic>=3)&&!(FPV&&S.optic>=4&&adsT>.9);if(vmGun.visible)vmPlace(dt,FPV);if(adsL)optDistTick(dt);if(FPV!==updOptic.fp){updOptic.fp=FPV;updOptic()}if(EMB.ok){EMB.root.visible=!adsL}gun.visible=!adsL&&!DROP.mode&&!P.car&&(!P.climb||(EMB.hT||0)>.9);gun2.visible=!!gun2.userData.has&&!adsL&&!DROP.mode&&!P.car&&EMB.root.visible;if(EMB.ok)EMB.holder.visible=DROP.mode!=='ship'&&!P.dead;
+  const ads=adsT>.5,adsL=adsT>.35&&!SHO;$('optic').classList.toggle('on',adsL);$('optic').style.opacity=FPV?clamp((adsT-(S.optic>4?.7:.45))/.25,0,1):1;$('cross').style.display=adsL?'none':'';$('cross').classList.toggle('adsc',ads&&SHO);vmGun.visible=adsL&&!!curW()&&(FPV||S.optic>=3)&&!(FPV&&S.optic>4&&adsT>.9);if(vmGun.visible)vmPlace(dt,FPV);if(adsL)optDistTick(dt);if(FPV!==updOptic.fp){updOptic.fp=FPV;updOptic()}if(EMB.ok){EMB.root.visible=!adsL}gun.visible=!adsL&&!DROP.mode&&!P.car&&(!P.climb||(EMB.hT||0)>.9);gun2.visible=!!gun2.userData.has&&!adsL&&!DROP.mode&&!P.car&&EMB.root.visible;if(EMB.ok)EMB.holder.visible=DROP.mode!=='ship'&&!P.dead;
   const tH=(P.slide>0?.95:P.swim?1.85:1.5-.5*(EMB.crW||0))+.12*(SHO?adsT:0),tx=P.x,ty=P.y+tH,tz=P.z;
   const ld=new V3(Math.sin(camYaw)*Math.cos(camPitch),-Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
   const sh=DROP.mode?0:aiming?(SHO?.78:.75):camMode===0?.55:.35;const base=new V3(tx+r.x*sh,ty,tz+r.z*sh);
