@@ -426,7 +426,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 138</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 139</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2776,12 +2776,23 @@ function climbCheck(dx,dz){const feet=P.y;let best=-1e9,wallD=-1;
   const onTop=h>1.7||depth>1.4,ld=onTop?wallD+.55:wallD+depth+.55;
   const tx=P.x+dx*ld,tz=P.z+dz*ld;
   for(const i of near(tx,tz,.4)){const b=boxes[i];if(hitXZ(b,tx,tz,.3)&&b.min.y>best-.05&&b.min.y<best+1.7)return null}
-  if(h>(P.ground?1.3:2.2))return null;let type='hop';
+  if(h>(P.ground?1.3:2.2))return null;
+  if(onTop&&h>1.25&&inHouse(tx,tz))return null; // dentro de casa só se sobe pela escada
+  // borda suspensa (viga de porta/janela, laje do teto vista de baixo): a parede tem que vir de perto dos pés até a borda, senão o corpo atravessa
+  {const px=P.x+dx*(wallD+.05),pz=P.z+dz*(wallD+.05),L=[];for(const i of near(px,pz,.4)){const b=boxes[i];if(hitXZ(b,px,pz,.2)&&b.max.y>feet)L.push(b)}
+    let cur=best,ch=true;while(ch){ch=false;for(const b of L)if(b.max.y>=cur-.3&&b.min.y<cur-.01){cur=b.min.y;ch=true}}if(cur>Math.max(feet+1.2,H(px,pz)+.05))return null}
+  // espaço livre: nada pode ficar entre a cabeça agora e a cabeça na chegada (laje, viga de porta/janela, teto) — senão o corpo atravessa para o andar de cima
+  {const yl=onTop?best:groundAt(tx,tz,best+.2),hi=Math.max(yl,best)+1.65;for(let d=wallD;d<=ld+.01;d+=.15){const px=P.x+dx*d,pz=P.z+dz*d;
+    if(ROOFS.length&&d>=wallD){if(inRoof(px,yl+.9,pz,0))return null;const ra=roofAt(px,pz,yl+3);if(ra>yl+.45&&ra<yl+1.7)return null}for(const i of near(px,pz,.4)){const b=boxes[i];if(hitXZ(b,px,pz,.22)&&b.min.y>best-.1&&b.min.y<hi)return null}}}
+  let type='hop';
   // obstáculo fino e baixo (mureta, caixa, peitoril de janela): passa por cima com a animação, se houver espaço livre acima
   if(!onTop&&depth<=1.2&&EMB.V){let free=true;const wx=P.x+dx*(wallD+depth*.5),wz=P.z+dz*(wallD+depth*.5);
     for(const i of near(wx,wz,.4)){const b=boxes[i];if(hitXZ(b,wx,wz,.25)&&b.min.y<best+1.1&&b.max.y>best+.08){free=false;break}}if(free)type='vault'}
   return {top:best,h,tx,tz,wallD,depth,onTop,type}}
-function startHop(cl,d){const T=.34+.11*cl.h,yl=cl.onTop?Math.max(cl.top,roofAt(cl.tx,cl.tz,cl.top+1.2)):groundAt(cl.tx,cl.tz,cl.top+.2);
+// telhado só eleva o ponto de chegada se estiver logo acima da borda; dentro de casa o telhado é o andar de cima/teto
+const _hv=new THREE.Vector3();function inHouse(x,z){for(const h of HOLLOW){if(!h.m||Math.abs(h.x-x)>h.r+1||Math.abs(h.z-z)>h.r+1)continue;if(!h._inv)h._inv=h.m.clone().invert();_hv.set(x,0,z).applyMatrix4(h._inv);if(Math.abs(_hv.x)<h.w/2&&Math.abs(_hv.z)<h.d/2)return true}return false}
+function roofOk(x,z,top){const ra=roofAt(x,z,top+1.2);return ra>top&&ra-top<.45?ra:-1e9}
+function startHop(cl,d){const T=.34+.11*cl.h,yl=cl.onTop?Math.max(cl.top,roofOk(cl.tx,cl.tz,cl.top)):groundAt(cl.tx,cl.tz,cl.top+.2);
   P.hop={t:0,T,x0:P.x,z0:P.z,y0:P.y,lx:cl.tx,lz:cl.tz,yl,ap:Math.max(cl.top,P.y)+.32,dx:d.x,dz:d.z};P.vy=0;P.slide=0;P.ground=false;P.wantClimb=0;P.face=Math.atan2(d.x,d.z);sfx(700,.12,.15)}
 function hopStep(dt){const c=P.hop;c.t+=dt;const k=Math.min(1,c.t/c.T),ka=.62;
   const e=Math.pow(k,1.7);P.x=c.x0+(c.lx-c.x0)*e;P.z=c.z0+(c.lz-c.z0)*e;
@@ -2789,7 +2800,7 @@ function hopStep(dt){const c=P.hop;c.t+=dt;const k=Math.min(1,c.t/c.T),ka=.62;
   if(k>=1){P.hop=null;P.y=c.yl;P.vy=0;P.ground=true;P.vx=c.dx*3.5;P.vz=c.dz*3.5;emit('dust',P.x,P.y+.05,P.z)}}
 function startClimb(cl,d){if(cl.type==='hop')return startHop(cl,d);const wx=P.x+d.x*Math.max(0,cl.wallD-.33),wz=P.z+d.z*Math.max(0,cl.wallD-.33);
   const c=P.climb={type:cl.type,onTop:cl.onTop,ph:0,t:0,k:0,top:cl.top,h:cl.h,x0:P.x,z0:P.z,y0:P.y,wx,wz,fx:P.x+d.x*cl.wallD,fz:P.z+d.z*cl.wallD,tx:cl.tx,tz:cl.tz,x1:P.x,z1:P.z,y1:P.y};
-  c.lx=cl.tx;c.lz=cl.tz;{const ra=roofAt(cl.tx,cl.tz,cl.top+1.2);if(ra>c.top)c.top=ra}c.yl=cl.onTop?c.top:groundAt(cl.tx,cl.tz,cl.top+.2);
+  c.lx=cl.tx;c.lz=cl.tz;{const ra=roofOk(cl.tx,cl.tz,cl.top);if(ra>c.top)c.top=ra}c.yl=cl.onTop?c.top:groundAt(cl.tx,cl.tz,cl.top+.2);
   P.vx=P.vz=P.vy=0;P.slide=0;P.face=Math.atan2(d.x,d.z);aiming=false;$('bAim').classList.remove('down');P.ground=false;P.wantClimb=0;sfx(1200,.15,.2);
   if(EMB.ok){const a=c.type==='vault'?EMB.V:EMB.CL;if(a){a.reset();
     if(c.type==='vault')a.timeScale=Math.min(1.2,a.getClip().duration)/.85;else a.timeScale=0;
