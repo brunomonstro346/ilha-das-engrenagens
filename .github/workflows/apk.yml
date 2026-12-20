@@ -48,6 +48,8 @@ jobs:
         run: |
           mkdir -p ../app/www
           rsync -a --exclude='.git' --exclude='.github' --exclude='fs' --exclude='README.md' --exclude='_test.html' ./ ../app/www/
+          # integridade: injeta versão + token oficial (secret) e iscas na cópia que vai pro APK
+          python3 "$GITHUB_WORKSPACE/.github/apk/secinject.py" ../app/www/index.html "${{ steps.v.outputs.ver }}" "${{ secrets.CC_BUILD_TOKEN }}"
           cd ../app
           npm init -y >/dev/null
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6

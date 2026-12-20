@@ -426,7 +426,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 149</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 150</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3594,7 +3594,7 @@ const othT=()=>NET.myTeam==='A'?'B':'A',flipS=s=>s==='A'?'D':'A';
 
 // ---------- sala de espera (partida rápida ou sala com código) ----------
 const ONL={mode:null,code:null,quick:false,t0:0,timer:null,starting:false};
-function onlOpen(mode){ONL.mode=mode;$('onlM').textContent=MODES[mode].n;$('onl').classList.add('on');onlView('menu')}
+function onlOpen(mode){if(SEC.blockOnline()){toastMsg('Online indisponível nesta cópia do jogo');return}ONL.mode=mode;$('onlM').textContent=MODES[mode].n;$('onl').classList.add('on');onlView('menu')}
 function onlView(v){$('onl').dataset.v=v}
 function onlClose(){clearInterval(ONL.timer);if(!ONL.starting)NET.leave();$('onl').classList.remove('on')}
 async function onlJoin(code,quick){ONL.code=code;ONL.quick=quick;ONL.t0=Date.now();ONL.starting=false;onlView('wait');$('onlCode').textContent=quick?'PARTIDA RÁPIDA':'SALA '+code;$('onlL').innerHTML='';$('onlSt').textContent='Conectando ao servidor…';
@@ -3653,7 +3653,7 @@ function netMatchTick(dt){const m=ARN.match;if(!m.online||!NET.on)return;const n
   if(!NET.host&&m.state!=='over'&&now-NET.lastHost>9000&&!m.hostGone){m.hostGone=true;banner('A DONA DA SALA SAIU','A partida foi encerrada',2.5);setTimeout(()=>{if(ARN.match===m)toLobby()},2600)}}
 
 // ---------- explorar junto (Ilha e Fronteira) ----------
-async function netWorldJoin(map){if(!PROF.friends)return;try{await NET.join('ilha-mundo-'+map+'-v1',{ws:netWorldState,sync:netWorldSync,vc:vcSignal},{name:PROF.name,t:Date.now()});NET.world=map;
+async function netWorldJoin(map){if(!PROF.friends||SEC.blockOnline())return;try{await NET.join('ilha-mundo-'+map+'-v1',{ws:netWorldState,sync:netWorldSync,vc:vcSignal},{name:PROF.name,t:Date.now()});NET.world=map;
   const n=NET.list().length;toastMsg(n>1?'Online: '+n+' jogadores neste mapa':'Online: você é a primeira neste mapa. Quem entrar vai aparecer aqui.')}catch(e){NET.world=null;toastMsg('Não conectou ao servidor: explorando sozinha')}}
 function netWorldSync(){const ids=new Set(NET.list().map(p=>p.id));for(const id in NET.wp)if(!ids.has(id))netWorldDrop(id)}
 function netWorldState(p){if(!NET.world||!EMB.ok||p.id===NET.id)return;let w=NET.wp[p.id];
@@ -4232,8 +4232,53 @@ function rowHTML(r){
 const DEV={H:'d53e6f7abfb651015d3fe990ca80a9f7bf0794b26255442bf42e6b258a28a472',get on(){try{return localStorage.getItem('cc_dev')===this.H}catch(e){return false}},n:0,t:0};
 if(!DEV.on&&S.moveStyle==='livre'){S.moveStyle='camera';saveS()}
 async function devTry(){const c=prompt('Código do desenvolvedor');if(!c)return;try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cc-dev:'+c.trim()));const h=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');
-  if(h===DEV.H){localStorage.setItem('cc_dev',h);toastMsg('Modo desenvolvedor ligado');try{renderSet()}catch(e){}}else toastMsg('Código errado')}catch(e){toastMsg('Não deu para verificar aqui')}}
+  if(h===DEV.H){localStorage.setItem('cc_dev',h);try{localStorage.setItem('cc_dev_code',c.trim())}catch(e){}toastMsg('Modo desenvolvedor ligado');try{renderSet()}catch(e){}}else toastMsg('Código errado')}catch(e){toastMsg('Não deu para verificar aqui')}}
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='sVer'){if(now-DEV.t>1500)DEV.n=0;DEV.t=now;DEV.n++;if(DEV.n>=7){DEV.n=0;if(DEV.on){if(confirm('Desligar o modo desenvolvedor?')){localStorage.removeItem('cc_dev');if(S.moveStyle==='livre'){S.moveStyle='camera';saveS()}toastMsg('Modo desenvolvedor desligado');try{renderSet()}catch(e){}}}else devTry()}}});
+
+// ================= SEGURANÇA / INTEGRIDADE (anti-cópia e anti-trapaça) =================
+// Montagem oficial troca estes marcadores; cópia de terceiros fica com o texto cru.
+const CC_BUILD={ver:'__CC_VER__',token:'__CC_TOKEN__',at:'__CC_AT__'};
+// iscas: nomes parecidos com a verificação real, misturados de propósito (não fazem nada)
+const _ck0=(a,b)=>((a^0x9e37)+(b|0))>>>1,_ck1=s=>{let h=5381;for(const c of (s||''))h=((h<<5)+h+c.charCodeAt(0))>>>0;return h};
+function _vfyA(){return _ck1(location.host)%7===3} function _vfyB(t){return (t||'').length>12&&t[0]!=='_'}
+const SEC={
+  OFFICIAL:'brunomonstro346.github.io',
+  env(){const h=location.hostname,p=location.protocol;
+    if(p==='https:'&&(h==='localhost'||h==='127.0.0.1'))return 'apk';
+    if(h===this.OFFICIAL)return 'site';
+    if(p==='file:'||h==='')return 'arquivo';
+    return 'desconhecido'},
+  built(){return CC_BUILD.token&&CC_BUILD.token[0]!=='_'} // passou pela montagem oficial?
+  ,blockOnline(){try{if(DEV.on)return false}catch(e){}return this.env()==='desconhecido'}
+  ,sent:{},
+  report(tipo,detalhe){const key=tipo+'|'+(detalhe||'');if(this.sent[key]&&tipo!=='sessao')return;this.sent[key]=1;
+    const a=(typeof ACC!=='undefined'&&ACC.get&&ACC.get())||null,disp=(GATE.disp&&GATE.disp())||'';
+    ccRpc('cc_alerta',{p_disp:disp,p_nick:(a&&a.nick)||PROF.name||null,p_env:this.env(),p_host:location.host,p_ver:+(CC_BUILD.ver.replace(/\D/g,''))||+(/Vers.o (\d+)/.exec(document.body.innerHTML)||[])[1]||0,p_tipo:tipo,p_detalhe:(detalhe||'').slice(0,200)}).catch(()=>{})},
+  start(){const e=this.env();
+    this.report('sessao',e+' token='+(this.built()?'ok':'nao')+' build='+CC_BUILD.at);
+    if(e==='desconhecido')this.report('origem','rodando fora do oficial: '+location.host);
+    this.watch()},
+  watch(){let c0=PROF.coins|0,g0=PROF.gems|0;setInterval(()=>{try{
+    const c=PROF.coins|0,g=PROF.gems|0;
+    if(c-c0>500000)this.report('trapaca','moedas +'+(c-c0));if(g-g0>50000)this.report('trapaca','gemas +'+(g-g0));c0=c;g0=g;
+    if(typeof INV!=='undefined'&&(INV.hp>600||INV.hp<-5))this.report('trapaca','vida '+Math.round(INV.hp));
+    if(typeof P!=='undefined'&&P.speed>70)this.report('trapaca','velocidade '+Math.round(P.speed));
+    const el=document.getElementById('lbNet');if(el&&!el._sec){el._sec=1;el.style.cursor='pointer';el.addEventListener('click',()=>{try{if(DEV.on)secPanel()}catch(e){}})}
+  }catch(e){}},2500)}
+};
+function ccRpcJson(fn,body){return fetch(NET.cfg.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':NET.cfg.key,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.ok?r.json():null).catch(()=>null)}
+// painel de alertas (só no modo desenvolvedor): toque nas barras de rede no lobby
+async function secPanel(){let ov=document.getElementById('secMod');if(!ov){ov=document.createElement('div');ov.id='secMod';
+  ov.style.cssText='position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#000b';
+  ov.innerHTML='<div style="width:min(560px,94vw);max-height:86vh;overflow:auto;background:linear-gradient(180deg,#10223c,#0a1426);border:1px solid #3ab8ff66;border-radius:14px;padding:12px 14px;color:#e6f3ff;font-family:sans-serif"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font:800 16px Chakra Petch,sans-serif;color:#8fe4ff">SEGURANÇA · ALERTAS</b><button id="secX" style="all:unset;cursor:pointer;width:30px;height:30px;border-radius:8px;background:#ffffff18;text-align:center;line-height:30px">✕</button></div><div id="secList">Carregando…</div></div>';
+  document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});ov.querySelector('#secX').onclick=()=>ov.remove()}
+  const code=(()=>{try{return localStorage.getItem('cc_dev_code')||''}catch(e){return ''}})();
+  const rows=await ccRpcJson('cc_alertas_listar',{p_cod:code});const L=ov.querySelector('#secList');
+  if(!rows){L.innerHTML='<div style="opacity:.7;font-size:13px">Sem conexão com o servidor, ou código do desenvolvedor não confere. (O painel usa o mesmo código do modo desenvolvedor.)</div>';return}
+  if(!rows.length){L.innerHTML='<div style="opacity:.7;font-size:13px">Nenhum alerta registrado. 👍</div>';return}
+  const cor={origem:'#ff8a3a',trapaca:'#ff3a4a',versao:'#ffd24a',apk:'#ff3a4a',sessao:'#5fd8ff'};
+  L.innerHTML=rows.map(r=>{const d=new Date(r.at).toLocaleString('pt-BR');return '<div style="display:flex;gap:8px;align-items:flex-start;background:#ffffff0d;border-radius:9px;padding:7px 9px;margin-top:5px;font-size:12px"><span style="width:8px;height:8px;border-radius:50%;margin-top:4px;flex:none;background:'+(cor[r.tipo]||'#8aa')+'"></span><div style="flex:1;min-width:0"><b style="font:700 12px Chakra Petch,sans-serif">'+(r.tipo||'?').toUpperCase()+'</b> · '+(r.env||'?')+' · v'+(r.ver||'?')+'<br><span style="opacity:.85">'+(r.detalhe||'')+'</span><br><small style="opacity:.6">'+d+' · '+(r.nick||'?')+' · '+(r.host||'')+'</small></div></div>'}).join('');}
+
 function findRow(k){for(const t of TABS)for(const r of (t.rows||[]))if(r.k===k)return r;return k==='retSize'?{k:'retSize',r:[.6,1.8,.05],f:'p'}:null}
 function renderSet(tab){if(tab)curTab=tab;const T=TABS.find(t=>t.id===curTab);
   $('sTabs').innerHTML=TABS.map(t=>'<button data-t="'+t.id+'" class="'+(t.id===curTab?'on':'')+'">'+t.n+'</button>').join('');
@@ -4299,7 +4344,7 @@ function renderLobby(){$('lbName').textContent=PROF.name;$('lbLv').textContent='
     tb.lastChild.onclick=()=>toastMsg('Ranqueada Solo e Trio · em breve');P_.append(tb);
     for(const m of LB_MODES){const c=document.createElement('button');c.className='mc'+(m.id===LOBBY.sel?' on':'');c.style.setProperty('--c',m.c);c.innerHTML='<i>'+LB_IC[m.ic]+'</i><div><b></b><small></small></div>'+(m.tag?'<em>'+m.tag+'</em>':'');
       c.querySelector('b').textContent=m.n+(BR_SQ_OK(m.id)?' · '+(PROF.sq==='trio'?'TRIO':'SOLO'):'');c.querySelector('small').textContent=m.d;if(LBX.thumbs&&LBX.thumbs[m.id])c.style.backgroundImage='linear-gradient(90deg,#0a1426f0 0%,#0a1426b8 48%,#0a142620 100%),url('+LBX.thumbs[m.id]+')';c.onclick=()=>{if(m.soon){toastMsg(m.n+' · em breve');return}LOBBY.sel=m.id;PROF.mode=m.id;saveProf();renderLobby()};if(m.soon)c.classList.add('soon');P_.append(c)
-    if(m.id===LOBBY.sel&&BR_SQ_OK(m.id)){const r=document.createElement('div');r.className='row';r.innerHTML='<span>FORMATO</span>';for(const [k,n] of [['solo','SOLO'],['trio','TRIO']]){const b=document.createElement('button');b.textContent=n;b.className=(PROF.sq||'solo')===k?'on':'';b.onclick=()=>{PROF.sq=k;saveProf();renderLobby();if(k==='trio')toastMsg('Trio: você + 2 aliados contra esquadrões de 3')};r.append(b)}P_.append(r)}}
+    if(m.id===LOBBY.sel&&BR_SQ_OK(m.id)){const r=document.createElement('div');r.className='row';r.innerHTML='<span>FORMATO</span>';for(const [k,n] of [['solo','SOLO'],['trio','TRIO']]){const b=document.createElement('button');b.textContent=n;b.className=(PROF.sq||'solo')===k?'on':'';b.onclick=()=>{PROF.sq=k;saveProf();renderLobby();try{setTimeout(()=>SEC.start(),2500)}catch(e){}if(k==='trio')toastMsg('Trio: você + 2 aliados contra esquadrões de 3')};r.append(b)}P_.append(r)}}
     if(LOBBY.sel!=='treino'){const d=document.createElement('div');d.className='row';d.innerHTML='<span>BOTS</span>';for(const k of ['facil','normal','dificil']){const b=document.createElement('button');b.textContent=BOTDIF[k].n;b.className=PROF.dif===k?'on':'';b.onclick=()=>{PROF.dif=k;saveProf();renderLobby()};d.append(b)}P_.append(d)}
     setTimeout(()=>{const o=P_.querySelector('.mc.on');if(o&&LOBBY.panel==='modos'){const bt=o.offsetTop+o.offsetHeight+(BR_SQ_OK(LOBBY.sel)?52:8);if(bt>P_.scrollTop+P_.clientHeight)P_.scrollTop=bt-P_.clientHeight;else if(o.offsetTop<P_.scrollTop)P_.scrollTop=o.offsetTop-6}},0);
     {const r=document.createElement('div');r.className='row';const sb=document.createElement('button');sb.className='big';sb.textContent='SALAS';sb.onclick=lbSalas;const tg=document.createElement('button');tg.className='tg'+(PROF.friends?' on':'');tg.textContent=PROF.friends?'ONLINE':'OFFLINE';
@@ -4418,7 +4463,7 @@ const FRD={ch:null,busy:false,peers:{},
   all(){return PROF.fr||(PROF.fr=[])},
   online(){const o={};for(const [k,v] of Object.entries(this.peers)){const p=v&&v[0];if(p&&p.pid&&p.pid!==MY_PID)o[p.pid]=p}return o},
   list(){const o=this.online();return this.all().map(f=>Object.assign({},f,{on:!!(f.pid&&o[f.pid]),st:f.pid&&o[f.pid]?o[f.pid].st:''}))},
-  async start(){if(this.ch||this.busy||!navigator.onLine||!NET.ready())return;this.busy=true;try{await NET.lib();const ch=NET.sb.channel('cc-lobby-v1',{config:{broadcast:{self:false},presence:{key:NET.id}}});
+  async start(){if(this.ch||this.busy||!navigator.onLine||!NET.ready()||SEC.blockOnline())return;this.busy=true;try{await NET.lib();const ch=NET.sb.channel('cc-lobby-v1',{config:{broadcast:{self:false},presence:{key:NET.id}}});
     ch.on('presence',{event:'sync'},()=>{this.peers=ch.presenceState();this.sync()});ch.on('broadcast',{event:'inv'},({payload})=>this.gotInv(payload));ch.on('broadcast',{event:'add'},({payload})=>this.gotAdd(payload));
     await new Promise((ok,er)=>{const to=setTimeout(()=>er('tempo'),12000);ch.subscribe(st=>{if(st==='SUBSCRIBED'){clearTimeout(to);ok()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){clearTimeout(to);er(st)}})});this.ch=ch;this.track()}catch(e){console.warn('amigos',e)}this.busy=false},
   track(){if(this.ch)this.ch.track({pid:MY_PID,name:PROF.name,lv:PROF.lv,st:LOBBY.on?'no lobby':'jogando'}).catch(()=>{})},

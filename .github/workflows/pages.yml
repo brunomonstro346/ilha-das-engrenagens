@@ -1,0 +1,40 @@
+# Publica o site (GitHub Pages) já com o token oficial e as iscas injetadas.
+# SÓ funciona depois de trocar, nas Configurações do repositório:
+#   Settings > Pages > Build and deployment > Source = GitHub Actions
+# e criar o segredo Settings > Secrets and variables > Actions > CC_BUILD_TOKEN.
+name: Site (Pages)
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.dep.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar site com integridade
+        run: |
+          mkdir -p dist
+          rsync -a --exclude='.git' --exclude='.github' --exclude='_test.html' ./ dist/
+          VER=$(grep -o 'Versão [0-9]*' index.html | head -1 | grep -o '[0-9]*')
+          python3 .github/apk/secinject.py dist/index.html "${VER:-0}" "${{ secrets.CC_BUILD_TOKEN }}"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - id: dep
+        uses: actions/deploy-pages@v4
