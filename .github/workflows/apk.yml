@@ -18,6 +18,8 @@ concurrency:
 
 jobs:
   apk:
+    # commit com [sem apk] na mensagem: só atualiza o site (teste), sem gerar APK
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[sem apk]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
