@@ -426,7 +426,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 152</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 153</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2082,9 +2082,9 @@ const CHARS={ash:{n:'ASH',r:'MOBILIDADE',c:'#ff7a1a',d:'Batedora do Circuito Car
   tork:{n:'TORK',r:'DEFESA · ESCUDO',c:'#7dff4a',m:1,d:'Soldado meio humano, meio máquina. Ergue muralhas de energia e segura a linha de frente para o time.'},
   kai:{n:'KAI',r:'RASTREIO',c:'#ff8a2a',m:1,d:'Batedor que lê o campo. Vê pegadas dos inimigos, escaneia a área e marca alvos através das paredes.'}};
 let CHAR='ash';try{const k=localStorage.getItem('ilhaChar');if(k&&CHARS[k])CHAR=k}catch(e){}
-const MODEL={vita:{f:'vita2.json',hd:'vita2_cor_hd.jpg'},tork:{f:'soldado.json',hd:'soldado_cor_hd.jpg'},kai:{f:'garoto.json',hd:'garoto_cor_hd.jpg'}}[CHAR]||SKINS[SKIN];const MASC=!!CHARS[CHAR].m;
+const MODEL={vita:{f:'vita2.json',hd:'vita2_cor_hd.jpg'},tork:{f:'brutus.glb',bru:1},kai:{f:'garoto.json',hd:'garoto_cor_hd.jpg'}}[CHAR]||SKINS[SKIN];const MASC=!!CHARS[CHAR].m;
 if(THREE.GLTFLoader){try{new THREE.GLTFLoader().load(MODEL.f,g=>{try{setupEmber(g)}catch(e){console.error('setupEmber',e)}},undefined,e=>console.warn('glb',e))}catch(e){}}
-function loadHD(){if(!EMB.ok||EMB.hd)return; // textura HD sempre no personagem (rosto mais nítido), em qualquer qualidade
+function loadHD(){if(!EMB.ok||EMB.hd||!MODEL.hd)return; // textura HD sempre no personagem (Brutus já traz a textura no GLB)
 EMB.hd=true;
   new THREE.TextureLoader().load(MODEL.hd,t=>{t.flipY=false;t.encoding=THREE.LinearEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;EMB.root.traverse(o=>{if(o.isSkinnedMesh&&o.material&&o.material.map){const old=o.material.map;t.wrapS=old.wrapS;t.wrapT=old.wrapT;o.material.map=t;o.material.needsUpdate=true}})},undefined,()=>{EMB.hd=false})}
 
@@ -3788,7 +3788,7 @@ function botTag(b){const c=b.tagC,g=c.getContext('2d');g.clearRect(0,0,256,72);c
   g.font='bold 26px Chakra Petch,Arial,sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(0,0,0,.75)';g.strokeText(b.name,128,26);g.fillStyle=col;g.fillText(b.name,128,26);
   g.fillStyle='rgba(0,0,0,.6)';g.fillRect(40,40,176,14);g.fillStyle='#eaeaea';g.fillRect(42,42,172*Math.max(0,b.hp)/100,10);if(b.shMax){g.fillStyle='#3a8dff';g.fillRect(42,56,172*Math.max(0,b.sh)/b.shMax,5)}b.tag.material.map.needsUpdate=true}
 // modelos dos bots: cada personagem do jogo (carrega em segundo plano; enquanto não chega usa o da jogadora)
-const BOT_CH=['ash','vita','tork','kai'],BPROTO={},BOT_FILE={ash:'ash2.json',vita:'vita2.json',tork:'soldado.json',kai:'garoto.json'};
+const BOT_CH=['ash','vita','tork','kai'],BPROTO={},BOT_FILE={ash:'ash2.json',vita:'vita2.json',tork:'brutus.glb',kai:'garoto.json'};
 function loadBotProtos(){if(loadBotProtos.p||!EMB.ok||!THREE.GLTFLoader)return loadBotProtos.p;
   loadBotProtos.p=Promise.all(BOT_CH.map(ch=>{if(ch===CHAR&&(ch!=='ash'||SKIN==='ember')){BPROTO[ch]={proto:EMB.proto,anims:EMB.anims,ks:EMB.KS};return null}
     return new Promise(ok=>new THREE.GLTFLoader().load(BOT_FILE[ch],g=>{try{const root=g.scene;root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const m=o.material;if(m){m.metalness=0;m.roughness=Math.max(.5,m.roughness||.62);charLook(m);if(m.map){m.map.encoding=THREE.LinearEncoding;m.map.needsUpdate=true}m.needsUpdate=true}}});
