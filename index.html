@@ -426,7 +426,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 148</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 149</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -1965,7 +1965,9 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
 }
 // corpo: coxas mais grossas e quadril/bumbum mais cheio (só no modelo da Ash). Mexe nos pontos do modelo antes da animação,
 // usando os ossos para saber onde ficam coxas e quadril; só pontos presos às pernas/quadril (mãos não entram)
-const BODY={ash:{th:.17,bt:.055}};
+const BODY={ash:{th:.17,bt:.055},vita:{th:.17,bt:.055}};
+// personagens femininas: pernas um pouco mais juntas (fecha as coxas alguns graus em qualquer animação)
+const LEG_IN={ash:-.07,vita:-.07};function legNarrow(){const a=window.__li??LEG_IN[CHAR];const b=EMB.B;if(!a||!b||!b.LeftUpLeg||(CHAR==='ash'&&SKIN!=='ember'))return;rotM(b.LeftUpLeg,BZ,a);rotM(b.RightUpLeg,BZ,-a);if(b.LeftFoot){rotM(b.LeftFoot,BZ,-a);rotM(b.RightFoot,BZ,a)}EMB.holder.updateMatrixWorld(true)}
 function bodyShape(root,ch){const B=BODY[ch];if(!B||localStorage.getItem('cc_nobody'))return;root.traverse(o=>{if(!o.isSkinnedMesh||o.userData.body)return;o.userData.body=1;
   const sk=o.skeleton,ix=n=>sk.bones.findIndex(b=>b.name==='mixamorig'+n),bp=j=>new V3().setFromMatrixPosition(sk.boneInverses[j].clone().invert());
   const J={};for(const n of ['Hips','Spine','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','LeftToeBase']){J[n]=ix(n);if(J[n]<0)return}
@@ -2108,7 +2110,7 @@ function updEmber(dt){
   h.updateMatrixWorld(true);
   for(const [bn,q] of EMB.saved)bn.quaternion.copy(q);EMB.saved.clear();if(EMB.gunL){gun.position.copy(EMB.gunL.p);gun.quaternion.copy(EMB.gunL.q)}
   if(P.climb&&P.climb.act){for(const n in A){A[n].weight=0;W[n]=0}if(EMB.JA)EMB.JA.weight=0;EMB.U.weight=0;P.climb.act.weight=1;EMB.climbW=0;EMB.airW=0;EMB.mixer.update(dt);h.updateMatrixWorld(true);return}
-  if(EMB.IDL){const lb=LOBBY.on&&!running;EMB.IDL.weight=lb?1:0;if(lb){for(const n in A){A[n].weight=0;W[n]=0}if(EMB.JA)EMB.JA.weight=0;EMB.U.weight=0;if(EMB.RFU)EMB.RFU.weight=0;if(EMB.LF)EMB.LF.weight=0;EMB.mixer.update(dt);h.updateMatrixWorld(true);finUpd(dt);return}}
+  if(EMB.IDL){const lb=LOBBY.on&&!running;EMB.IDL.weight=lb?1:0;if(lb){for(const n in A){A[n].weight=0;W[n]=0}if(EMB.JA)EMB.JA.weight=0;EMB.U.weight=0;if(EMB.RFU)EMB.RFU.weight=0;if(EMB.LF)EMB.LF.weight=0;EMB.mixer.update(dt);h.updateMatrixWorld(true);legNarrow();finUpd(dt);return}}
   if(EMB.JA){EMB.JA.weight=0;EMB.JA.time=EMB.JAreg?clamp(.8-P.vy*.03,.58,1.08):clamp(1.8-P.vy*.035,1.55,2.08)}
   const fF=EMB.RFU?(W.runF||0)*(1-(EMB.climbW||0)):0;EMB.fF=fF;if(EMB.RFU){EMB.RFU.weight=DROP.mode?0:fF;EMB.RFU.time=A.runF.time}EMB.U.weight=DROP.mode?0:1-fF;EMB.U.time=(EMB.U.time>EMB.UT)?EMB.UT:EMB.UT+.0002;if(DROP.mode)for(const n in A){A[n].weight=0;W[n]=0}
   {const hT=EMB.hT||0,stw=!curW()?1:hT>.5?Math.min(1,(hT-.5)*2):0,dm=DROP.mode||P.climb||P.car||P.swim?0:1;
@@ -2124,7 +2126,7 @@ function updEmber(dt){
   if(EMB.DV){const on=DROP.mode==='fall';EMB.DV.weight=on?1:0;if(on){const dv=DROP.dive||0;EMB.DV.time=clamp(.015+.2*dv+.015*Math.sin(now/260),0,EMB.DVd-.001)}}
   {const want=EMOTE.t>0&&!!EMB.WV;EMOTE.t=Math.max(0,EMOTE.t-dt);EMOTE.w+=((want?1:0)-EMOTE.w)*Math.min(1,dt*9);if(EMOTE.w<.01)EMOTE.w=0}
   if(EMOTE.w>0&&EMB.WV){const sv=[],k=1-EMOTE.w;for(const a of EMB.mixer._actions)if(a!==EMB.WV){sv.push([a,a.weight]);a.weight*=k}EMB.WV.weight=EMOTE.w;EMB.mixer.update(dt);for(const [a,w] of sv)a.weight=w}
-  else{if(EMB.WV&&EMB.WV.weight){EMB.WV.weight=0;EMB.WV.time=0}EMB.mixer.update(dt)}h.updateMatrixWorld(true);if(EMOTE.t>0||EMOTE.w>0)emotePin();else EMOTE.L=null;
+  else{if(EMB.WV&&EMB.WV.weight){EMB.WV.weight=0;EMB.WV.time=0}EMB.mixer.update(dt)}h.updateMatrixWorld(true);legNarrow();if(EMOTE.t>0||EMOTE.w>0)emotePin();else EMOTE.L=null;
   const legs=(Ld,Rd,w)=>{if(w<.01)return;for(const [sd,D] of [['Left',Ld],['Right',Rd]]){aimBone(b[sd+'UpLeg'],b[sd+'Leg'],D[0],w);aimBone(b[sd+'Leg'],b[sd+'Foot'],D[1],w);aimBone(b[sd+'Foot'],b[sd+'ToeBase'],D[2],w)}};
   if(false&&DROP.mode==='fall'&&EMB.LF){EMB.tiltS=(EMB.tiltS||0)+(DROP.tilt-(EMB.tiltS||0))*Math.min(1,dt*3);
     h.position.set(P.x,P.y+1.1,P.z);h.rotation.set(EMB.tiltS,P.face,0,'YXZ');h.updateMatrixWorld(true);return}
