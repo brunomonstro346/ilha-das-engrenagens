@@ -426,7 +426,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 147</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 148</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -1963,8 +1963,29 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
     if(k>.01){aimBone(b.RightArm,b.RightForeArm,[-.16,-1,-.05-sw],k);aimBone(b.RightForeArm,b.RightHand,[-.04,-.9,.45-sw],k)}
     const kl=Math.max(k,up*.95*(1-cw)*(1-fF)*fa*(EMB.stK?Math.min(1,(1-hT)*4):1)*(1-(EMB.pnW||0)));aimBone(b.LeftArm,b.LeftForeArm,[.16,-1,-.05+sw],kl);aimBone(b.LeftForeArm,b.LeftHand,[.04,-.9,.45+sw],kl)}
 }
+// corpo: coxas mais grossas e quadril/bumbum mais cheio (só no modelo da Ash). Mexe nos pontos do modelo antes da animação,
+// usando os ossos para saber onde ficam coxas e quadril; só pontos presos às pernas/quadril (mãos não entram)
+const BODY={ash:{th:.17,bt:.055}};
+function bodyShape(root,ch){const B=BODY[ch];if(!B||localStorage.getItem('cc_nobody'))return;root.traverse(o=>{if(!o.isSkinnedMesh||o.userData.body)return;o.userData.body=1;
+  const sk=o.skeleton,ix=n=>sk.bones.findIndex(b=>b.name==='mixamorig'+n),bp=j=>new V3().setFromMatrixPosition(sk.boneInverses[j].clone().invert());
+  const J={};for(const n of ['Hips','Spine','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','LeftToeBase']){J[n]=ix(n);if(J[n]<0)return}
+  const HL=bp(J.LeftUpLeg),HR=bp(J.RightUpLeg),KL=bp(J.LeftLeg),KR=bp(J.RightLeg),HC=HL.clone().add(HR).multiplyScalar(.5),L=HL.distanceTo(KL);
+  const up=HC.clone().sub(KL.clone().add(KR).multiplyScalar(.5)).normalize(),fw=bp(J.LeftToeBase).sub(bp(J.LeftFoot));fw.addScaledVector(up,-fw.dot(up)).normalize();
+  const legs=new Set([J.LeftUpLeg,J.RightUpLeg,J.LeftLeg,J.RightLeg,J.Hips,J.Spine]),G=o.geometry,Pp=G.attributes.position,SI=G.attributes.skinIndex,SW=G.attributes.skinWeight;
+  const sides=[[HL,KL],[HR,KR]],v=new V3(),d=new V3(),r=new V3(),ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+  for(let i=0;i<Pp.count;i++){let w=0;for(let k=0;k<4;k++)if(legs.has(SI.array[i*4+k]))w+=SW.array[i*4+k];if(w<.3)continue;w=ss(.3,.8,w);
+    v.fromBufferAttribute(Pp,i);d.set(0,0,0);
+    // coxas: empurra para fora do eixo do osso (mais no meio da coxa, nada no joelho)
+    for(const [H,K] of sides){const A=K.clone().sub(H),t=v.clone().sub(H).dot(A)/A.lengthSq();if(t<-.25||t>1)continue;r.copy(v).sub(H).addScaledVector(A,-t);
+      const rl=r.length();if(rl>L*.45||rl<1e-6)continue;const f=ss(-.25,.15,t)*(1-ss(.62,.98,t));d.addScaledVector(r,B.th*f*(1-ss(.3,.45,rl/L)))}
+    // bumbum: volume atrás do quadril, em cada lado, que se apaga para cima (cintura) e para baixo (coxa)
+    const rel=v.clone().sub(HC),back=-rel.dot(fw),h=rel.dot(up)/L;if(back>0){for(const [H] of sides){const C=H.clone().addScaledVector(fw,-.05*L).addScaledVector(up,-.12*L),q=v.clone().sub(C),dd=q.length()/L;
+      if(dd>.75)continue;const g=Math.exp(-dd*dd/.09)*ss(0,.12*L,back)*(1-ss(.18,.42,h))*ss(-.62,-.3,h);d.addScaledVector(q.normalize(),B.bt*L*g).addScaledVector(fw,-B.bt*L*g*.5)}}
+    if(d.lengthSq()>0){v.addScaledVector(d,w);Pp.setXYZ(i,v.x,v.y,v.z)}}
+  Pp.needsUpdate=true;G.computeBoundingSphere()})}
 function setupEmber(g){
   const root=g.scene,holder=new THREE.Group();holder.add(root);scene.add(holder);EMB.holder=holder;EMB.root=root;
+  if(SKIN==='ember'||CHAR!=='ash')bodyShape(root,CHAR);
   root.traverse(o=>{if((SKIN!=='capuz'||CHAR!=='ash')&&o.isMesh&&o.geometry.attributes.normal){const g=o.geometry,P_=g.attributes.position,N=g.attributes.normal,acc=new Map(),key=i=>Math.round(P_.getX(i)*2e3)+','+Math.round(P_.getY(i)*2e3)+','+Math.round(P_.getZ(i)*2e3);
     for(let i=0;i<P_.count;i++){const k=key(i);let a=acc.get(k);if(!a){a=[0,0,0];acc.set(k,a)}a[0]+=N.getX(i);a[1]+=N.getY(i);a[2]+=N.getZ(i)}
     for(let i=0;i<P_.count;i++){const a=acc.get(key(i)),l=Math.hypot(a[0],a[1],a[2])||1;N.setXYZ(i,a[0]/l,a[1]/l,a[2]/l)}N.needsUpdate=true;
@@ -3708,7 +3729,7 @@ function loadBotProtos(){if(loadBotProtos.p||!EMB.ok||!THREE.GLTFLoader)return l
   loadBotProtos.p=Promise.all(BOT_CH.map(ch=>{if(ch===CHAR&&(ch!=='ash'||SKIN==='ember')){BPROTO[ch]={proto:EMB.proto,anims:EMB.anims,ks:EMB.KS};return null}
     return new Promise(ok=>new THREE.GLTFLoader().load(BOT_FILE[ch],g=>{try{const root=g.scene;root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const m=o.material;if(m){m.metalness=0;m.roughness=Math.max(.5,m.roughness||.62);charLook(m);if(m.map){m.map.encoding=THREE.LinearEncoding;m.map.needsUpdate=true}m.needsUpdate=true}}});
       let mh=0;root.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();mh=Math.max(mh,o.geometry.boundingBox.max.y-o.geometry.boundingBox.min.y)}});const ks=mh>1?1.7/mh:1;root.scale.setScalar(ks);
-      let dr=null;root.traverse(o=>{if(o.name==='vitaDrone')dr=o});if(dr)dr.parent.remove(dr);root.updateMatrixWorld(true);BPROTO[ch]={proto:cloneSkinned(root),anims:g.animations,ks}}catch(e){console.warn('bot',ch,e)}ok()},undefined,()=>ok()))}));loadBotProtos.p.then(()=>setTimeout(warmLods,500));return loadBotProtos.p}
+      bodyShape(root,ch);let dr=null;root.traverse(o=>{if(o.name==='vitaDrone')dr=o});if(dr)dr.parent.remove(dr);root.updateMatrixWorld(true);BPROTO[ch]={proto:cloneSkinned(root),anims:g.animations,ks}}catch(e){console.warn('bot',ch,e)}ok()},undefined,()=>ok()))}));loadBotProtos.p.then(()=>setTimeout(warmLods,500));return loadBotProtos.p}
 function makeBot(i,ch){const BP=BPROTO[ch]||{proto:EMB.proto,anims:EMB.anims,ks:EMB.KS},root=cloneSkinned(BP.proto),holder=new THREE.Group();holder.add(root);scene.add(holder);root.traverse(o=>{if(o.isMesh)o.castShadow=true});
   const mixer=new THREE.AnimationMixer(root),clip=n=>BP.anims.find(a=>a.name===n),A={};
   for(const [k,n] of [['idle','Alert'],['run','Running'],['walk','Walking'],['side','Walk_Left_with_Gun']]){const c=clip(n);if(c){const a=mixer.clipAction(EMB.filt(c,true));a.play();a.weight=k==='idle'?1:0;A[k]=a}}
