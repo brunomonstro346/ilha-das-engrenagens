@@ -426,7 +426,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 145</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 146</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -1957,7 +1957,7 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
      if(nn.lengthSq()>.05){nn.normalize();kn=aa;ax=new V3().crossVectors(aa,nn).multiplyScalar(-1);c.addScaledVector(Gy,window.__ly??.03)}}
    EMB._lt=c.clone();   const runL=sp*rw*(1-up)*(1-(EMB.rl||0));hand('L',b.LeftArm,b.LeftForeArm,b.LeftHand,c,ax,kn,U.clone().multiplyScalar(-1).addScaledVector(Lf,.4),ikw*(1-up*.95)*(1-runL),[.55,1.65]);
    EMB._elL=b.LeftForeArm.getWorldPosition(EMB._elL||new V3());
-   if(runL>.01&&ikw>.01){const s2=EMB.rph||0,k=runL*ikw;aimBone(b.LeftArm,b.LeftForeArm,[.22,-.92,-.42*s2-.08],k);aimBone(b.LeftForeArm,b.LeftHand,[-.05,.12+.5*Math.max(0,-s2),.9],k)}}
+   }
   // braços soltos com a arma guardada
   const fr=Math.max(stow,up>.01?0:0);if(stow>.01||up>.01){const sw=Math.sin(now*.009)*.35*mv,fa=1-(EMB.free&&!P.ground&&!DROP.mode?EMB.airW||0:0),k=stow*(1-fF)*fa*(1-(EMB.stK||0))*(1-(EMB.pnW||0));
     if(k>.01){aimBone(b.RightArm,b.RightForeArm,[-.16,-1,-.05-sw],k);aimBone(b.RightForeArm,b.RightHand,[-.04,-.9,.45-sw],k)}
@@ -2070,11 +2070,11 @@ function updEmber(dt){
   EMB.free=(EMB.hT||0)>.85||!curW();const tgtW={idle:0,walk:0,run:0,back:0,side:0,runF:0,crw:0};EMB.mode='';if(!(P.slide>0||!P.ground||P.climb||P.speed<.3)){let rel=Math.atan2(P.vx,P.vz)-P.face;rel=((rel+PI)%(2*PI)+2*PI)%(2*PI)-PI;const ar=Math.abs(rel);
     if(P.crouch&&A.crw){tgtW.crw=1;A.crw.timeScale=clamp(P.speed/1.5,.6,1.8)*((P.vx*Math.sin(P.face)+P.vz*Math.cos(P.face))<-.4?-1:1)}
     else if(A.back&&ar>2.2&&!P.crouch){tgtW.back=1;EMB.mode='back';A.back.timeScale=clamp(P.speed/1.3,.6,2.2)}
-    else if(P.speed>4){if(EMB.free&&A.runF)tgtW.runF=1;else tgtW.run=1}else tgtW.walk=1}
+    else if(P.speed>4){if((EMB.free||(EMB.spr||0)>.5)&&A.runF)tgtW.runF=1;else tgtW.run=1}else tgtW.walk=1}
   const k=Math.min(1,dt*10);for(const n in A){W[n]+=(tgtW[n]-W[n])*k;A[n].weight=W[n]}
   {let rel=0;if(P.speed>.6){rel=Math.atan2(P.vx,P.vz)-P.face;rel=((rel+PI)%(2*PI)+2*PI)%(2*PI)-PI}const back=Math.abs(rel)>1.95;EMB.back=back;
    const r2=back?(((rel-PI)+PI)%(2*PI)+2*PI)%(2*PI)-PI:rel;EMB.hipY=(EMB.hipY||0)+(clamp(r2,-1.15,1.15)*(P.speed>.6&&!EMB.mode?1:0)-(EMB.hipY||0))*Math.min(1,dt*10);
-   const sg=back?-1:1;if(A.run)A.run.timeScale=sg*clamp(P.speed/5.2,.6,1.6);if(A.walk)A.walk.timeScale=sg*clamp(P.speed/1.6,.6,2);if(A.runF)A.runF.timeScale=clamp(P.speed/5.8,.75,1.45)}
+   const sg=back?-1:1;if(A.run)A.run.timeScale=sg*clamp(P.speed/5.2,.6,1.85);if(A.walk)A.walk.timeScale=sg*clamp(P.speed/1.6,.6,2);if(A.runF)A.runF.timeScale=clamp(P.speed/5.8,.75,1.7)}
   EMB.slideW+=((P.slide>0?1:0)-EMB.slideW)*Math.min(1,dt*(P.slide>0?16:8));EMB.airW+=((!P.ground&&P.slide<=0&&!P.climb?1:0)-EMB.airW)*Math.min(1,dt*10);EMB.climbW=(EMB.climbW||0)+((P.climb?1:0)-(EMB.climbW||0))*Math.min(1,dt*14);
   if(P.slide>0)EMB.side=P.slideSide;
   const sw=EMB.slideW,s=EMB.side,b=EMB.B,aw=EMB.airW;
@@ -2551,8 +2551,8 @@ const JPS=[{n:'PADRÃO DA ASH',d:'Amarelo e preto, o clássico',b:0xf2b80f,s:0x2
   {n:'DOURADO REAL',d:'Preto com detalhes dourados',b:0x2b2b30,s:0x1c1c1f,a:0xffc81e,f:[1,.8,.22],img:'items/jp/jp8.png',gold:1}];
 function jpStyle(){const i=(PROF&&PROF.jp)|0;return JPS[i]||JPS[0]}
 function jetPress(){if(!running||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead)return;const bj=$('bJet');bj.classList.add('down');setTimeout(()=>bj.classList.remove('down'),160);
-  if(P.fuel<20){sfx(160,.08,.15);toastMsg('Jetpack sem carga');return}
-  if(P.ground){P.ground=false;P.y+=.05}P.vy=Math.max(P.vy,0)*.35+14.5;P.vx*=.12;P.vz*=.12;P.fuel=Math.max(0,P.fuel-25);JET.up=.5;JET.burst=.45;JET.arcT=1.6;P.jetIdle=0;EMB.kick=1;
+  if(P.fuel<49.5){sfx(160,.08,.15);toastMsg('Jetpack sem carga');return}
+  if(P.ground){P.ground=false;P.y+=.05}P.vy=Math.max(P.vy,0)*.35+14.5;{const i=input();let dx=Math.sin(P.face),dz=Math.cos(P.face);if(i.mag>.2){const f=camFwd(),r=camRight();dx=r.x*i.ix+f.x*i.iy;dz=r.z*i.ix+f.z*i.iy;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}JET.fx=dx*JET_FWD;JET.fz=dz*JET_FWD;P.vx=JET.fx;P.vz=JET.fz}P.fuel=Math.max(0,P.fuel-50);JET.up=.5;JET.burst=.45;JET.arcT=1.6;P.jetIdle=0;EMB.kick=1;
   if(!SND.buf.jet)sfx(900,.18,.22);for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<10;i++)emit('jet',_v1.x,_v1.y,_v1.z)}}
 // ================= HABILIDADES DA ASH =================
 // Passiva  Carga Instantânea: abate recarrega todo o jetpack.
@@ -2735,21 +2735,22 @@ function jetBody(dt){const b=EMB.B,lp=EMB.lp||0,lr=EMB.lr||0,a=Math.min(1,(Math.
   if(EMB.free&&b.LeftArm){rotM(b.LeftArm,BX,lp*.7+k*.4);rotM(b.RightArm,BX,lp*.7+k*.4);rotM(b.LeftArm,BZ,.25*a+lr*.3);rotM(b.RightArm,BZ,-.25*a+lr*.3)}}
 // avanço com o jetpack: frente/trás/esquerda/direita (anel do botão) ou para onde o analógico aponta
 const DASH_DIR=[[0,1],[1,0],[0,-1],[-1,0]];
-function jetDash(di){if(!running||DROP.mode||P.climb||P.car||P.swim||P.dead||P.hop)return;if(P.fuel<20){sfx(160,.08,.15);toastMsg('Jetpack sem carga');return}
+function jetDash(di){if(!running||DROP.mode||P.climb||P.car||P.swim||P.dead||P.hop)return;if(P.fuel<49.5){sfx(160,.08,.15);toastMsg('Jetpack sem carga');return}
   const f=camFwd(),r=camRight();let ix=0,iy=1;if(di!=null){[ix,iy]=DASH_DIR[di]}else{const i=input();if(i.mag>.2){ix=i.ix;iy=i.iy}}
-  const dx=r.x*ix+f.x*iy,dz=r.z*ix+f.z*iy,l=Math.hypot(dx,dz)||1;if(P.ground){P.ground=false;P.y+=.05}P.vx=dx/l*22;P.vz=dz/l*22;P.vy=Math.max(P.vy,3.6);P.fuel=Math.max(0,P.fuel-25);JET.arcT=1.6;JET.burst=.4;P.jetIdle=0;EMB.kick=1;
+  const dx=r.x*ix+f.x*iy,dz=r.z*ix+f.z*iy,l=Math.hypot(dx,dz)||1;if(P.ground){P.ground=false;P.y+=.05}P.vx=dx/l*22;P.vz=dz/l*22;P.vy=Math.max(P.vy,3.6);P.fuel=Math.max(0,P.fuel-50);JET.arcT=1.6;JET.burst=.4;P.jetIdle=0;EMB.kick=1;
   if(!SND.buf.jet)sfx(900,.18,.22);for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<8;i++)emit('jet',_v1.x,_v1.y,_v1.z)}}
 // medidor curvo de combustível: 4 segmentos em volta do Subir e do Dash + arco ao lado da mira enquanto usa
 function arcD(cx,cy,r,a0,a1){const p=a=>(cx+r*Math.sin(a)).toFixed(1)+' '+(cy-r*Math.cos(a)).toFixed(1);return 'M'+p(a0)+'A'+r+' '+r+' 0 '+((a1-a0)>PI?1:0)+' 1 '+p(a1)}
 function jetHud(dt){const f=Math.round(P.fuel);JET.arcT=Math.max(0,(JET.arcT||0)-dt);
-  const ja=$('jetArc');if(ja){const on=JET.arcT>0&&running;ja.classList.toggle('on',on);ja.classList.toggle('low',P.fuel<25);if(on&&JET.af!==f){const a0=-PI*.82,a1=-PI*.18;ja.querySelector('.bg').setAttribute('d',arcD(75,75,64,a0,a1));ja.querySelector('.fg').setAttribute('d',arcD(75,75,64,a1-(a1-a0)*Math.max(.001,P.fuel/100),a1))}}
+  const ja=$('jetArc');if(ja){const on=JET.arcT>0&&running;ja.classList.toggle('on',on);ja.classList.toggle('low',P.fuel<49.5);if(on&&JET.af!==f){const a0=-PI*.82,a1=-PI*.18;ja.querySelector('.bg').setAttribute('d',arcD(75,75,64,a0,a1));ja.querySelector('.fg').setAttribute('d',arcD(75,75,64,a1-(a1-a0)*Math.max(.001,P.fuel/100),a1))}}
   if(JET.hf===f)return;JET.hf=f;
-  for(const id of ['bJet','bDash']){const b=$(id);if(!b)continue;const sv=b.querySelector('.fr');if(!sv)continue;if(!sv.firstChild){let h='';for(let i=0;i<4;i++)h+='<path class="bg"/><path class="fg"/>';sv.innerHTML=h;const ps=sv.querySelectorAll('.bg');for(let i=0;i<4;i++){const a0=i*PI/2+.2,a1=(i+1)*PI/2-.2;ps[i].setAttribute('d',arcD(50,50,46,a0,a1))}}
-    const fg=sv.querySelectorAll('.fg');for(let i=0;i<4;i++){const k=clamp((P.fuel-i*25)/25,0,1),a0=i*PI/2+.2,a1=(i+1)*PI/2-.2;fg[i].setAttribute('d',k>0?arcD(50,50,46,a0,a0+(a1-a0)*Math.max(.02,k)):'');fg[i].style.opacity=k>=1?1:.55}
-    b.classList.toggle('low',id==='bDash'?P.fuel<20:P.fuel<12)}}
+  for(const id of ['bJet','bDash']){const b=$(id);if(!b)continue;const sv=b.querySelector('.fr');if(!sv)continue;if(!sv.firstChild){let h='';for(let i=0;i<2;i++)h+='<path class="bg"/><path class="fg"/>';sv.innerHTML=h;const ps=sv.querySelectorAll('.bg');for(let i=0;i<2;i++){const a0=i*PI+.25,a1=(i+1)*PI-.25;ps[i].setAttribute('d',arcD(50,50,46,a0,a1))}}
+    const fg=sv.querySelectorAll('.fg');for(let i=0;i<2;i++){const k=clamp((P.fuel-i*50)/50,0,1),a0=i*PI+.25,a1=(i+1)*PI-.25;fg[i].setAttribute('d',k>0?arcD(50,50,46,a0,a0+(a1-a0)*Math.max(.02,k)):'');fg[i].style.opacity=k>=1?1:.55}
+    b.classList.toggle('low',P.fuel<49.5)}}
 function jetRelease(){P.jetHold=false}
 const JET_MAX=13;
-function jetPhys(dt){if(JET.up>0){JET.up-=dt;JET.arcT=1.2;P.vx*=Math.max(0,1-8*dt);P.vz*=Math.max(0,1-8*dt)}}
+const JET_FWD=4.6;
+function jetPhys(dt){if(JET.up>0){JET.up-=dt;JET.arcT=1.2;P.vx+=(JET.fx-P.vx)*Math.min(1,10*dt);P.vz+=(JET.fz-P.vz)*Math.min(1,10*dt)}}
 // jetpacks feitos em 3D (Meshy/Tripo): carregados uma vez e usados por quem tiver o estilo
 const JPM={},JPM_F={rosa:'jp_rosa.glb?v=2'};
 function loadJpModels(){if(!THREE.GLTFLoader)return;for(const [k,f] of Object.entries(JPM_F))new THREE.GLTFLoader().load(f,gl=>{let m=null;gl.scene.traverse(o=>{if(o.isMesh&&!m)m=o});if(!m)return;
@@ -3194,7 +3195,7 @@ function step(dt){try{padTick(dt)}catch(e){}
       if(P.swim){if(!P.hol){P.hol=true;$('bHolster').textContent='SACAR'}aiming=false;if(P.crouch)setCrouch(false)}
       if(P.sprint&&mag<.08){P.sprint=false;$('bSprint').classList.remove('lock')}
       if(S.autoRun!=='off'&&!P.crouch&&!aiming&&mag>.08){P.arT=mag>.93?(P.arT||0)+dt:0;if(!P.sprint&&(S.autoRun==='sempre'||P.arT>.45)){P.sprint=true;$('bSprint').classList.add('lock')}}if(P.crouch&&P.sprint)setCrouch(false);
-      let spd=mag>.08?((mag>.62||P.sprint)?(P.hol&&(EMB.hT||0)>.9?8.3:7.7):3.2+mag*2.2):0;
+      let spd=mag>.08?((mag>.62||P.sprint)?(P.hol&&(EMB.hT||0)>.9?9.3:7.7):3.2+mag*2.2):0;
       if(S.moveStyle!=='livre'&&mag>.08){const lat=Math.abs(ix)/(Math.hypot(ix,iy)||1);if(iy<.35)spd=Math.min(spd,3.1);else spd*=1-.2*lat}if(aiming)spd=Math.min(spd,3.4);if(P.crouch)spd=Math.min(spd,mag>.62?3.1:2.2);if(P.swim){spd=mag>.08?(mag>.62||P.sprint?4.4:2.8):0;if(P.speed>1&&Math.random()<dt*10)emit('dust',P.x+Math.sin(P.face)*.8,-.05,P.z+Math.cos(P.face)*.8)}else if(P.y<-.4&&H(P.x,P.z)<-.6){spd*=.55;if(P.speed>1&&Math.random()<.3)emit('dust',P.x,-.05,P.z)}if(iy<-.5&&Math.abs(ix)<.75)spd=Math.min(spd,4.2);
       if(CHAR==='kai'&&KAI.eye>0)spd*=1.15;const acc=(spd>0?38:30)*dt;P.vx+=clamp(wx*spd-P.vx,-acc,acc);P.vz+=clamp(wz*spd-P.vz,-acc,acc);
       const crM=P.crouch&&mag>.08&&!aiming&&P.aimT<=0&&!firing;
