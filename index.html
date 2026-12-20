@@ -426,7 +426,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 150</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 151</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -1774,7 +1774,7 @@ function applyPose(){
 const P={climb:null,canClimb:false,wantClimb:0,x:40,y:0,z:-80,vy:0,face:0,ground:true,vx:0,vz:0,slide:0,slideDir:0,slideSide:0,slideVx:0,slideVz:0,slideCd:0,phase:0,aimT:0,speed:0};
 function baseFov(){const a=innerWidth/innerHeight;return a>1.78?2*Math.atan(Math.tan(31*PI/180)*1.78/a)*180/PI:62}
 let camYaw=0,camPitch=.18,camDist=3.4,camMode=1;const CAMS=[2.4,3.4,6];
-let aiming=false,running=false,firing=false,lastShot=0,ammo=30,reload=0,now=0,info=false;
+let aiming=false,running=false,firing=false,lastShot=0,ammo=30,reload=0,reloadT0=0,now=0,info=false;
 const keys={},joy={x:0,y:0};
 const PR=.33;
 function groundAt(x,z,feet){let g=Math.max(H(x,z),-1.15,roofAt(x,z,feet),domeAt(x,z,feet),shapeTop(x,z,feet));for(const i of near(x,z,PR)){const b=boxes[i];if(hitXZ(b,x,z,PR)&&b.max.y<=feet+.5&&b.max.y>g)g=b.max.y}return g}
@@ -1951,7 +1951,7 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
    if(hg.pistol){ax=Gy.clone().multiplyScalar(Math.cos(.35)).addScaledVector(Gz,Math.sin(.35));kn=Gz.clone().multiplyScalar(.4).addScaledVector(Gx,-1);c=gunToWorld(hg.fore,GP.q,GP.o,new V3()).addScaledVector(Gx,.035).addScaledVector(Gy,-.015)}
    else if(hg.vert&&window.__oldHand){ax=Gy.clone();kn=Gz.clone().addScaledVector(Gx,-.5);c=gunToWorld(hg.fore,GP.q,GP.o,new V3())}
    else{const K=window.__lk;ax=K?Gx.clone().multiplyScalar(K[0]).addScaledVector(Gy,K[1]).addScaledVector(Gz,K[2]):Gz.clone();kn=K?Gx.clone().multiplyScalar(K[3]).addScaledVector(Gy,K[4]).addScaledVector(Gz,K[5]):Gx.clone().multiplyScalar(-.6).addScaledVector(Gy,.8);c=gunToWorld(hg.fore,GP.q,GP.o,new V3()).addScaledVector(Gy,-.01)}
-   if(rl>.01){const m=gunToWorld(hg.mag,GP.q,GP.o,new V3()).addScaledVector(Gy,-.05*Math.abs(Math.sin(now*.006)));c.lerp(m,rl);ax.lerp(Gz,rl);kn.lerp(Gy.clone().negate(),rl)}
+   if(rl>.01){const rp=reloadT0>0?clamp(1-reload/reloadT0,0,1):0,dip=-Math.sin(clamp(rp,0,1)*PI)*.17,tap=rp>.6&&rp<.74?-.03:0;const m=gunToWorld(hg.mag,GP.q,GP.o,new V3()).addScaledVector(Gy,dip+tap);c.lerp(m,rl);ax.lerp(Gz,rl);kn.lerp(Gy.clone().negate(),rl)}
    // pulso reto na mão de apoio: dedos seguem o antebraço (cotovelo do quadro anterior) e a palma encosta por baixo do guarda-mão
    if(!window.__oldHand&&!hg.pistol&&rl<.01){const el=EMB._elL||b.LeftArm.getWorldPosition(new V3()).addScaledVector(U,-.3),aa=c.clone().sub(el).normalize(),nn=Gy.clone().addScaledVector(aa,-Gy.dot(aa));
      if(nn.lengthSq()>.05){nn.normalize();kn=aa;ax=new V3().crossVectors(aa,nn).multiplyScalar(-1);c.addScaledVector(Gy,window.__ly??.03)}}
@@ -2087,6 +2087,50 @@ if(THREE.GLTFLoader){try{new THREE.GLTFLoader().load(MODEL.f,g=>{try{setupEmber(
 function loadHD(){if(!EMB.ok||EMB.hd)return; // textura HD sempre no personagem (rosto mais nítido), em qualquer qualidade
 EMB.hd=true;
   new THREE.TextureLoader().load(MODEL.hd,t=>{t.flipY=false;t.encoding=THREE.LinearEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;EMB.root.traverse(o=>{if(o.isSkinnedMesh&&o.material&&o.material.map){const old=o.material.map;t.wrapS=old.wrapS;t.wrapT=old.wrapT;o.material.map=t;o.material.needsUpdate=true}})},undefined,()=>{EMB.hd=false})}
+
+// ===== animações de cura (seringa, kit médico, célula/bateria de escudo) estilo Apex/Farlight =====
+const HEALP={};
+function buildHealProps(){if(HEALP.on)return;HEALP.on=1;const G=THREE;
+  // seringa
+  const sr=new G.Group();
+  const barrel=new G.Mesh(new G.CylinderGeometry(.018,.018,.10,8),toon(0xe6f3ff));barrel.rotation.z=PI/2;
+  const liq=new G.Mesh(new G.CylinderGeometry(.013,.013,.07,8),toon(0x33d16a,{emissive:0x0a5a2a,emissiveIntensity:.6}));liq.rotation.z=PI/2;liq.position.x=-.005;
+  const needle=new G.Mesh(new G.CylinderGeometry(.004,.0012,.05,6),toon(0xcfd6dd));needle.rotation.z=PI/2;needle.position.x=.075;
+  const plung=new G.Mesh(new G.CylinderGeometry(.011,.011,.025,8),toon(0x2a3550));plung.rotation.z=PI/2;plung.position.x=-.07;
+  sr.add(barrel,liq,needle,plung);HEALP.sering=sr;HEALP.plung=plung;
+  // kit médico
+  const kt=new G.Group();kt.add(new G.Mesh(new G.BoxGeometry(.17,.12,.06),toon(0xf2f4f6)));
+  kt.add(new G.Mesh(new G.BoxGeometry(.075,.024,.064),toon(0xe23b3b)));kt.add(new G.Mesh(new G.BoxGeometry(.024,.075,.064),toon(0xe23b3b)));HEALP.kit=kt;
+  // célula/bateria de escudo
+  const cl=new G.Group();cl.add(new G.Mesh(new G.BoxGeometry(.07,.13,.045),toon(0x12304a)));
+  const gl=new G.Mesh(new G.BoxGeometry(.05,.1,.05),toon(0x39e6ff,{emissive:0x39e6ff,emissiveIntensity:1}));cl.add(gl);HEALP.cell=cl;HEALP.glow=gl;
+  for(const k of ['sering','kit','cell']){HEALP[k].traverse(o=>{if(o.isMesh)o.castShadow=true});HEALP[k].visible=false;scene.add(HEALP[k])}}
+function healHideProps(){if(HEALP.on)for(const k of ['sering','kit','cell'])HEALP[k].visible=false}
+const _hpA=new THREE.Vector3(),_hpB=new THREE.Vector3(),_hpR=new THREE.Quaternion();
+function healPose(dt){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)return;buildHealProps();
+  const pr=healT0>0?clamp(1-healT/healT0,0,1):0,env=clamp(Math.min(1,pr/.16)*Math.min(1,(1-pr)/.14),0,1),w=env,cat=healItem;
+  healHideProps();const q=h.quaternion;
+  const place=(mesh,hand,loc,tilt)=>{if(!hand)return;hand.updateMatrixWorld(true);hand.getWorldPosition(_hpA);_hpB.set(loc[0],loc[1],loc[2]).applyQuaternion(q);mesh.position.copy(_hpA).add(_hpB);mesh.quaternion.copy(q);if(tilt)mesh.quaternion.multiply(tilt);mesh.scale.setScalar(clamp(env*1.25,.01,1));mesh.visible=true};
+  if(cat==='sering'){const jab=Math.max(0,Math.sin(clamp((pr-.32)/.22,0,1)*PI)); // picada no meio
+    aimBone(b.RightArm,b.RightForeArm,[-.08,-.5,.32],w);aimBone(b.RightForeArm,b.RightHand,[.4+jab*.12,.55-jab*.08,.3],w);
+    aimBone(b.LeftArm,b.LeftForeArm,[.16,-.85,.06],w);aimBone(b.LeftForeArm,b.LeftHand,[.22,-.5,.34],w);
+    rotM(b.Head,BX,(.2+jab*.08)*w);rotM(b.Head,BY,-.18*w);rotM(b.Spine2,BX,.06*w);
+    if(HEALP.plung)HEALP.plung.position.x=-.07+jab*.03;
+    h.updateMatrixWorld(true);_hpR.setFromAxisAngle(new THREE.Vector3(0,0,1),-2.1);place(HEALP.sering,b.RightHand,[0,.02,.03],_hpR)}
+  else if(cat==='kit'){const bob=Math.sin(now*.012)*.02*env;
+    aimBone(b.RightArm,b.RightForeArm,[-.02,-.18,.5],w);aimBone(b.RightForeArm,b.RightHand,[-.18,.16+bob,.86],w);
+    aimBone(b.LeftArm,b.LeftForeArm,[.02,-.18,.5],w);aimBone(b.LeftForeArm,b.LeftHand,[.18,.16+bob,.86],w);
+    rotM(b.Head,BX,.34*w);rotM(b.Spine2,BX,.12*w);
+    h.updateMatrixWorld(true);b.LeftHand.getWorldPosition(_hpA);b.RightHand.getWorldPosition(_hpB);_hpA.add(_hpB).multiplyScalar(.5);
+    _hpR.setFromAxisAngle(new THREE.Vector3(1,0,0),.2);HEALP.kit.position.copy(_hpA).addScaledVector(GP.U||new THREE.Vector3(0,1,0),bob);HEALP.kit.quaternion.copy(q).multiply(_hpR);HEALP.kit.scale.setScalar(clamp(env*1.25,.01,1));HEALP.kit.visible=true}
+  else{const bob=Math.sin(now*.009)*.015*env; // célula / bateria de escudo
+    aimBone(b.LeftArm,b.LeftForeArm,[.22,.06,.58],w);aimBone(b.LeftForeArm,b.LeftHand,[.04,.46+bob,.72],w);
+    aimBone(b.RightArm,b.RightForeArm,[-.12,-.08,.54],w);aimBone(b.RightForeArm,b.RightHand,[-.12,.34,.8],w);
+    rotM(b.Head,BX,.14*w);rotM(b.Head,BY,.1*w);
+    if(HEALP.glow)HEALP.glow.material.emissiveIntensity=.6+.4*Math.sin(now*.01);
+    h.updateMatrixWorld(true);_hpR.setFromAxisAngle(new THREE.Vector3(0,0,1),.2);place(HEALP.cell,b.LeftHand,[.02,.05,.03],_hpR)}
+}
+
 function updEmber(dt){
   const h=EMB.holder,A=EMB.A,W=EMB.w;
   // pesos das animações das pernas
@@ -2183,7 +2227,7 @@ function updEmber(dt){
   if(aw>.01&&!DROP.mode&&cw<.5&&EMB.free){const jt=JET.up>0,vy=clamp(P.vy/8,-1,1),o=jt?.5:.34,lift=jt?.05:clamp(-vy*.25,-.15,.2),br=Math.sin(now*.003)*.02;
     for(const [sd,sg] of [['Left',1],['Right',-1]]){aimBone(b[sd+'Arm'],b[sd+'ForeArm'],[o*sg,-.85+lift,jt?-.12:.06+br*sg],aw);aimBone(b[sd+'ForeArm'],b[sd+'Hand'],[(o*.55)*sg,-.55+lift,.45],aw)}h.updateMatrixWorld(true)}
   EMB.spr=(EMB.spr||0)+(((P.ground&&P.speed>4.6)?1:0)-(EMB.spr||0))*Math.min(1,dt*6);
-  if(!DROP.mode&&EMOTE.w<.5)holdGun(dt,cw);if(EMOTE.t>0||EMOTE.w>0)emotePin();
+  if(healT>0&&!DROP.mode&&!P.dead&&EMOTE.w<.5){holdGun(dt,cw);healPose(dt)}else{if(!DROP.mode&&EMOTE.w<.5)holdGun(dt,cw);if(healT<=0)healHideProps()}if(EMOTE.t>0||EMOTE.w>0)emotePin();
   if(CHAR==='vita')updDrone(dt);
   jetBody(dt);
   finUpd(dt);
@@ -2288,7 +2332,7 @@ function doAct(a){if(a==='dash'){jetDash(null);const d=$('bDash');d.classList.ad
   if(a==='jump'){const d=moveDir();const cl=climbCheck(d.x,d.z);
     if(cl&&(S.climbMode==='trad'||!P.ground||cl.type==='hop')){startClimb(cl,d);return}
     if(P.ground||P.slide>0){P.vy=7.3;P.ground=false;if(P.slide>0){P.slide=0;P.slideCd=.3}play('jump',.8,1,()=>sfx(700,.12,.15));P.wantClimb=.35}}
-  else if(a==='reload'){const s=curW();if(s&&s.mag<magCap(s.id)&&INV.ammo[WPN[s.id].am]>0&&reload<=0){reload=WPN[s.id].rl;play(s.id==='cobra'||s.id==='nebula'?'reload_pistol':'reload_rifle',.8,1,()=>sfx(4500,.05,.2))}}
+  else if(a==='reload'){const s=curW();if(s&&s.mag<magCap(s.id)&&INV.ammo[WPN[s.id].am]>0&&reload<=0){reload=WPN[s.id].rl;reloadT0=reload;play(s.id==='cobra'||s.id==='nebula'?'reload_pistol':'reload_rifle',.8,1,()=>sfx(4500,.05,.2))}}
   else if(a==='slide'&&false){
     const sp0=Math.hypot(P.vx,P.vz);let dx,dz;if(sp0>1){dx=P.vx/sp0;dz=P.vz/sp0}else{const d=moveDir();dx=d.x;dz=d.z}
     const sp=clamp(Math.max(sp0+2.6,7.6),0,10.5);P.vx=dx*sp;P.vz=dz*sp;P.slide=2;P.slideSide=0;sfx(900,.6,.35);
@@ -2470,11 +2514,11 @@ function take(it,idx,auto){if(idx==null)idx=LOOT.indexOf(it);if(idx<0)return;
   lootGrp.remove(it.m);LOOT.splice(idx,1);play('pickup',.7,1,()=>sfx(1400,.06,.15));updInvHud()}
 function toastMsg(t){const tt=$('toast');tt.textContent=t;tt.className='hud on';toastT=1.8}
 // curas
-let healT=0,healItem=null;
+let healT=0,healT0=0,healItem=null;
 const HEAL={sering:{t:3,hp:25},kit:{t:6,hp:100},cel:{t:3,sh:25},bat:{t:5,sh:999}};
 function bestHeal(){if(INV.shMax&&INV.sh<INV.shMax){if(INV.shMax-INV.sh>50&&INV.bat)return 'bat';if(INV.cel)return 'cel';if(INV.bat)return 'bat'}
   if(INV.hp<100){if(100-INV.hp>50&&INV.kit)return 'kit';if(INV.sering)return 'sering';if(INV.kit)return 'kit'}return null}
-function startHeal(){if(healT>0){healT=0;healItem=null;toastMsg('Cura cancelada');return}const k=bestHeal();if(!k){toastMsg(INV.hp>=100&&(!INV.shMax||INV.sh>=INV.shMax)?'Vida e escudo cheios':'Sem itens de cura');return}healItem=k;healT=HEAL[k].t*(CHAR==='vita'?.6:1);play('heal',.7,1,()=>sfx(500,.1,.15))}
+function startHeal(){if(healT>0){healT=0;healItem=null;toastMsg('Cura cancelada');return}const k=bestHeal();if(!k){toastMsg(INV.hp>=100&&(!INV.shMax||INV.sh>=INV.shMax)?'Vida e escudo cheios':'Sem itens de cura');return}healItem=k;healT=HEAL[k].t*(CHAR==='vita'?.6:1);healT0=healT;play('heal',.7,1,()=>sfx(500,.1,.15))}
 function healUpdate(dt){if(healT<=0)return;if(firing||P.speed>3.2&&false){}healT-=dt;if(healT<=0){const h=HEAL[healItem];INV[healItem]--;if(h.hp)INV.hp=Math.min(100,INV.hp+h.hp);if(h.sh)INV.sh=Math.min(INV.shMax,INV.sh+h.sh);healItem=null;sfx(1200,.12,.2);updInvHud()}}
 function updInvHud(){if($('grenN'))$('grenN').textContent=INV.gren||0;if($('bag')&&$('bag').classList.contains('on'))setTimeout(renderBag,0);const s=curW(),W=s&&WPN[s.id];
   $('wname').textContent=W?W.n:'SEM ARMA';$('wname').style.color=W?W.c:'#aaa';$('wres').textContent=W?' / '+INV.ammo[W.am]:'';
@@ -3263,7 +3307,7 @@ function step(dt){try{padTick(dt)}catch(e){}
   // câmera
   const SHO=S.adsView==='ombro'&&S.optic<=2,FPV=S.adsView==='fp';camDist+=((DROP.mode==='ship'?58:DROP.mode==='fall'?12:DROP.mode?8:P.car?7.5:(aiming&&SHO&&!P.climb)?2.0:CAMS[camMode])*(1+.25*clamp((innerWidth/innerHeight-1.78)/.6,0,1))-camDist)*Math.min(1,dt*8);adsT+=((aiming&&!P.climb&&!P.car?1:0)-adsT)*Math.min(1,dt*(aiming?11:16));
   const fB=baseFov(),fovT=aiming?fB/(SHO?(S.optic===1?1.2:1+(S.optic-1)*.55):(S.optic===1?1.3:S.optic)):fB;if(Math.abs(camera.fov-fovT)>.05){camera.fov+=(fovT-camera.fov)*Math.min(1,dt*12);camera.updateProjectionMatrix()}
-  const ads=adsT>.5,adsL=adsT>.35&&!SHO;$('optic').classList.toggle('on',adsL);$('optic').style.opacity=FPV?clamp((adsT-(S.optic>4?.7:.45))/.25,0,1):1;$('cross').style.display=adsL?'none':'';$('cross').classList.toggle('adsc',ads&&SHO);vmGun.visible=adsL&&!!curW()&&(FPV||S.optic>=3)&&!(FPV&&S.optic>4&&adsT>.9);if(vmGun.visible)vmPlace(dt,FPV);if(adsL)optDistTick(dt);if(FPV!==updOptic.fp){updOptic.fp=FPV;updOptic()}if(EMB.ok){EMB.root.visible=!adsL}gun.visible=!adsL&&!DROP.mode&&!P.car&&(!P.climb||(EMB.hT||0)>.9);gun2.visible=!!gun2.userData.has&&!adsL&&!DROP.mode&&!P.car&&EMB.root.visible;if(EMB.ok)EMB.holder.visible=DROP.mode!=='ship'&&!P.dead;
+  const ads=adsT>.5,adsL=adsT>.35&&!SHO;$('optic').classList.toggle('on',adsL);$('optic').style.opacity=FPV?clamp((adsT-(S.optic>4?.7:.45))/.25,0,1):1;$('cross').style.display=adsL?'none':'';$('cross').classList.toggle('adsc',ads&&SHO);vmGun.visible=adsL&&!!curW()&&(FPV||S.optic>=3)&&!(FPV&&S.optic>4&&adsT>.9);if(vmGun.visible)vmPlace(dt,FPV);if(adsL)optDistTick(dt);if(FPV!==updOptic.fp){updOptic.fp=FPV;updOptic()}if(EMB.ok){EMB.root.visible=!adsL}gun.visible=!adsL&&!DROP.mode&&!P.car&&healT<=0&&(!P.climb||(EMB.hT||0)>.9);gun2.visible=!!gun2.userData.has&&!adsL&&!DROP.mode&&!P.car&&healT<=0&&EMB.root.visible;if(EMB.ok)EMB.holder.visible=DROP.mode!=='ship'&&!P.dead;
   const tH=(P.slide>0?.95:P.swim?1.85:1.5-.5*(EMB.crW||0))+.12*(SHO?adsT:0),tx=P.x,ty=P.y+tH,tz=P.z;
   const ld=new V3(Math.sin(camYaw)*Math.cos(camPitch),-Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
   const sh=DROP.mode?0:aiming?(SHO?.78:.75):camMode===0?.55:.35;const base=new V3(tx+r.x*sh,ty,tz+r.z*sh);
