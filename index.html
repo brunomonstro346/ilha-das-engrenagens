@@ -426,7 +426,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 142</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 143</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -1844,6 +1844,18 @@ function ik2(A,Bn,C,t,pole,w){if(!A||!Bn||!C||w<.01)return;A.getWorldPosition(_h
   const ca=clamp((la*la+L*L-lb*lb)/(2*la*L),-1,1),sa=Math.sqrt(1-ca*ca),pp=_hx.copy(pole).addScaledVector(d,-pole.dot(d));if(pp.lengthSq()<1e-6)pp.set(0,-1,0);pp.normalize();
   const el=_hy.copy(_hk).addScaledVector(d,ca*la).addScaledVector(pp,sa*la);aimBoneW(A,Bn,_hz.copy(el).sub(_hk),w);Bn.getWorldPosition(_hp);aimBoneW(Bn,C,_hz.copy(t).sub(_hp),w)}
 const basis=(a,b,m)=>{_hx.copy(a).normalize();_hz.crossVectors(_hx,b).normalize();_hy.crossVectors(_hz,_hx);return m.makeBasis(_hx,_hy,_hz)};
+// pulso natural: a mão não gira livre para o ângulo da arma. A torção vai para o antebraço (limitada), a dobra do pulso
+// fica limitada, e devolve quanto a mão ficou fora do ângulo pedido (a arma é que se ajusta à mão)
+const _wq={d:new THREE.Quaternion(),c:new THREE.Quaternion(),t:new THREE.Quaternion(),s:new THREE.Quaternion(),f:new THREE.Quaternion(),e:new THREE.Quaternion(),i:new THREE.Quaternion()},_wv=new V3(),_wv2=new V3();
+function qLimit(q,mx){if(q.w<0){q.x=-q.x;q.y=-q.y;q.z=-q.z;q.w=-q.w}const an=2*Math.acos(Math.min(1,q.w));if(an>mx)q.slerp(_wq.i.identity(),1-mx/an);return q}
+function wristFit(sd,hd,pd,w,mS,mT){const H=EMB.HB&&EMB.HB[sd];if(!H||w<.01||!H.b.parent)return null;const FA=H.b.parent,Q=_wq;
+  basis(hd,pd,_hm);basis(H.h,H.p,_hm2);_hm.multiply(_hm2.transpose());Q.d.setFromRotationMatrix(_hm);H.b.getWorldQuaternion(Q.c);
+  const del=Q.e.copy(Q.d).multiply(_wq.i.copy(Q.c).invert());H.b.getWorldPosition(_wv);FA.getWorldPosition(_wv2);const ax=_wv.sub(_wv2).normalize();
+  const p=ax.x*del.x+ax.y*del.y+ax.z*del.z;Q.t.set(ax.x*p,ax.y*p,ax.z*p,del.w);if(Q.t.lengthSq()<1e-9)Q.t.identity();else Q.t.normalize();
+  Q.s.copy(del).multiply(_wq.i.copy(Q.t).invert());(EMB._wd||(EMB._wd={}))[sd]=[2*Math.acos(Math.min(1,Math.abs(Q.t.w))),2*Math.acos(Math.min(1,Math.abs(Q.s.w)))].map(v=>Math.round(v*57));qLimit(Q.t,mT);qLimit(Q.s,mS);
+  FA.getWorldQuaternion(Q.f);Q.f.premultiply(Q.t);setWQ(FA,Q.f,w);
+  H.b.getWorldQuaternion(Q.c);Q.c.premultiply(Q.s);setWQ(H.b,Q.c,w);H.b.getWorldQuaternion(Q.c);
+  return Q.e.copy(Q.c).multiply(Q.d.invert()).clone()}
 function orientHand(sd,hd,pd,w){const H=EMB.HB&&EMB.HB[sd];if(!H||w<.01)return;basis(hd,pd,_hm);basis(H.h,H.p,_hm2);_hm.multiply(_hm2.transpose());_hq.setFromRotationMatrix(_hm);setWQ(H.b,_hq,w)}
 function gunToWorld(v,q,o,out){return out.copy(v).applyQuaternion(q).add(o)}
 const GP={o:new V3(),q:new THREE.Quaternion(),o2:new V3(),q2:new THREE.Quaternion(),o3:new V3(),q3:new THREE.Quaternion(),D:new V3(),F:new V3(),Lf:new V3(),U:new V3(0,1,0),c:new V3(),r:new V3()};
@@ -1921,18 +1933,29 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
   const Gx=_hx.set(1,0,0).applyQuaternion(GP.q).clone(),Gy=_hy.set(0,1,0).applyQuaternion(GP.q).clone(),Gz=_hz.set(0,0,1).applyQuaternion(GP.q).clone();
   const fF=EMB.fF||0,stow=!curW()||EMOTE.L?1:hT>.5?Math.min(1,(hT-.5)*2):0,ikw=(1-cw)*(1-stow)*(DROP.mode?0:1);
   // mão direita fechada no punho (polegar para cima ao longo do cabo)
-  const hand=(sd,A,Bn,C,cpt,ax,kn,pole,w)=>{const H=EMB.HB[sd];if(!H||w<.01)return;const sg=sd==='R'?1:-1;// R: c=polegar ; L: -c=polegar
+  const hand=(sd,A,Bn,C,cpt,ax,kn,pole,w,lim)=>{const H=EMB.HB[sd];if(!H||w<.01)return;const sg=sd==='R'?1:-1;// R: c=polegar ; L: -c=polegar
     const c=ax.clone().normalize().multiplyScalar(sg),a=kn.clone().addScaledVector(c,-kn.dot(c)).normalize(),n=new V3().crossVectors(c,a);if(a.lengthSq()<.5||n.lengthSq()<.5)return;
-    const t=cpt.clone().addScaledVector(a,-H.offA).addScaledVector(n,-H.offN);ik2(A,Bn,C,t,pole,w);orientHand(sd,a,n,w)};
+    const t=cpt.clone().addScaledVector(a,-H.offA).addScaledVector(n,-H.offN);
+    // cotovelo onde o antebraço fica alinhado com a mão (pulso reto): antebraço ≈ direção punho→dedos
+    if(lim&&!window.__oldHand){const lb=Bn.getWorldPosition(new V3()).distanceTo(C.getWorldPosition(new V3())),ep=t.clone().addScaledVector(a,-lb),sp0=A.getWorldPosition(new V3());const pv=ep.sub(sp0);if(pv.lengthSq()>1e-6)pole=pv.normalize().multiplyScalar(window.__pw??.4).add(pole.clone().normalize().multiplyScalar(1-(window.__pw??.4)))}
+    if(lim&&!window.__oldHand&&w>.5){for(const [bn,q0] of [[Bn,H.f0],[C,H.r0]]){if(!EMB.saved.has(bn))EMB.saved.set(bn,bn.quaternion.clone());bn.quaternion.slerp(q0,Math.min(1,(w-.5)*2))}A.updateMatrixWorld(true)}
+    ik2(A,Bn,C,t,pole,w);if(window.__oldHand){orientHand(sd,a,n,w);return null}return {t,qE:wristFit(sd,a,n,w,lim[0],lim[1])}};
   {const gax=Gy.clone().multiplyScalar(Math.cos(.35)).addScaledVector(Gz,Math.sin(.35)),kn=Gz.clone().addScaledVector(Gx,.45);
-   hand('R',b.RightArm,b.RightForeArm,b.RightHand,gunToWorld(hg.grip,GP.q,GP.o,new V3()).addScaledVector(gax,-.01),gax,kn,U.clone().multiplyScalar(-1+.55*(1-rw)).addScaledVector(R,.9+.4*(1-rw)).addScaledVector(F,-.3),ikw)}
+   const rr=hand('R',b.RightArm,b.RightForeArm,b.RightHand,gunToWorld(hg.grip,GP.q,GP.o,new V3()).addScaledVector(gax,-.01),gax,kn,U.clone().multiplyScalar(-1+.55*(1-rw)).addScaledVector(R,.9+.4*(1-rw)).addScaledVector(F,-.3),ikw,[(window.__ms??.7)+.3*(1-rw),1.3]);
+   if(rr&&rr.qE){if(ikw<1)rr.qE.slerp(_wq.i.identity(),1-ikw);b.RightHand.getWorldPosition(_hp);GP.o.sub(rr.t).applyQuaternion(rr.qE).add(_hp);GP.q.premultiply(rr.qE);
+     _hm.compose(GP.o,GP.q,_hs);_hm2.copy(gun.parent.matrixWorld).invert().multiply(_hm);_hm2.decompose(gun.position,gun.quaternion,_hz);gun.updateMatrixWorld(true);
+     Gx.set(1,0,0).applyQuaternion(GP.q);Gy.set(0,1,0).applyQuaternion(GP.q);Gz.set(0,0,1).applyQuaternion(GP.q)}}
   // mão esquerda na frente (ou no carregador durante a recarga)
   {let ax,kn,c;const rl=EMB.rl||0;
    if(hg.pistol){ax=Gy.clone().multiplyScalar(Math.cos(.35)).addScaledVector(Gz,Math.sin(.35));kn=Gz.clone().multiplyScalar(.4).addScaledVector(Gx,-1);c=gunToWorld(hg.fore,GP.q,GP.o,new V3()).addScaledVector(Gx,.035).addScaledVector(Gy,-.015)}
-   else if(hg.vert){ax=Gy.clone();kn=Gz.clone().addScaledVector(Gx,-.5);c=gunToWorld(hg.fore,GP.q,GP.o,new V3())}
+   else if(hg.vert&&window.__oldHand){ax=Gy.clone();kn=Gz.clone().addScaledVector(Gx,-.5);c=gunToWorld(hg.fore,GP.q,GP.o,new V3())}
    else{const K=window.__lk;ax=K?Gx.clone().multiplyScalar(K[0]).addScaledVector(Gy,K[1]).addScaledVector(Gz,K[2]):Gz.clone();kn=K?Gx.clone().multiplyScalar(K[3]).addScaledVector(Gy,K[4]).addScaledVector(Gz,K[5]):Gx.clone().multiplyScalar(-.6).addScaledVector(Gy,.8);c=gunToWorld(hg.fore,GP.q,GP.o,new V3()).addScaledVector(Gy,-.01)}
    if(rl>.01){const m=gunToWorld(hg.mag,GP.q,GP.o,new V3()).addScaledVector(Gy,-.05*Math.abs(Math.sin(now*.006)));c.lerp(m,rl);ax.lerp(Gz,rl);kn.lerp(Gy.clone().negate(),rl)}
-   EMB._lt=c.clone();   const runL=sp*rw*(1-up)*(1-(EMB.rl||0));hand('L',b.LeftArm,b.LeftForeArm,b.LeftHand,c,ax,kn,U.clone().multiplyScalar(-1).addScaledVector(Lf,.4),ikw*(1-up*.95)*(1-runL));
+   // pulso reto na mão de apoio: dedos seguem o antebraço (cotovelo do quadro anterior) e a palma encosta por baixo do guarda-mão
+   if(!window.__oldHand&&!hg.pistol&&rl<.01){const el=EMB._elL||b.LeftArm.getWorldPosition(new V3()).addScaledVector(U,-.3),aa=c.clone().sub(el).normalize(),nn=Gy.clone().addScaledVector(aa,-Gy.dot(aa));
+     if(nn.lengthSq()>.05){nn.normalize();kn=aa;ax=new V3().crossVectors(aa,nn).multiplyScalar(-1);c.addScaledVector(Gy,window.__ly??.03)}}
+   EMB._lt=c.clone();   const runL=sp*rw*(1-up)*(1-(EMB.rl||0));hand('L',b.LeftArm,b.LeftForeArm,b.LeftHand,c,ax,kn,U.clone().multiplyScalar(-1).addScaledVector(Lf,.4),ikw*(1-up*.95)*(1-runL),[.55,1.65]);
+   EMB._elL=b.LeftForeArm.getWorldPosition(EMB._elL||new V3());
    if(runL>.01&&ikw>.01){const s2=EMB.rph||0,k=runL*ikw;aimBone(b.LeftArm,b.LeftForeArm,[.22,-.92,-.42*s2-.08],k);aimBone(b.LeftForeArm,b.LeftHand,[-.05,.12+.5*Math.max(0,-s2),.9],k)}}
   // braços soltos com a arma guardada
   const fr=Math.max(stow,up>.01?0:0);if(stow>.01||up>.01){const sw=Math.sin(now*.009)*.35*mv,fa=1-(EMB.free&&!P.ground&&!DROP.mode?EMB.airW||0:0),k=stow*(1-fF)*fa*(1-(EMB.stK||0))*(1-(EMB.pnW||0));
@@ -2001,7 +2024,7 @@ function setupEmber(g){
   root.updateMatrixWorld(true);EMB.HB={};for(const [sd,sg,nm] of [['L',1,'Left'],['R',-1,'Right']]){const hb=B(nm+'Hand'),tip=B(nm+'HandMiddle4')||B(nm+'HandMiddle1');if(!hb||!tip)continue;
     const q=hb.getWorldQuaternion(new THREE.Quaternion()),qi=q.clone().invert(),hw=tip.getWorldPosition(new V3()).sub(hb.getWorldPosition(new V3())),len=hw.length();hw.normalize();
     const FI=EMB.FIST&&EMB.FIST[sd],ha=FI?FI.a.clone():hw,pw=FI?FI.n.clone():new V3(-sg,-.6,0);pw.addScaledVector(ha,-pw.dot(ha)).normalize();
-    EMB.HB[sd]={b:hb,h:ha.applyQuaternion(qi),p:pw.applyQuaternion(qi),offA:FI?FI.offA:len*.45,offN:FI?FI.offN:.03}}
+    EMB.HB[sd]={b:hb,h:ha.applyQuaternion(qi),p:pw.applyQuaternion(qi),offA:FI?FI.offA:len*.45,offN:FI?FI.offN:.03,r0:hb.quaternion.clone(),f0:hb.parent.quaternion.clone()}}
   const mixer=new THREE.AnimationMixer(root);EMB.mixer=mixer;
   const clip=n=>g.animations.find(a=>a.name===n);const LOWER=/Hips|UpLeg|Leg\.|Leg$|Foot|Toe/;
   const filt=(c,lower)=>new THREE.AnimationClip(c.name+(lower?'_L':'_U'),c.duration,c.tracks.filter(t=>{const bn=t.name.split('.')[0];return LOWER.test(bn)===lower}).map(t=>{if(t.name!=='mixamorigHips.position')return t;const v=t.values.slice(),x0=v[0],z0=v[2];for(let i=0;i<v.length;i+=3){v[i]=x0;v[i+2]=z0}return new THREE.VectorKeyframeTrack(t.name,t.times,v)}));
