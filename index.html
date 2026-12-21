@@ -157,7 +157,7 @@ body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:non
 <div class="hud" id="scope"></div>
 <div class="hud" id="optic"></div>
 <div class="hud" id="climb">⤒ ESCALAR</div>
-<div class="hud" id="cross"></div><canvas id="fdrag" aria-hidden="true" style="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none;z-index:6"></canvas><svg id="jetArc" viewBox="0 0 150 150" aria-hidden="true"><path class="bg"/><path class="fg"/></svg><div id="hitm" aria-hidden="true"></div><div id="rgPop" role="dialog"><b>CAMPO DE TIRO</b><span id="rgStats2"></span><button class="sbtn" id="rgReset">ZERAR PLACAR</button><button class="sbtn" id="rgHide">ESCONDER PLACAR</button><button class="sbtn" id="rgExit">VOLTAR AO LOBBY</button><button class="sbtn" id="rgClose">FECHAR</button></div>
+<div class="hud" id="cross"></div><svg id="jetArc" viewBox="0 0 150 150" aria-hidden="true"><path class="bg"/><path class="fg"/></svg><div id="hitm" aria-hidden="true"></div><div id="rgPop" role="dialog"><b>CAMPO DE TIRO</b><span id="rgStats2"></span><button class="sbtn" id="rgReset">ZERAR PLACAR</button><button class="sbtn" id="rgHide">ESCONDER PLACAR</button><button class="sbtn" id="rgExit">VOLTAR AO LOBBY</button><button class="sbtn" id="rgClose">FECHAR</button></div>
 <div id="pings"></div><div class="hud" id="mmap"><canvas id="mmapc" width="240" height="240"></canvas></div><div id="dmgDir"></div><div class="hud" id="comp"><div id="heading">N</div><div id="place">Área aberta</div></div>
 <div class="hud" id="toast"></div>
 <div id="brWait"><div><b style="font-size:22px;letter-spacing:.1em">PROCURANDO JOGADORES</b><p>Jogadores reais: <span id="brWaitN">1/30</span> · começa em <span id="brWaitT">60 s</span></p><p style="opacity:.75;font-size:12px">Se não fechar 30 jogadores, a partida completa com bots.</p><div style="display:flex;gap:10px;justify-content:center;margin-top:12px"><button id="brWaitGo">COMEÇAR AGORA</button><button id="brWaitX">CANCELAR</button></div></div></div>
@@ -426,7 +426,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 156</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 157</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2402,84 +2402,9 @@ const cyl=(r,l,n=10)=>new THREE.CylinderGeometry(r,r,l,n).rotateX(PI/2);
 // armas com modelo 3D (Meshy): troca o modelo simples assim que o arquivo carregar
 const MDL={},WMODEL={falcao:{f:'falcao.glb?v=2',s:.68,p:[0,-.005,.22],top:.061},vespa:{f:'vespa.glb?v=1',s:.62,p:[0,-.218,.09],top:.084},rino:{f:'rino.glb?v=1',s:.95,p:[0,-.217,.075],top:.137},cobra:{f:'cobra.glb?v=1',s:.3,p:[0,-.128,.11],top:.055},nebula:{f:'nebula.glb?v=1',s:.36,p:[0,-.028,.125],top:.135},furia:{f:'furia.glb?v=1',s:.5,p:[0,-.045,.085],top:.122},orion:{f:'orion.glb?v=2',s:.56,p:[0,-.019,.163],top:.044}};
 function loadWModels(){if(!THREE.GLTFLoader)return;for(const [id,M] of Object.entries(WMODEL))new THREE.GLTFLoader().load(M.f,gl=>{const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.castShadow=true;const mt=o.material;if(mt&&mt.map){mt.map.encoding=THREE.LinearEncoding;mt.map.anisotropy=4;mt.needsUpdate=true}}});
-  m.rotation.y=PI/2;m.scale.setScalar(M.s);m.position.set(M.p[0],M.p[1],M.p[2]);if(id==='falcao')applyFireSkin(m);const w=new THREE.Group();w.add(m);MDL[id]=w;
+  m.rotation.y=PI/2;m.scale.setScalar(M.s);m.position.set(M.p[0],M.p[1],M.p[2]);const w=new THREE.Group();w.add(m);MDL[id]=w;
   const fill=root=>root.traverse(o=>{if(o.userData&&o.userData.mdl===id&&!o.userData.done){o.userData.done=true;for(const c of [...o.children])o.remove(c);o.add(w.clone())}});fill(scene);fill(vmGun);
   delete WICON[id];try{updInvHud()}catch(e){}},undefined,e=>console.warn('arma 3D',id,e))}
-// ===== skin de fogo/dragão da FALCÃO (sniper de 1 tiro) =====
-const FSKIN={parts:[],drag:null,emb:null,t:0,on:false};
-function fireTex(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
-  x.fillStyle='#000';x.fillRect(0,0,256,256);
-  // veios de lava / chamas
-  for(let i=0;i<150;i++){const px=Math.random()*256,py=Math.random()*256,r=2+Math.random()*26;const g=x.createRadialGradient(px,py,0,px,py,r);
-    const h=10+Math.random()*40;g.addColorStop(0,'hsl('+h+',100%,65%)');g.addColorStop(.5,'hsl('+(h-6)+',100%,45%)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
-  // rachaduras brilhantes
-  x.strokeStyle='rgba(255,210,90,.9)';for(let i=0;i<22;i++){x.lineWidth=.6+Math.random()*1.6;x.beginPath();let px=Math.random()*256,py=Math.random()*256;x.moveTo(px,py);for(let k=0;k<5;k++){px+=(Math.random()-.5)*60;py+=(Math.random()-.5)*60;x.lineTo(px,py)}x.stroke()}
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
-function dragonTex(){const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');x.clearRect(0,0,256,160);
-  // cabeça de dragão flamejante (silhueta estilizada)
-  const g=x.createLinearGradient(0,0,0,160);g.addColorStop(0,'#fff3b0');g.addColorStop(.4,'#ffb21e');g.addColorStop(1,'#ff3a10');x.fillStyle=g;
-  x.beginPath();x.moveTo(20,120);x.quadraticCurveTo(40,60,110,56);x.quadraticCurveTo(150,52,176,24);x.lineTo(188,40);x.quadraticCurveTo(176,54,196,58);
-  x.quadraticCurveTo(230,60,236,96);x.quadraticCurveTo(210,86,196,100);x.quadraticCurveTo(186,118,150,120);x.lineTo(176,140);x.lineTo(140,130);
-  x.quadraticCurveTo(120,146,96,132);x.quadraticCurveTo(70,150,54,126);x.quadraticCurveTo(30,132,20,120);x.closePath();x.fill();
-  // olho + chifres
-  x.fillStyle='#200';x.beginPath();x.arc(150,78,5,0,7);x.fill();
-  x.strokeStyle=g;x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(150,54);x.lineTo(132,20);x.moveTo(168,50);x.lineTo(160,16);x.stroke();
-  const t=new THREE.CanvasTexture(c);return t}
-function applyFireSkin(root){FSKIN.parts=[];const ft=fireTex();
-  root.traverse(o=>{if(o.isMesh&&o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){
-    m.color&&m.color.setHex(0x14100e);m.metalness=.6;m.roughness=.5;m.emissive=new THREE.Color(0xff5a12);m.emissiveMap=ft;m.emissiveIntensity=.9;m.needsUpdate=true;FSKIN.parts.push(m)}}});
-  // emblema de dragão no corpo da arma
-  try{const dt=dragonTex();const mat=new THREE.MeshBasicMaterial({map:dt,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
-    const pl=new THREE.Mesh(new THREE.PlaneGeometry(.26,.16),mat);pl.position.set(.02,.06,.0);pl.renderOrder=3;root.add(pl);FSKIN.emb={mesh:pl,mat};FSKIN.ft=ft}catch(e){}}
-const FDOV={cv:null,cx:null,drag:null,t:0,i:0,on:false,w:0,h:0};
-function fdragInit(){const c=document.getElementById('fdrag');if(!c)return;FDOV.cv=c;FDOV.cx=c.getContext('2d');
-  // dragão serpenteante de fogo (largo e fino, para o topo da tela)
-  const d=document.createElement('canvas');d.width=640;d.height=240;const x=d.getContext('2d');x.clearRect(0,0,640,240);
-  const grad=(a)=>{const g=x.createLinearGradient(0,40,0,210);g.addColorStop(0,'rgba(255,245,170,'+a+')');g.addColorStop(.45,'rgba(255,150,30,'+a+')');g.addColorStop(1,'rgba(255,40,10,'+a+')');return g};
-  // corpo serpenteante (da esquerda, sobe e termina na cabeça à direita)
-  x.lineCap='round';x.lineJoin='round';
-  const spine=[[40,205],[150,150],[250,170],[360,120],[450,150],[520,110],[560,120]];
-  for(const [lw,a] of [[34,.25],[22,.5],[12,.95]]){x.strokeStyle=grad(a);x.lineWidth=lw;x.beginPath();x.moveTo(spine[0][0],spine[0][1]);
-    for(let k=1;k<spine.length;k++){const[px,py]=spine[k],[qx,qy]=spine[k-1];x.quadraticCurveTo((px+qx)/2,(py+qy)/2-14,px,py)}x.stroke()}
-  // crina / chamas ao longo do dorso
-  x.strokeStyle=grad(.9);x.lineWidth=4;for(let k=0;k<spine.length-1;k++){const[px,py]=spine[k];for(let f=0;f<2;f++){x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px-6,py-26,px+4,py-40-Math.random()*22);x.stroke()}}
-  // cabeça do dragão (à direita, boca aberta)
-  x.fillStyle=grad(1);x.beginPath();x.moveTo(520,112);x.quadraticCurveTo(560,96,600,104);x.quadraticCurveTo(628,110,636,138);
-  x.quadraticCurveTo(606,130,592,146);x.lineTo(628,150);x.lineTo(588,160);x.quadraticCurveTo(566,166,548,150);x.quadraticCurveTo(520,146,520,112);x.closePath();x.fill();
-  // chifres + olho
-  x.strokeStyle=grad(1);x.lineWidth=7;x.beginPath();x.moveTo(548,104);x.lineTo(532,70);x.moveTo(566,100);x.lineTo(560,66);x.stroke();
-  x.fillStyle='#2a0600';x.beginPath();x.arc(566,122,5,0,7);x.fill();
-  // sopro de fogo saindo da boca
-  x.strokeStyle=grad(.8);x.lineWidth=3;for(let f=0;f<5;f++){x.beginPath();x.moveTo(628,146);x.quadraticCurveTo(650+f*4,150+f*3,636,168+f*8);x.stroke()}
-  FDOV.drag=d}
-function fdragDraw(intensity){const c=FDOV.cv,x=FDOV.cx;if(!c)return;const now2=performance.now();if(now2-(FDOV.last||0)<40)return;FDOV.last=now2;const W=innerWidth,H=innerHeight;
-  if(c.width!==W||c.height!==H){c.width=W;c.height=H}x.clearRect(0,0,W,H);if(intensity<=.01)return;
-  const WK=(typeof WEAK!=='undefined'&&WEAK);FDOV.t+=.04;const I=Math.min(1,intensity)*.9;
-  x.globalCompositeOperation='lighter';
-  // chamas subindo só na faixa de baixo (tongues)
-  const base=H*.84;x.globalAlpha=.5*I;
-  const fg=x.createLinearGradient(0,H,0,base-H*.12);fg.addColorStop(0,'rgba(255,170,45,1)');fg.addColorStop(.5,'rgba(255,80,15,.55)');fg.addColorStop(1,'rgba(255,40,0,0)');x.fillStyle=fg;
-  const st=W/14;x.beginPath();x.moveTo(0,H);x.lineTo(0,base);
-  for(let k=0;k<=14;k++){const px=k*st,fy=base-(H*.1)*(Math.sin(FDOV.t*7+k*1.4)*.5+.5);x.lineTo(px,fy)}
-  x.lineTo(W,H);x.closePath();x.fill();
-  // leve calor nas bordas laterais
-  if(!WK){x.globalAlpha=.32*I;const lg=x.createLinearGradient(0,0,W*.16,0);lg.addColorStop(0,'rgba(255,90,20,.9)');lg.addColorStop(1,'rgba(255,60,0,0)');x.fillStyle=lg;x.fillRect(0,H*.35,W*.16,H*.65);
-  const rg=x.createLinearGradient(W,0,W*.84,0);rg.addColorStop(0,'rgba(255,90,20,.9)');rg.addColorStop(1,'rgba(255,60,0,0)');x.fillStyle=rg;x.fillRect(W*.84,H*.35,W*.16,H*.65);
-  // faíscas
-  x.globalAlpha=.7*I;x.fillStyle='rgba(255,210,110,1)';for(let k=0;k<10;k++){const sx=(k*131.0+((FDOV.t*36)%W))%W,sy=H-((FDOV.t*80+k*70)%(H*.6));x.beginPath();x.arc(sx,sy,1.5,0,7);x.fill()}}
-  // dragão no topo (fino, não cobre a mira)
-  if(FDOV.drag){const dw=Math.min(W*.6,620),dh=dw*FDOV.drag.height/FDOV.drag.width,dx=(W-dw)/2,dy=-dh*.06;const pulse=.6+.4*Math.max(0,Math.sin(FDOV.t*4.5));
-    x.globalAlpha=I*(.45+.45*pulse);x.drawImage(FDOV.drag,dx,dy,dw,dh)}
-  x.globalCompositeOperation='source-over';x.globalAlpha=1}
-function fskinUpdate(dt,aim){if(!FDOV.cv)fdragInit();if(!FSKIN.parts.length)return;FSKIN.t+=dt;const held=curW&&curW()&&curW().id==='falcao';FSKIN.on=held;
-  const base=held?(aim?1.9:1.0):.0;
-  const pulse=base*(.8+.25*Math.sin(FSKIN.t*4));
-  for(const m of FSKIN.parts)m.emissiveIntensity=pulse;
-  if(FSKIN.ft){FSKIN.ft.offset.y=(FSKIN.ft.offset.y+dt*.15)%1}
-  if(FSKIN.emb)FSKIN.emb.mat.opacity=held?(.6+.4*Math.sin(FSKIN.t*4)):0;
-  if(FDOV.cv){const show=held&&(aim||FDOV.i>.02);const tgt=held?(aim?1:0):0;FDOV.i+=((tgt)-FDOV.i)*Math.min(1,dt*6);
-    if(show&&FDOV.i>.02){FDOV.cv.style.display='';fdragDraw(Math.min(1,FDOV.i*1.1))}else{FDOV.cv.style.display='none'}}}
-
 function buildWeapon(id,g){const K=wm(0x1c1c1f),add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>P_(g,geo,m,x,y,z,rx,ry,rz,false);
  if(id==='vespa'||id==='rino'||id==='cobra'){const ph=new THREE.Group();ph.userData.mdl=id;g.add(ph);const mk=(y,z)=>{const o=new THREE.Object3D();o.position.set(0,y,z);g.add(o)};if(id==='vespa'){mk(-.1,-.02);mk(-.12,.2)}else if(id==='rino'){mk(-.1,-.13);mk(-.07,.3)}else mk(-.08,0);
   if(MDL[id])ph.add(MDL[id].clone());else if(id==='vespa'){for(const c of VESPA_PARTS)ph.add(c.clone())}else buildWeapon(id+'_p',ph);return}
@@ -3195,13 +3120,12 @@ function loadSight3D(){if(!THREE.GLTFLoader)return;for(const [d,M] of Object.ent
   scene.traverse(o=>{if(o.name==='sight'&&o.userData.s3d===d){for(const c of [...o.children])o.remove(c);o.add(m.clone());o.userData.s3d=null;{let p=o;while(p&&p!==lootGrp)p=p.parent;if(p)o.traverse(q=>{if(q.isMesh&&q.geometry&&q.geometry.attributes.position.count>4000)q.geometry=lodGeo(q.geometry,.02)})}}});try{applySight()}catch(e){}},undefined,e=>console.warn('mira 3D',d,e))}
 const sightOf=n=>n===0?'ferro':n===5?'dual3d':S['sight'+n]||SIGHT_DEF[n]||'circular';const optZ=o=>o===5?(S.dualZ===1?1:4):Math.max(1,o|0),optL=n=>n===5?'1X/4X':n?n+'X':'FERRO',curOpt=()=>{const s=curW();return s?s.opt:S.optic};
 const LENS={dual3d:[.0222,0,.2],holo3d:[.0346,0,.2],ponto3d:[.0315,0,.115],luneta3d:[.039,0,.19],longa3d:[.035,0,.19],ferro:[.03,-.045,.17],reflex:[.046,.022,.2],tatica:[.052,.02,.2],circular:[.04,.044,.19],modular:[.042,.035,.34],longa:[.044,.106,.13]};
-let SIGHT_NOPOST=false;
 function sightModel(d,fp){if(SIGHT3D[d]&&fp&&!SIGHT3D[d].fp)d=SIGHT3D[d].fb;if(SIGHT3D[d]){if(SMDL[d]){const g=new THREE.Group();g.name='sight';g.add(SMDL[d].clone());return g}const g=sightModel(SIGHT3D[d].fb);g.userData.s3d=d;return g}const g=new THREE.Group();g.name='sight';const L=c=>new THREE.MeshLambertMaterial({color:c}),Gl=c=>new THREE.MeshBasicMaterial({color:c}),
   B=(w,h,dd,m,x,y,z,rx=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,dd),m);o.position.set(x,y,z);o.rotation.x=rx;g.add(o);return o},
   C=(r,l,m,x,y,z,seg=14,r2,op)=>{if(op){const ln=new THREE.Mesh(new THREE.CylinderGeometry((r2??r)*.97,r*.97,l,seg,1,true),new THREE.MeshBasicMaterial({color:0x15161a,side:THREE.BackSide}));ln.rotation.x=PI/2;ln.position.set(x,y,z);g.add(ln)}const o=new THREE.Mesh(new THREE.CylinderGeometry(r2??r,r,l,seg,1,!!op),m);o.rotation.x=PI/2;o.position.set(x,y,z);g.add(o);return o},
   T=(r,t,m,x,y,z,seg=16)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,5,seg),m);o.position.set(x,y,z);g.add(o);return o},
   glass=new THREE.MeshBasicMaterial({color:0x9fd8e8,transparent:true,opacity:.28,depthWrite:false});
-  if(d==='ferro'){const m=L(0x2a2a2e),or=Gl(0xff8a1a);B(.03,.012,.03,m,0,.006,-.04);B(.008,.018,.01,m,.011,.02,-.045);B(.008,.018,.01,m,-.011,.02,-.045);B(.012,.012,.02,m,0,.006,.2);if(!SIGHT_NOPOST){B(.004,.022,.006,m,0,.022,.2);const t=new THREE.Mesh(new THREE.SphereGeometry(.0028,6,6),or);t.position.set(0,.034,.2);g.add(t)}}
+  if(d==='ferro'){const m=L(0x2a2a2e),or=Gl(0xff8a1a);B(.03,.012,.03,m,0,.006,-.04);B(.008,.018,.01,m,.011,.02,-.045);B(.008,.018,.01,m,-.011,.02,-.045);B(.012,.012,.02,m,0,.006,.2);B(.004,.022,.006,m,0,.022,.2);const t=new THREE.Mesh(new THREE.SphereGeometry(.0028,6,6),or);t.position.set(0,.034,.2);g.add(t)}
   else if(d==='reflex'){const m=L(0x5e4c3c);B(.05,.02,.075,m,0,.01,0);B(.054,.012,.08,L(0x3a2f26),0,0,0);const f=T(.026,.006,m,0,.046,.022,8);f.rotation.z=PI/8;f.scale.y=.85;
     B(.044,.034,.002,glass,0,.046,.022);const dot=new THREE.Mesh(new THREE.SphereGeometry(.0025,6,6),Gl(0xff2a2a));dot.position.set(0,.046,.024);g.add(dot);C(.009,.01,L(0x3a2f26),0,.026,-.01,10).rotation.set(0,0,0)}
   else if(d==='tatica'){const m=L(0x8e8b8a),pu=Gl(0xa04dff);B(.056,.026,.08,m,0,.013,0);B(.06,.006,.03,pu,0,.02,.04);B(.002,.016,.05,pu,.029,.016,0);B(.002,.016,.05,pu,-.029,.016,0);
@@ -3218,10 +3142,10 @@ function sightModel(d,fp){if(SIGHT3D[d]&&fp&&!SIGHT3D[d].fp)d=SIGHT3D[d].fb;if(S
 function applySight(){const s=curW();for(const G_ of [gun,vmGun]){const old=G_.getObjectByName('sight');if(old)G_.remove(old)}if(!s)return;
   const WM=WMODEL[s.id];if(WM&&WM.noSight){vmGun.userData.lens=new V3(0,WM.lens[0],WM.lens[1]);vmGun.userData.ld=.2;return}
   let top=WM&&WM.top!=null?WM.top+.006:.03;if(!(WM&&WM.top!=null))for(const c of gun.children){if(c===muzzle||c.name==='sight'||!c.geometry)continue;c.updateMatrix();if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();const b2=c.geometry.boundingBox.clone().applyMatrix4(c.matrix);if(Math.abs((b2.min.z+b2.max.z)/2)<.25)top=Math.max(top,b2.max.y)}
-  const d=sightOf(s.opt),sc=s.id==='cobra'?.8:1;SIGHT_NOPOST=(s.id==='falcao');for(const G_ of [gun,vmGun]){const m=sightModel(d,G_===vmGun);m.scale.setScalar(sc);m.position.set(0,top-.006,s.id==='cobra'?-.01:WPN[s.id].len*.08);G_.add(m)}
-  SIGHT_NOPOST=false;const L_=LENS[SIGHT3D[d]&&!SIGHT3D[d].fp?SIGHT3D[d].fb:d];vmGun.userData.lens=new V3(0,top-.006+L_[0]*sc,(s.id==='cobra'?-.01:WPN[s.id].len*.08)+L_[1]*sc);vmGun.userData.ld=L_[2]}
+  const d=sightOf(s.opt),sc=s.id==='cobra'?.8:1;for(const G_ of [gun,vmGun]){const m=sightModel(d,G_===vmGun);m.scale.setScalar(sc);m.position.set(0,top-.006,s.id==='cobra'?-.01:WPN[s.id].len*.08);G_.add(m)}
+  const L_=LENS[SIGHT3D[d]&&!SIGHT3D[d].fp?SIGHT3D[d].fb:d];vmGun.userData.lens=new V3(0,top-.006+L_[0]*sc,(s.id==='cobra'?-.01:WPN[s.id].len*.08)+L_[1]*sc);vmGun.userData.ld=L_[2]}
 // lente na tela (HUD)
-function retOnlySVG(n,d){if(typeof curW==='function'&&curW()&&curW().id==='falcao'){const cx=innerWidth/2,cy=innerHeight/2;return '<circle cx="'+cx+'" cy="'+cy+'" r="4.2" fill="rgba(0,0,0,.5)"/><circle cx="'+cx+'" cy="'+cy+'" r="3" fill="#ff2a0e"/><circle cx="'+cx+'" cy="'+cy+'" r="1.3" fill="#ffd27a"/>'}if(d==='dual3d'){const cx=innerWidth/2,cy=innerHeight/2;if(S.dualRet==='ret'){const px=Math.round(40*(S.retSize||1));return retSVG(S.ret,S.retColor,px).replace('<svg ','<svg x="'+(cx-px/2)+'" y="'+(cy-px/2)+'" ')}return '<circle cx="'+cx+'" cy="'+cy+'" r="3.4" fill="rgba(0,0,0,.5)"/><circle cx="'+cx+'" cy="'+cy+'" r="2.3" fill="'+(S.dualCol||'#ff2a2a')+'"/>'}d=SB(d);const cx=innerWidth/2,cy=innerHeight/2,R0=Math.min(innerWidth,innerHeight),r=R0*.1,st=S.optStyle||'padrao',CY='#2ef0ff',RD='#ff2a2a';let g='';
+function retOnlySVG(n,d){if(d==='dual3d'){const cx=innerWidth/2,cy=innerHeight/2;if(S.dualRet==='ret'){const px=Math.round(40*(S.retSize||1));return retSVG(S.ret,S.retColor,px).replace('<svg ','<svg x="'+(cx-px/2)+'" y="'+(cy-px/2)+'" ')}return '<circle cx="'+cx+'" cy="'+cy+'" r="3.4" fill="rgba(0,0,0,.5)"/><circle cx="'+cx+'" cy="'+cy+'" r="2.3" fill="'+(S.dualCol||'#ff2a2a')+'"/>'}d=SB(d);const cx=innerWidth/2,cy=innerHeight/2,R0=Math.min(innerWidth,innerHeight),r=R0*.1,st=S.optStyle||'padrao',CY='#2ef0ff',RD='#ff2a2a';let g='';
   const ln=(x1,y1,x2,y2,w,c)=>g+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>',dot=(rr,c)=>g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+rr+'" fill="'+c+'"/>';
   if(d==='ferro'){return ''}
   if(d==='reflex'||d==='longa'){if(st==='precisao'){ln(cx-r*.5,cy,cx-r*.15,cy,2,RD);ln(cx+r*.15,cy,cx+r*.5,cy,2,RD);ln(cx,cy-r*.5,cx,cy-r*.15,2,RD);ln(cx,cy+r*.15,cx,cy+r*.5,2,RD)}
@@ -3401,7 +3325,7 @@ function step(dt){try{padTick(dt)}catch(e){}
   // câmera
   const SHO=S.adsView==='ombro'&&S.optic<=2,FPV=S.adsView==='fp';camDist+=((DROP.mode==='ship'?58:DROP.mode==='fall'?12:DROP.mode?8:P.car?7.5:(aiming&&SHO&&!P.climb)?2.0:CAMS[camMode])*(1+.25*clamp((innerWidth/innerHeight-1.78)/.6,0,1))-camDist)*Math.min(1,dt*8);adsT+=((aiming&&!P.climb&&!P.car?1:0)-adsT)*Math.min(1,dt*(aiming?11:16));
   const fB=baseFov(),fovT=aiming?fB/(SHO?(S.optic===1?1.2:1+(S.optic-1)*.55):(S.optic===1?1.3:S.optic)):fB;if(Math.abs(camera.fov-fovT)>.05){camera.fov+=(fovT-camera.fov)*Math.min(1,dt*12);camera.updateProjectionMatrix()}
-  const ads=adsT>.5,adsL=adsT>.35&&!SHO;$('optic').classList.toggle('on',adsL);fskinUpdate(dt,adsL);$('optic').style.opacity=FPV?clamp((adsT-(S.optic>4?.7:.45))/.25,0,1):1;$('cross').style.display=adsL?'none':'';$('cross').classList.toggle('adsc',ads&&SHO);vmGun.visible=adsL&&!!curW()&&(FPV||S.optic>=3)&&!(FPV&&S.optic>4&&adsT>.9);if(vmGun.visible)vmPlace(dt,FPV);if(adsL)optDistTick(dt);if(FPV!==updOptic.fp){updOptic.fp=FPV;updOptic()}if(EMB.ok){EMB.root.visible=!adsL}gun.visible=!adsL&&!DROP.mode&&!P.car&&healT<=0&&(!P.climb||(EMB.hT||0)>.9);gun2.visible=!!gun2.userData.has&&!adsL&&!DROP.mode&&!P.car&&healT<=0&&EMB.root.visible;if(EMB.ok)EMB.holder.visible=DROP.mode!=='ship'&&!P.dead;
+  const ads=adsT>.5,adsL=adsT>.35&&!SHO;$('optic').classList.toggle('on',adsL);$('optic').style.opacity=FPV?clamp((adsT-(S.optic>4?.7:.45))/.25,0,1):1;$('cross').style.display=adsL?'none':'';$('cross').classList.toggle('adsc',ads&&SHO);vmGun.visible=adsL&&!!curW()&&(FPV||S.optic>=3)&&!(FPV&&S.optic>4&&adsT>.9);if(vmGun.visible)vmPlace(dt,FPV);if(adsL)optDistTick(dt);if(FPV!==updOptic.fp){updOptic.fp=FPV;updOptic()}if(EMB.ok){EMB.root.visible=!adsL}gun.visible=!adsL&&!DROP.mode&&!P.car&&healT<=0&&(!P.climb||(EMB.hT||0)>.9);gun2.visible=!!gun2.userData.has&&!adsL&&!DROP.mode&&!P.car&&healT<=0&&EMB.root.visible;if(EMB.ok)EMB.holder.visible=DROP.mode!=='ship'&&!P.dead;
   const tH=(P.slide>0?.95:P.swim?1.85:1.5-.5*(EMB.crW||0))+.12*(SHO?adsT:0),tx=P.x,ty=P.y+tH,tz=P.z;
   const ld=new V3(Math.sin(camYaw)*Math.cos(camPitch),-Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
   const sh=DROP.mode?0:aiming?(SHO?.78:.75):camMode===0?.55:.35;const base=new V3(tx+r.x*sh,ty,tz+r.z*sh);
