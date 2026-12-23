@@ -424,7 +424,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 171</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 172</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2723,16 +2723,36 @@ const BRB={on:false,list:[],t:0,won:false};const BR_N=['FAÍSCA','VOLTZ','CORVO'
 function brAlive(){return BRB.list.filter(b=>b.alive).length+(P.dead?0:1)}
 function brSpot(){const bx=GAS.bx||0,bz=GAS.bz||0,R=(GAS.bR||WR)*.72;for(let t=0;t<60;t++){const a=Math.random()*PI*2,d=Math.sqrt(Math.random())*R,x=bx+Math.cos(a)*d,z=bz+Math.sin(a)*d,h=H(x,z);if(h<1||h>40)continue;const g=groundAt(x,z,h+2);if(g-h>.6||blocked(x,z,g+.3,1.4))continue;return [x,z]}return [bx+10,bz+10]}
 function brCity(){const C=FR.on?FLOCS.map(l=>[l.x+FR.x,l.z+FR.z,l.r]):LOCS.map(l=>[l.x,l.z,l.r]);for(let t=0;t<40;t++){const c=C[(Math.random()*C.length)|0],a=Math.random()*PI*2,d=Math.sqrt(Math.random())*c[2]*.6,x=c[0]+Math.cos(a)*d,z=c[1]+Math.sin(a)*d,h=H(x,z);if(h<1)continue;const g=groundAt(x,z,h+2);if(g-h>.6||blocked(x,z,g+.3,1.4))continue;return [x,z]}return brSpot()}
-async function brStart(){brStop();if(!EMB.ok||!GAS.on)return;BRB.su=DROP.u||0;const real=NET.world?Math.max(1,NET.list().length):1,n=Math.max(0,(S.fewBots&&effKey()==='baixo'&&!NET.world?20:BR_MAX)-real);BRB.on=true;BRB.won=false;
+// ---------- uma nave para cada equipe (solo: uma por jogador; trio: uma por trio) ----------
+const FLEET={list:[],m:null};
+function shipFleet(){if(FLEET.m)return FLEET.m;const pr=DROP.props,fl=DROP.flame;DROP.props=[];const g=buildShip(),FL=DROP.flame;DROP.props=pr;DROP.flame=fl;scene.remove(g);g.visible=true;g.position.set(0,0,0);g.updateMatrixWorld(true);
+  // junta as peças da nave em 3 malhas (corpo, luzes e chama) para desenhar todas as naves de uma vez
+  const G=[0,1,2].map(()=>({p:[],n:[],c:[]})),nm=new THREE.Matrix3(),v=new V3();g.traverse(o=>{if(!o.isMesh||(o.geometry.type==='SphereGeometry'))return;let q=o,f=false;while(q){if(q===FL)f=true;q=q.parent}const B=G[f?2:o.material.isMeshBasicMaterial?1:0],ge=o.geometry.index?o.geometry.toNonIndexed():o.geometry,P0=ge.attributes.position,N0=ge.attributes.normal,c=o.material.color;nm.getNormalMatrix(o.matrixWorld);
+    for(let i=0;i<P0.count;i++){v.fromBufferAttribute(P0,i).applyMatrix4(o.matrixWorld);B.p.push(v.x,v.y,v.z);v.fromBufferAttribute(N0,i).applyMatrix3(nm).normalize();B.n.push(v.x,v.y,v.z);B.c.push(c.r,c.g,c.b)}});
+  const MT=[new THREE.MeshLambertMaterial({vertexColors:true}),new THREE.MeshBasicMaterial({vertexColors:true,fog:false}),new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false})];
+  FLEET.m=G.map((B,i)=>{const ge=new THREE.BufferGeometry();for(const [k,a] of [['position',B.p],['normal',B.n],['color',B.c]])ge.setAttribute(k,new THREE.Float32BufferAttribute(a,3));const m=new THREE.InstancedMesh(ge,MT[i],48);m.frustumCulled=false;m.count=0;m.visible=false;scene.add(m);return m});return FLEET.m}
+// rota de cada equipe: passa perto de onde ela vai pousar e nunca encosta em outra nave
+function shipPlan(k){const L=DROP.len||1300,Y=DROP.y||260,cx=FR.on?FR.x:0,cz=FR.on?FR.z:0,pl={sx:DROP.sx,sz:DROP.sz,dx:DROP.dx,dz:DROP.dz,y:Y,uo:0},all=[pl,{...pl,y:Y+34,uo:48/L}];FLEET.list=[];
+  for(let i=0;i<k;i++){let best=null,bd=-1;for(let t=0;t<40&&bd<48;t++){const [tx,tz]=t%8?[best.tx,best.tz]:brCity(),a=Math.random()*PI*2,of=(Math.random()-.5)*90;let dx=Math.cos(a),dz=Math.sin(a);const qx=tx-dz*of,qz=tz+dx*of;let ut=.5+((qx-cx)*dx+(qz-cz)*dz)/L;if(ut<.5){dx=-dx;dz=-dz;ut=1-ut}
+      const c={sx:qx-dx*L*ut,sz:qz-dz*L*ut,dx,dz,y:Y-45+Math.random()*120,uo:(Math.random()-.5)*.12,ut,tx,tz};let md=1e9;for(const o of all)for(let u=0;u<1.2;u+=.0125){const e=Math.hypot(c.sx+dx*L*(u-c.uo)-o.sx-o.dx*L*(u-o.uo),c.y-o.y,c.sz+dz*L*(u-c.uo)-o.sz-o.dz*L*(u-o.uo));if(e<md)md=e}
+      if(md>bd||!best){bd=md;best=c}}best.md=bd;all.push(best);FLEET.list.push(best)}}
+const _nvM=new THREE.Matrix4(),_nvQ=new THREE.Quaternion(),_nvS=new V3(1,1,1),_nvP=new V3();
+function shipPos(o,su){const u=su-o.uo,L=DROP.len||1300;return [o.sx+o.dx*L*u,o.y,o.sz+o.dz*L*u,u]}
+function shipsTick(){if(!FLEET.list.length&&!FLEET.m)return;const M=shipFleet();let n=0;const put=(x,y,z,a)=>{if(n>=48)return;_nvQ.setFromAxisAngle(BY,a);_nvM.compose(_nvP.set(x,y,z),_nvQ,_nvS);for(const m of M)m.setMatrixAt(n,_nvM);n++};
+  if(BRB.on){for(const o of FLEET.list){const [x,y,z,u]=shipPos(o,BRB.su);if(u>-.08&&u<1.35)put(x,y,z,Math.atan2(o.dx,o.dz))}
+    // jogadores online que ainda estão na nave deles
+    if(NET.world)for(const id in NET.wp){const b=NET.wp[id].b;if(b.y==null||Math.abs(b.y-(DROP.y-4))>2.5){b.shX=null;continue}if(b.shX!=null){const dx=b.x-b.shX,dz=b.z-b.shZ;if(Math.hypot(dx,dz)>.05)b.shA=Math.atan2(dx,dz)}b.shX=b.x;b.shZ=b.z;put(b.x,b.y+4,b.z,b.shA||0)}}
+  for(const m of M){m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true}M[2].material.opacity=.5+Math.random()*.18}
+async function brStart(){brStop();if(!EMB.ok||!GAS.on)return;BRB.su=DROP.u||0;const real=NET.world?Math.max(1,NET.list().length):1,n=Math.max(0,(S.fewBots&&effKey()==='baixo'&&!NET.world?20:BR_MAX)-real);BRB.on=true;BRB.won=false;const trio=PROF.sq==='trio'&&!NET.world;shipPlan(trio?Math.ceil(Math.max(0,n-2)/3):n);
   try{await Promise.race([loadBotProtos(),new Promise(r=>setTimeout(r,9000))])}catch(e){}if(!GAS.on||!BRB.on)return;
   for(let i=0;i<n;i++){let b=BRB.list[i];const ch=BOT_CH[i%4];if(b&&b.ch!==(BPROTO[ch]?ch:null)&&BPROTO[ch]){scene.remove(b.holder,b.tag,b.disc);BRB.list[i]=b=null}if(!b){b=makeBot(200+i,ch);BOTS.pop();b.st=JPS[1+i%(JPS.length-1)];b.noz=[];b.pack=buildJetpack(b.st,b.noz);b.pack.position.set(0,1.22,-.06);b.holder.add(b.pack);
       b.fl=b.noz.map(()=>{const m=new THREE.Mesh(new THREE.ConeGeometry(.06,.55,8,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(...b.st.f),transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));m.rotation.x=PI;m.position.y=-.27;return m});
       b.noz.forEach((nz,k)=>nz.add(b.fl[k]));BRB.list[i]=b}
-    const [x,z]=brCity();const trio=PROF.sq==='trio'&&!NET.world;b.ally=trio&&i<2;b.sq=!trio?100+i:b.ally?0:1+((i-2)/3|0);b.team=b.ally?'blue':'red';b.name=BR_N[i%BR_N.length];b.hp=100;b.shMax=COLCAP[4];b.sh=COLCAP[4];b.alive=true;b.dead=0;b.dy=0;b.kills=0;
+    b.ally=trio&&i<2;b.ship=b.ally?null:FLEET.list[trio?(i-2)/3|0:i]||null;let x,z;if(b.ship){[x,z]=[b.ship.tx,b.ship.tz];for(let t=0;t<20;t++){const a=Math.random()*PI*2,d=2+Math.random()*(trio?9:6),X=b.ship.tx+Math.cos(a)*d,Z=b.ship.tz+Math.sin(a)*d,h=H(X,Z);if(h<1)continue;const g=groundAt(X,Z,h+2);if(g-h>.6||blocked(X,Z,g+.3,1.4))continue;x=X;z=Z;break}}else[x,z]=brCity();b.sq=!trio?100+i:b.ally?0:1+((i-2)/3|0);b.team=b.ally?'blue':'red';b.name=BR_N[i%BR_N.length];b.hp=100;b.shMax=COLCAP[4];b.sh=COLCAP[4];b.alive=true;b.dead=0;b.dy=0;b.kills=0;
     if(!b.vest){b.vest=new THREE.Group();const vm=new THREE.MeshStandardMaterial({color:0xd8261c,roughness:.55,metalness:.2}),vk=new THREE.MeshStandardMaterial({color:0x1c1c1f,roughness:.7});for(const [w,h,d,x_,y_,z_,m] of [[.44,.42,.1,0,1.2,.13,vm],[.3,.16,.11,0,1.12,.14,vk],[.1,.12,.32,-.19,1.42,0,vm],[.1,.12,.32,.19,1.42,0,vm]]){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x_,y_,z_);b.vest.add(o)}b.holder.add(b.vest)}
-    {const L=DROP.len||1,u=((x-DROP.sx)*DROP.dx+(z-DROP.sz)*DROP.dz)/L;b.tu=clamp(u+(Math.random()-.5)*.06,Math.min(.9,10*58/L+.01),.92)}b.lx=x;b.lz=z;b.x=x;b.z=z;b.y=DROP.y||150;b.y0=b.y;b.vy=0;b.mode='ship';b.face=Math.random()*PI*2;b.goal=null;b.tgt=null;b.scan=Math.random();b.react=1;b.fireT=0;b.mag=0;b.rl=0;b.burst=0;b.jt=0;b.fuel=100;b.stuck=0;b.dmgT=1;b.upd=0;
+    {const L=DROP.len||1,o=b.ship;if(o)b.tu=clamp(o.ut-.03+(trio?((i-2)%3)*.007:(Math.random()-.5)*.04),Math.min(.9,10*58/L+.01)-o.uo,.95);else b.tu=.5}b.lx=x;b.lz=z;b.x=x;b.z=z;b.y=DROP.y||150;b.y0=b.y;b.vy=0;b.mode='ship';b.face=Math.random()*PI*2;b.goal=null;b.tgt=null;b.scan=Math.random();b.react=1;b.fireT=0;b.mag=0;b.rl=0;b.burst=0;b.jt=0;b.fuel=100;b.stuck=0;b.dmgT=1;b.upd=0;
     if(b.vest)b.vest.children[0].material.color.setHex(b.ally?0x2a7dff:0xd8261c);botArm(b,BOT_W[(i*3+1)%BOT_W.length]);b.mag=WPN[b.wid].mag;botShow(b,true);b.disc.visible=false;b.tag.visible=false;botTag(b)}}
-function brStop(){BRB.on=false;for(const b of BRB.list){b.alive=false;botShow(b,false)}}
+function brStop(){BRB.on=false;FLEET.list=[];if(FLEET.m)for(const m of FLEET.m){m.count=0;m.visible=false}for(const b of BRB.list){b.alive=false;botShow(b,false)}}
 function brLos(x0,y0,z0,x1,y1,z1){const d=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(d/2.5));for(let i=1;i<n;i++){const t=i/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t,z=z0+(z1-z0)*t;if(H(x,z)>y)return false;for(const k of near(x,z,.2)){const B=boxes[k];if(x>B.min.x&&x<B.max.x&&z>B.min.z&&z<B.max.z&&y>B.min.y&&y<B.max.y)return false}}return true}
 function brHurtP(v,b){if(P.dead||DROP.mode)return;if(b&&b.x!=null)dmgDirShow(b.x,b.z);v=dmgMod(v);if(AB.dash>0)return;let s=0;if(INV.sh>0){s=Math.min(INV.sh,v);INV.sh-=s}INV.hp=Math.max(0,INV.hp-(v-s));updInvHud();
   const h=$('hurtV');h.style.opacity=Math.min(.85,.35+v/60);clearTimeout(hurtP.t);hurtP.t=setTimeout(()=>h.style.opacity=0,180);play('land',.35,1.7);
@@ -2750,12 +2770,12 @@ function brShoot(b,e,d,dt){const W=WPN[b.wid];if(b.rl>0){b.rl-=dt;if(b.rl<=0)b.m
   const dP=Math.hypot(b.x-P.x,b.z-P.z);if(dP<120){const tr=new THREE.Mesh(G.box,new THREE.MeshBasicMaterial({color:0xffa080,transparent:true,opacity:.8}));tr.scale.set(.025,.025,mz.distanceTo(tp));tr.position.copy(mz).lerp(tp,.5);tr.lookAt(tp);scene.add(tr);TR.push({m:tr,t:.05});emit('flash',mz.x,mz.y,mz.z)}
   if(dP<110)play('w_'+b.wid,clamp(.7-dP/130,.06,.6),.95+Math.random()*.1);
   if(hit){const v=W.dmg*(Math.random()<.14?1.75:1);if(e.isP)brHurtP(v,b);else{let s=0;if(e.sh>0){s=Math.min(e.sh,v);e.sh-=s}e.hp-=v-s;if(!e.tgt){e.tgt=b;e.react=.35}if(e.hp<=0)brDie(e,b)}}}
-function brTick(DT0){let dt=DT0;if(!BRB.on)return;const LWB=effKey()==='baixo';const dif=BOTDIF[PROF.dif]||BOTDIF.normal,pIn=!P.dead&&!DROP.mode;BRB.su+=dt*58/(DROP.len||1300);let alv=0;for(const b of BRB.list)if(b.alive)alv++;{const c=$('brCnt');if(c){const n=alv+(P.dead?0:1);if(c.dataset.n!=n){c.dataset.n=n;c.lastChild.textContent=n}}}
+function brTick(DT0){let dt=DT0;if(!BRB.on)return;const LWB=effKey()==='baixo';const dif=BOTDIF[PROF.dif]||BOTDIF.normal,pIn=!P.dead&&!DROP.mode;BRB.su+=dt*58/(DROP.len||1300);shipsTick();let alv=0;for(const b of BRB.list)if(b.alive)alv++;{const c=$('brCnt');if(c){const n=alv+(P.dead?0:1);if(c.dataset.n!=n){c.dataset.n=n;c.lastChild.textContent=n}}}
   for(const b of BRB.list){const dt=(LWB&&b.alive&&b.mode==='ground'&&Math.abs(b.x-P.x)+Math.abs(b.z-P.z)>150)?((b.acc=(b.acc||0)+DT0)<.12?0:(()=>{const v=b.acc;b.acc=0;return v})()):DT0;if(dt===0)continue;if(!b.alive&&b.dead>=1.3){if(b.holder.visible)botShow(b,false);continue}
     const dP=Math.hypot(b.x-P.x,b.z-P.z);
     if(b.alive){
       if(b.mode==='ship'&&b.ally){if(!pIn||P.y-groundAt(P.x,P.z,P.y+.6)>.5){b.holder.visible=false;continue}const a=(b.sq===0&&BRB.list.indexOf(b)===1)?2.2:-2.2;b.mode='fly';b.x=P.x+Math.sin(P.face+a)*14;b.z=P.z+Math.cos(P.face+a)*14;b.y=P.y+45;b.lx=P.x+Math.sin(P.face+a)*3;b.lz=P.z+Math.cos(P.face+a)*3}
-      if(b.mode==='ship'){if(BRB.su<b.tu){b.holder.visible=false;continue}b.mode='fly';const L=DROP.len||1300;b.x=DROP.sx+DROP.dx*L*b.tu;b.z=DROP.sz+DROP.dz*L*b.tu;b.y=(DROP.y||150)-6;b.face=Math.atan2(DROP.dx,DROP.dz);if(Math.hypot(b.x-P.x,b.z-P.z)<200)emit('steam',b.x,b.y,b.z)}
+      if(b.mode==='ship'){const o=b.ship;if(!o||BRB.su-o.uo<b.tu){b.holder.visible=false;continue}b.mode='fly';const sp=shipPos(o,BRB.su);b.x=sp[0];b.z=sp[2];b.y=sp[1]-9;b.face=Math.atan2(o.dx,o.dz);if(Math.hypot(b.x-P.x,b.z-P.z)<200)emit('steam',b.x,b.y,b.z)}
       if(b.mode==='fly'){const dx=b.lx-b.x,dz=b.lz-b.z,dd=Math.hypot(dx,dz);if(dd>2){b.x+=dx/dd*Math.min(dd,26*dt);b.z+=dz/dd*Math.min(dd,26*dt);b.face=turnTo(b.face,Math.atan2(dx,dz),dt*3)}
         const g=groundAt(b.x,b.z,b.y+1);b.vy=dd>3?-clamp((b.y-g-18)/Math.max(dd/26,1),2,22):b.y-g>25?-16:-5;b.y=Math.max(g,b.y+b.vy*dt);b.jt=1;if(b.y<=g+.02){b.mode='ground';b.y=g;b.vy=0;emit('dust',b.x,b.y+.2,b.z)}}
       else{
@@ -3553,7 +3573,7 @@ function step(dt){try{padTick(dt)}catch(e){}landTick(dt);
     // corpo encostado demais na pedra: afasta de leve
     if(SHAPES.length){const hs=[(P.ground?.5:.15)+.06,1.1,1.6];if(shCount(P.x,P.y,P.z,hs,Hh+.01)){const l=Math.hypot(_bn.x,_bn.z);if(l>.01){const q=Math.min(.03,1.6*dt),qx=P.x+_bn.x/l*q,qz=P.z+_bn.z/l*q;if(!blocked(qx,qz,P.y,Hh)){P.x=qx;P.z=qz}}}}
     if(P.scr>0)P.scr-=dt;if(bl&&mag>.3&&P.ground&&!P.car){P.stuckT=(P.stuckT||0)+dt;if(P.stuckT>.7){P.scr=.8;P.stuckT=0}}else P.stuckT=0;
-    P.vy-=(JET.up>0?22.5:(P.jetIdle||9)<1.4&&P.vy<1?13:20)*dt;jetPhys(dt);if(P.vy>0){const hh=Hh+.12,c=ceilAt(P.x,P.z,P.y+hh,P.y+hh+P.vy*dt+.02);if(c<1e8){P.y=Math.max(P.y-.02,Math.min(P.y,c-hh-.01));P.vy=0;JET.burst=0}}const py0=P.y;P.y+=P.vy*dt;
+    P.vy-=(JET.up>0?22.5:P.jetAir&&P.vy<1?(JET.dsh>0?13:23):20)*dt;jetPhys(dt);if(P.vy>0){const hh=Hh+.12,c=ceilAt(P.x,P.z,P.y+hh,P.y+hh+P.vy*dt+.02);if(c<1e8){P.y=Math.max(P.y-.02,Math.min(P.y,c-hh-.01));P.vy=0;JET.burst=0}}const py0=P.y;P.y+=P.vy*dt;
     const wg=P.ground,g=groundAt(P.x,P.z,Math.max(P.y,py0)-(wg?0:.35),!wg),gS=shapeTop.S;
     if(P.y<=g||(P.ground&&P.vy<=0&&P.y-g<.6)){if(!P.ground&&P.vy<-6)emit('dust',P.x,g+.1,P.z);P.y=g;P.vy=0;P.ground=true;P.onS=gS&&shTop(gS,P.x,P.z)>g-.02&&(!wg||P.onS||g>H(P.x,P.z)+.06)?gS:null;P.gy0=g;P.jetAir=false}else P.ground=false;if(JET.up>0||JET.burst>0)P.jetAir=true;
     // caindo rente a uma parede: afasta o corpo até encostar por fora, sem entrar nela
