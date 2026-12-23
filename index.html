@@ -426,7 +426,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 166</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 167</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2306,10 +2306,10 @@ function updEmber(dt){
   h.position.set(P.x,P.y,P.z);h.rotation.set(0,P.face,0,'YXZ');
   {const f=P.face,vf=P.vx*Math.sin(f)+P.vz*Math.cos(f),vs=P.vx*Math.cos(f)-P.vz*Math.sin(f),air=(P.ground||P.climb||P.car||P.swim||DROP.mode)?0:1,jb=JET.burst>0?1:0,up=JET.up>0?1:0;
     jetW(dt,air,jb||up);const jB=EMB.jB||0,arm=EMB.free?1:(aiming||firing||P.aimT>0)?.6:.95; // jato ligado: o corpo deita NA DIREÇÃO do voo; quadril e pernas viram para lá
-    const hs=Math.hypot(vf,vs),rel=hs>1?Math.atan2(vs,vf):0,bk=Math.abs(rel)>2,rl2=bk?rel-Math.sign(rel)*PI:rel,L=arm*clamp(Math.atan2(hs,Math.max(P.vy,0)+6)*.92,0,.84)*(1-.25*Math.abs(Math.sin(rel)));
-    if(jb||up)EMB.jr=rl2;const yT=(jb||up)&&air?clamp(rl2,-1.15,1.15):0;EMB.jy=(EMB.jy||0)+(yT-(EMB.jy||0))*Math.min(1,dt*(yT?24:9));if(Math.abs(EMB.jy)<.002)EMB.jy=0;const rm=rl2-EMB.jy;
+    const hs=Math.hypot(vf,vs),rel=hs>1?Math.atan2(vs,vf):0,bk=Math.abs(rel)>2,rl2=bk?rel-Math.sign(rel)*PI:rel,L=arm*clamp(Math.atan2(hs,Math.max(P.vy,0)+6)*.92,0,.84)*(1-.25*Math.abs(Math.sin(rel)))*(VJ.ok?.34:1);
+    if(jb||up)EMB.jr=rl2;const yT=(jb||up)&&air?clamp(rl2,-1.15,1.15)*(VJ.ok?.22:1):0;EMB.jy=(EMB.jy||0)+(yT-(EMB.jy||0))*Math.min(1,dt*(yT?24:9));if(Math.abs(EMB.jy)<.002)EMB.jy=0;const rm=rl2-EMB.jy;
     const tp=air*clamp(vf*.013*(1+.4*jb)+up*.035,-.18,.24)*(1-jB)+jB*(bk?-.42*L*Math.cos(rm):L*Math.cos(rm)),tr=air*clamp(-vs*.015*(1+.4*jb),-.2,.2)*(1-jB)*(EMB.jA>.02?.3:1)-jB*L*.55*Math.sin(rm);EMB.kick=Math.max(0,(EMB.kick||0)-dt*2.2);
-    const kS=70+830*jB,kD=15+38*jB;EMB.lpv=(EMB.lpv||0)+((tp-(EMB.lp||0))*kS-(EMB.lpv||0)*kD)*dt;EMB.lp=(EMB.lp||0)+EMB.lpv*dt;EMB.lrv=(EMB.lrv||0)+((tr-(EMB.lr||0))*kS-(EMB.lrv||0)*kD)*dt;EMB.lr=(EMB.lr||0)+EMB.lrv*dt;
+    const kS=70+(VJ.ok?180:830)*jB,kD=15+(VJ.ok?15:38)*jB;EMB.lpv=(EMB.lpv||0)+((tp-(EMB.lp||0))*kS-(EMB.lpv||0)*kD)*dt;EMB.lp=(EMB.lp||0)+EMB.lpv*dt;EMB.lrv=(EMB.lrv||0)+((tr-(EMB.lr||0))*kS-(EMB.lrv||0)*kD)*dt;EMB.lr=(EMB.lr||0)+EMB.lrv*dt;
     if(Math.abs(EMB.lp)+Math.abs(EMB.lr)+Math.abs(EMB.jy)>.002){h.rotation.set(EMB.lp,f+EMB.jy,EMB.lr,'YXZ');const hk=.95,o=new V3(0,hk,0).applyEuler(h.rotation);h.position.x+=-o.x;h.position.y+=hk-o.y;h.position.z+=-o.z}}
   h.updateMatrixWorld(true);
   for(const [bn,q] of EMB.saved)bn.quaternion.copy(q);EMB.saved.clear();if(EMB.gunL){gun.position.copy(EMB.gunL.p);gun.quaternion.copy(EMB.gunL.q)}
@@ -2387,7 +2387,7 @@ function updEmber(dt){
   feetGround(dt,cw);
   if(aw>.01&&!DROP.mode&&cw<.5&&EMB.free){const jt=JET.up>0,vy=clamp(P.vy/8,-1,1),o=jt?.5:.34,lift=jt?.05:clamp(-vy*.25,-.15,.2),br=Math.sin(now*.003)*.02;
     for(const [sd,sg] of [['Left',1],['Right',-1]]){aimBone(b[sd+'Arm'],b[sd+'ForeArm'],[o*sg,-.85+lift,jt?-.12:.06+br*sg],aw);aimBone(b[sd+'ForeArm'],b[sd+'Hand'],[(o*.55)*sg,-.55+lift,.45],aw)}h.updateMatrixWorld(true)}
-  jetPose(dt,cw);
+  if(VJ.ok)vitaJet(dt,cw);else jetPose(dt,cw);
   EMB.spr=(EMB.spr||0)+(((P.ground&&P.speed>4.6)?1:0)-(EMB.spr||0))*Math.min(1,dt*6);
   if(healT>0&&!DROP.mode&&!P.dead&&EMOTE.w<.5){holdGun(dt,cw);healPose(dt)}else{if(!DROP.mode&&EMOTE.w<.5)holdGun(dt,cw);if(healT<=0)healHideProps()}if(EMOTE.t>0||EMOTE.w>0)emotePin();
   if(CHAR==='vita')updDrone(dt);
@@ -2983,6 +2983,28 @@ const JPP={ // direções no corpo: +x esquerda, +y cima, +z frente  [coxa E, ca
   G:[[.24,-.9,.36],[.08,-.82,-.57],[-.52,-.12,.85],[-.2,-.95,-.24],[.78,-.55,-.25],[.4,-.42,.8],[-.97,-.1,.08],[-.96,-.02,.26]],
   A:[[.14,-.97,.16],[.06,-.86,-.5],[-.26,-.8,.52],[-.1,-.93,-.34]]}; // A = planando com arma na mão
 const JPB=[['LeftUpLeg','LeftLeg'],['LeftLeg','LeftFoot'],['RightUpLeg','RightLeg'],['RightLeg','RightFoot'],['LeftArm','LeftForeArm'],['LeftForeArm','LeftHand'],['RightArm','RightForeArm'],['RightForeArm','RightHand']];
+// VITA: o jetpack usa as animações Regular_Jump (frente/cima) e Side_jumps_in_horse_stance (lados)
+const VJ={ok:false,t:.44,ts:0,sd:0,sl:0,sr:0};if(CHAR==='vita')fetch('vita_jato.json?v=167').then(r=>r.json()).then(D=>{for(const k of ['J','R','L']){const c=D[k];VJ[k]={a:c.a,n:c.n,r:Object.entries(c.r)}}VJ.ok=true}).catch(e=>console.warn('vita_jato',e));
+const _jq=new THREE.Quaternion(),_jp=new THREE.Quaternion(),_js=new THREE.Quaternion();
+function vjAt(c,i,t,q){const f=clamp((t-c.a)*30,0,c.n-1.001),k=f|0,v=c.r[i][1];q.fromArray(v,k*4);_jp.fromArray(v,k*4+4);return q.slerp(_jp,f-k)}
+function vitaJet(dt,cw){const b=EMB.B,A=EMB.jA||0;if(A<.02||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead||cw>.5||!b.LeftUpLeg){VJ.on=false;return}
+  const T=EMB.jT||0,t=now*.001,free=EMB.free,air=!P.ground,jet=JET.burst>0||JET.up>0,vf=P.vx*Math.sin(P.face)+P.vz*Math.cos(P.face),vs=P.vx*Math.cos(P.face)-P.vz*Math.sin(P.face),hs=Math.hypot(vf,vs);
+  if(!VJ.on||T<VJ.lT){VJ.t=VJ.on?Math.max(.52,Math.min(VJ.t,.6)):.46;VJ.ts=VJ.on?.12:0;VJ.on=true}VJ.lT=T;
+  // lado do salto: só muda enquanto o jato empurra, depois mantém e vai voltando para a pose do pulo
+  if(T<.07&&hs>3)VJ.s0=clamp((Math.abs(vs)/hs-.45)/.4,0,1)*Math.sign(vs);else if(T<.07)VJ.s0=0;const sT=jet?VJ.s0||0:VJ.sd*(1-Math.min(1,dt*(T>.55?3:0)));VJ.sd+=(sT-VJ.sd)*Math.min(1,dt*(jet?16:60));
+  // relógio do pulo: impulso rápido, joelhos sobem, e a descida abre as pernas conforme a velocidade de queda
+  const tT=!air?1.12:(P.vy>9?.67:P.vy>0?.84-P.vy*.02:clamp(.84-P.vy*.02,.84,1.03))+.035*Math.sin(t*3.4);VJ.t+=clamp(tT-VJ.t,-dt*.9,dt*(VJ.t<.6?1.5:.8));
+  const sEnd=!air?.5:P.vy>0?.33:clamp(.33-P.vy*.006,.33,.44);VJ.ts+=clamp(sEnd-VJ.ts,-dt*.6,dt*(VJ.ts<.24?1.5:.55));
+  const J=VJ.J,S=VJ.sd<0?VJ.R:VJ.L,s0=VJ.sd<0?1.06:5.4,sw=Math.abs(VJ.sd),w=A*A*(3-2*A),root=b.Hips.parent;
+  for(let i=0;i<J.r.length;i++){const n=J.r[i][0],bn=VJ[n]||(VJ[n]=EMB.holder.getObjectByName('mixamorig'+n));if(!bn)continue;
+    const arm=/Shoulder|Arm|Hand/.test(n),up=/Spine|Neck|Head/.test(n);let k=w;if(arm){if(!free)continue}else if(up)k=w*(free?.85:.3);
+    vjAt(J,i,VJ.t,_jq);if(sw>.01){vjAt(S,i,s0+VJ.ts,_js);_jq.slerp(_js,sw)}
+    if(!EMB.saved.has(bn))EMB.saved.set(bn,bn.quaternion.clone());bn.quaternion.slerp(_jq,k)}
+  EMB.holder.updateMatrixWorld(true);
+  // vida no voo: pernas e braços balançam de leve, a cabeça continua olhando para a frente
+  const s1=Math.sin(t*3.1),s2=Math.sin(t*4.3+1),g=w*(air?1:0),lp=EMB.lp||0;
+  rotM(b.LeftUpLeg,BX,.12*s1*g);rotM(b.RightUpLeg,BX,-.11*s2*g);rotM(b.LeftLeg,BX,(.1+.13*s2)*g);rotM(b.RightLeg,BX,(.08+.12*s1)*g);rotM(b.Spine1,BZ,.04*s1*g);
+  if(free){rotM(b.LeftArm,BZ,.12*s2*g);rotM(b.RightArm,BZ,-.12*s1*g)}rotM(b.Head,BX,-lp*.6*w);EMB.holder.updateMatrixWorld(true)}
 function jetPose(dt,cw){const b=EMB.B,A=EMB.jA||0;if(A<.02||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead||cw>.5||!b.LeftUpLeg)return;
   const I=EMB.jI||0,B=EMB.jB||0,S=EMB.jS||0,G=EMB.jG||0,T=I+B+S+G;if(T<.03)return;const w=Math.min(1,T)*A,t=now*.001,s1=Math.sin(t*2.6),s2=Math.sin(t*3.7+1),fl=Math.sin(t*17)*B,fall=clamp(-P.vy/14,0,1),free=EMB.free?1:0;
   // tronco: contrai na ignição, gira de leve planando; a cabeça segue olhando para a frente
