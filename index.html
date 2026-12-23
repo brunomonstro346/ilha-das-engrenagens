@@ -426,7 +426,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 163</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 164</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2012,7 +2012,7 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
     gunPose(Dx,yR,gR,GP.o2,GP.q2);
     // corrida (vídeo): rifle atravessado no peito com o cano para cima e para a esquerda, balançando com o passo; pistola na mão direita com o cano para cima
     if(sp>.01){const sw=EMB.rph||0;(b.Spine2||b.Spine1).getWorldPosition(_hp);if(!GP.o4){GP.o4=new V3();GP.q4=new THREE.Quaternion()}
-      const RN=window.__rn||[.3,.82,.74,.06,.27+(CHAR==='tork'?.05:0),-.06];let Dn,yN,gN;
+      const RN=window.__rn||[.3,.82,.74,.14,.25+(CHAR==='tork'?.05:0),-.08];let Dn,yN,gN;
       if(hg.pistol){b.RightArm.getWorldPosition(_hp);Dn=_hz.copy(U).multiplyScalar(.85).addScaledVector(F,.5+.12*sw).addScaledVector(R,.05).normalize().clone();yN=_he.copy(U).multiplyScalar(.5).addScaledVector(F,-.85).normalize().clone();gN=_ht.copy(_hp).addScaledVector(R,.06).addScaledVector(F,.2+.09*sw).addScaledVector(U,-.17+.05*sw+bob)}
       else{Dn=_hz.copy(F).multiplyScalar(RN[0]+.08*sw).addScaledVector(Lf,RN[1]).addScaledVector(U,RN[2]+.05*sw).normalize().clone();yN=_he.copy(U).addScaledVector(Lf,-.5).normalize().clone();gN=_ht.copy(_hp).addScaledVector(R,RN[3]+.03*sw).addScaledVector(F,RN[4]).addScaledVector(U,RN[5]+.025*Math.abs(sw)+bob)}
       gunPose(Dn,yN,gN,GP.o4,GP.q4);const k=sp*(1-(EMB.rl||0));GP.o2.lerp(GP.o4,k);GP.q2.slerp(GP.q4,k)}
@@ -2042,11 +2042,18 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
     const c=ax.clone().normalize().multiplyScalar(sg),a=kn.clone().addScaledVector(c,-kn.dot(c)).normalize(),n=new V3().crossVectors(c,a);if(a.lengthSq()<.5||n.lengthSq()<.5)return;
     const t=cpt.clone().addScaledVector(a,-H.offA).addScaledVector(n,-H.offN);
     // cotovelo onde o antebraço fica alinhado com a mão (pulso reto): antebraço ≈ direção punho→dedos
-    if(lim&&!window.__oldHand){const lb=Bn.getWorldPosition(new V3()).distanceTo(C.getWorldPosition(new V3())),ep=t.clone().addScaledVector(a,-lb),sp0=A.getWorldPosition(new V3());const pv=ep.sub(sp0);if(pv.lengthSq()>1e-6)pole=pv.normalize().multiplyScalar(window.__pw??.4).add(pole.clone().normalize().multiplyScalar(1-(window.__pw??.4)))}
+    if(lim&&!window.__oldHand){const lb=Bn.getWorldPosition(new V3()).distanceTo(C.getWorldPosition(new V3())),ep=t.clone().addScaledVector(a,-lb),sp0=A.getWorldPosition(new V3());const pv=ep.sub(sp0);if(pv.lengthSq()>1e-6){const pw=lim[2]??.4;pole=pv.normalize().multiplyScalar(pw).add(pole.clone().normalize().multiplyScalar(1-pw))}}
     if(lim&&!window.__oldHand&&w>.5){for(const [bn,q0] of [[Bn,H.f0],[C,H.r0]]){if(!EMB.saved.has(bn))EMB.saved.set(bn,bn.quaternion.clone());bn.quaternion.slerp(q0,Math.min(1,(w-.5)*2))}A.updateMatrixWorld(true)}
     ik2(A,Bn,C,t,pole,w);if(window.__oldHand){orientHand(sd,a,n,w);return null}return {t,qE:wristFit(sd,a,n,w,lim[0],lim[1])}};
   {const gax=Gy.clone().multiplyScalar(Math.cos(hg.tilt)).addScaledVector(Gz,Math.sin(hg.tilt)),kn=Gz.clone().addScaledVector(Gx,.45);
-   const rr=hand('R',b.RightArm,b.RightForeArm,b.RightHand,gunToWorld(hg.grip,GP.q,GP.o,new V3()).addScaledVector(gax,(window.__rt||[0,-.014,0])[0]).addScaledVector(Gz,(window.__rt||[0,-.014,0])[1]).addScaledVector(Gx,(window.__rt||[0,-.014,0])[2]),gax,kn,U.clone().multiplyScalar(-1+.55*(1-rw)*(1-hipF)).addScaledVector(R,.5+.4*(1-hipF)+.4*(1-rw)*(1-hipF)).addScaledVector(F,-.3),ikw,[(window.__ms??.7)+.3*(1-rw),1.3]);
+   // braço direito reto: a mão gira em volta do cabo até ficar na linha do antebraço (a recarga e a mira ficam como estavam)
+   const q_=(1-(EMB.rl||0))*(1-Math.min(1,adsT*1.5))*(1-Math.min(1,hT*2)),rn_=sp*rw,poR=U.clone().multiplyScalar(-1+.55*(1-rw)*(1-hipF)).addScaledVector(R,.5+.4*(1-hipF)+.4*(1-rw)*(1-hipF)).addScaledVector(F,-.3);let pwR=.4;
+   if(q_>.01){const KF=window.__kf||[.9,-.5,-.5,1,1.15,-.45,-.35],HR=EMB.HB.R,S0=b.RightArm.getWorldPosition(new V3()),FA=b.RightForeArm.getWorldPosition(new V3()),la=S0.distanceTo(FA),lb=FA.distanceTo(b.RightHand.getWorldPosition(new V3())),gp=gunToWorld(hg.grip,GP.q,GP.o,new V3());
+     const mk=(r,u,f)=>R.clone().multiplyScalar(r).addScaledVector(U,u).addScaledVector(F,f).normalize(),po=mk(KF[0],KF[1],KF[2]).lerp(mk(KF[4],KF[5],KF[6]),rn_).normalize(),c=gax.clone().normalize(),gz=Gz.clone().addScaledVector(c,-Gz.dot(c)).normalize(),gx=Gx.clone().addScaledVector(c,-Gx.dot(c)).normalize(),y0=Math.atan(.45);let ya=y0;
+     for(let i=0;i<4;i++){const a=gz.clone().multiplyScalar(Math.cos(ya)).addScaledVector(gx,Math.sin(ya)),n=new V3().crossVectors(c,a),t=gp.clone().addScaledVector(a,-HR.offA).addScaledVector(n,-HR.offN),d=t.clone().sub(S0),L=clamp(d.length(),.05,la+lb-.005);d.normalize();
+       const pp=po.clone().addScaledVector(d,-po.dot(d)).normalize(),ca=clamp((la*la+L*L-lb*lb)/(2*la*L),-1,1),E=S0.clone().addScaledVector(d,ca*la).addScaledVector(pp,Math.sqrt(1-ca*ca)*la),fa=t.sub(E);ya=clamp(Math.atan2(fa.dot(gx),fa.dot(gz)),-.6,1.2)}
+     ya=y0+(ya-y0)*q_*KF[3];kn.copy(gz).multiplyScalar(Math.cos(ya)).addScaledVector(gx,Math.sin(ya));poR.normalize().lerp(po,q_);pwR=.4*(1-q_);EMB._ya=+ya.toFixed(2)}
+   const rr=hand('R',b.RightArm,b.RightForeArm,b.RightHand,gunToWorld(hg.grip,GP.q,GP.o,new V3()).addScaledVector(gax,(window.__rt||[0,-.014,0])[0]).addScaledVector(Gz,(window.__rt||[0,-.014,0])[1]).addScaledVector(Gx,(window.__rt||[0,-.014,0])[2]),gax,kn,poR,ikw,[(window.__ms??.7)+.3*(1-rw),1.3,pwR]);
    if(rr&&rr.qE){if(ikw<1)rr.qE.slerp(_wq.i.identity(),1-ikw);b.RightHand.getWorldPosition(_hp);GP.o.sub(rr.t).applyQuaternion(rr.qE).add(_hp);GP.q.premultiply(rr.qE);
      _hm.compose(GP.o,GP.q,_hs);_hm2.copy(gun.parent.matrixWorld).invert().multiply(_hm);_hm2.decompose(gun.position,gun.quaternion,_hz);gun.updateMatrixWorld(true);
      Gx.set(1,0,0).applyQuaternion(GP.q);Gy.set(0,1,0).applyQuaternion(GP.q);Gz.set(0,0,1).applyQuaternion(GP.q)}}
@@ -2075,7 +2082,7 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
    // pulso reto na mão de apoio: dedos seguem o antebraço (cotovelo do quadro anterior) e a palma encosta por baixo do guarda-mão
    if(!window.__oldHand&&!hg.pistol&&rl<.01){const el=EMB._elL||b.LeftArm.getWorldPosition(new V3()).addScaledVector(U,-.3),aa=c.clone().sub(el).normalize(),nn=Gy.clone().addScaledVector(aa,-Gy.dot(aa));
      if(nn.lengthSq()>.05){nn.normalize();kn=aa;ax=new V3().crossVectors(aa,nn).multiplyScalar(-1);const LT=window.__lt||[.02,.035,0];c.addScaledVector(Gx,LT[0]).addScaledVector(Gy,LT[1]).addScaledVector(Gz,LT[2])}}
-   EMB._lt=c.clone();   const runL=hg.pistol?sp*rw*(1-up)*(1-(EMB.rl||0)):0;hand('L',b.LeftArm,b.LeftForeArm,b.LeftHand,c,ax,kn,rl>.01&&EMB._rlP?EMB._rlP.clone():U.clone().multiplyScalar(-1).addScaledVector(Lf,.4),ikw*(1-up*.95)*(1-runL),[.55,1.65]);
+   EMB._lt=c.clone();   const runL=hg.pistol?sp*rw*(1-up)*(1-(EMB.rl||0)):0;hand('L',b.LeftArm,b.LeftForeArm,b.LeftHand,c,ax,kn,rl>.01&&EMB._rlP?EMB._rlP.clone():U.clone().multiplyScalar(-1+.5*sp*rw).addScaledVector(Lf,.4+.9*sp*rw),ikw*(1-up*.95)*(1-runL),[.55,1.65,.4-.3*sp*rw*(1-(EMB.rl||0))]);
    EMB._elL=b.LeftForeArm.getWorldPosition(EMB._elL||new V3());
    }
   // braços soltos com a arma guardada
