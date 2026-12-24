@@ -502,7 +502,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 181</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 182</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2148,9 +2148,9 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
   const Gx=_hx.set(1,0,0).applyQuaternion(GP.q).clone(),Gy=_hy.set(0,1,0).applyQuaternion(GP.q).clone(),Gz=_hz.set(0,0,1).applyQuaternion(GP.q).clone();
   const fF=EMB.fF||0,stow=!curW()||EMOTE.L?1:hT>.5?Math.min(1,(hT-.5)*2):0,ikw=(1-cw)*(1-stow)*(DROP.mode?0:1);
   // mão direita fechada no punho (polegar para cima ao longo do cabo)
-  const hand=(sd,A,Bn,C,cpt,ax,kn,pole,w,lim)=>{const H=EMB.HB[sd];if(!H||w<.01)return;const sg=sd==='R'?1:-1;// R: c=polegar ; L: -c=polegar
+  const hand=(sd,A,Bn,C,cpt,ax,kn,pole,w,lim,fit)=>{const H=EMB.HB[sd];if(!H||w<.01)return;const sg=sd==='R'?1:-1;// R: c=polegar ; L: -c=polegar
     const c=ax.clone().normalize().multiplyScalar(sg),a=kn.clone().addScaledVector(c,-kn.dot(c)).normalize(),n=new V3().crossVectors(c,a);if(a.lengthSq()<.5||n.lengthSq()<.5)return;
-    const t=cpt.clone().addScaledVector(a,-H.offA).addScaledVector(n,-H.offN);
+    const RH=EMB.RIG&&EMB.RIG[sd],cw_=RH&&fit?fit:0,t=cpt.clone().addScaledVector(a,-H.offA).addScaledVector(n,-H.offN);if(cw_)t.addScaledVector(n,RH.hc*cw_).addScaledVector(HF1.crossVectors(a,n),RH.he*cw_).addScaledVector(a,RH.hf*cw_);
     // cotovelo onde o antebraço fica alinhado com a mão (pulso reto): antebraço ≈ direção punho→dedos
     if(lim&&!window.__oldHand){const lb=Bn.getWorldPosition(new V3()).distanceTo(C.getWorldPosition(new V3())),ep=t.clone().addScaledVector(a,-lb),sp0=A.getWorldPosition(new V3());const pv=ep.sub(sp0);if(pv.lengthSq()>1e-6){const pw=lim[2]??.4;pole=pv.normalize().multiplyScalar(pw).add(pole.clone().normalize().multiplyScalar(1-pw))}}
     if(lim&&!window.__oldHand&&w>.5){for(const [bn,q0] of [[Bn,H.f0],[C,H.r0]]){if(!EMB.saved.has(bn))EMB.saved.set(bn,bn.quaternion.clone());bn.quaternion.slerp(q0,Math.min(1,(w-.5)*2))}A.updateMatrixWorld(true)}
@@ -2163,7 +2163,7 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
      for(let i=0;i<4;i++){const a=gz.clone().multiplyScalar(Math.cos(ya)).addScaledVector(gx,Math.sin(ya)),n=new V3().crossVectors(c,a),t=gp.clone().addScaledVector(a,-HR.offA).addScaledVector(n,-HR.offN),d=t.clone().sub(S0),L=clamp(d.length(),.05,la+lb-.005);d.normalize();
        const pp=po.clone().addScaledVector(d,-po.dot(d)).normalize(),ca=clamp((la*la+L*L-lb*lb)/(2*la*L),-1,1),E=S0.clone().addScaledVector(d,ca*la).addScaledVector(pp,Math.sqrt(1-ca*ca)*la),fa=t.sub(E);ya=clamp(Math.atan2(fa.dot(gx),fa.dot(gz)),-.6,1.2)}
      ya=y0+(ya-y0)*q_*KF[3];kn.copy(gz).multiplyScalar(Math.cos(ya)).addScaledVector(gx,Math.sin(ya));poR.normalize().lerp(po,q_);pwR=.4*(1-q_);EMB._ya=+ya.toFixed(2)}
-   const rr=hand('R',b.RightArm,b.RightForeArm,b.RightHand,gunToWorld(hg.grip,GP.q,GP.o,new V3()).addScaledVector(gax,(window.__rt||[0,-.014,0])[0]).addScaledVector(Gz,(window.__rt||[0,-.014,0])[1]).addScaledVector(Gx,(window.__rt||[0,-.014,0])[2]),gax,kn,poR,ikw,[(window.__ms??.7)+.3*(1-rw),1.3,pwR]);
+   const rr=hand('R',b.RightArm,b.RightForeArm,b.RightHand,gunToWorld(hg.grip,GP.q,GP.o,new V3()).addScaledVector(gax,(window.__rt||[0,-.014,0])[0]).addScaledVector(Gz,(window.__rt||[0,-.014,0])[1]).addScaledVector(Gx,(window.__rt||[0,-.014,0])[2]),gax,kn,poR,ikw,[(window.__ms??.7)+.3*(1-rw),1.3,pwR],1-(EMB.rl||0));
    if(rr&&rr.qE){if(ikw<1)rr.qE.slerp(_wq.i.identity(),1-ikw);b.RightHand.getWorldPosition(_hp);GP.o.sub(rr.t).applyQuaternion(rr.qE).add(_hp);GP.q.premultiply(rr.qE);
      _hm.compose(GP.o,GP.q,_hs);_hm2.copy(gun.parent.matrixWorld).invert().multiply(_hm);_hm2.decompose(gun.position,gun.quaternion,_hz);gun.updateMatrixWorld(true);
      Gx.set(1,0,0).applyQuaternion(GP.q);Gy.set(0,1,0).applyQuaternion(GP.q);Gz.set(0,0,1).applyQuaternion(GP.q)}}
@@ -2192,7 +2192,7 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
    // pulso reto na mão de apoio: dedos seguem o antebraço (cotovelo do quadro anterior) e a palma encosta por baixo do guarda-mão
    if(!window.__oldHand&&!hg.pistol&&rl<.01){const el=EMB._elL||b.LeftArm.getWorldPosition(new V3()).addScaledVector(U,-.3),aa=c.clone().sub(el).normalize(),nn=Gy.clone().addScaledVector(aa,-Gy.dot(aa));
      if(nn.lengthSq()>.05){nn.normalize();kn=aa;ax=new V3().crossVectors(aa,nn).multiplyScalar(-1);const LT=window.__lt||[.02,.035,0];c.addScaledVector(Gx,LT[0]).addScaledVector(Gy,LT[1]).addScaledVector(Gz,LT[2])}}
-   EMB._lt=c.clone();   const runL=hg.pistol?sp*rw*(1-up)*(1-(EMB.rl||0)):0;hand('L',b.LeftArm,b.LeftForeArm,b.LeftHand,c,ax,kn,rl>.01&&EMB._rlP?EMB._rlP.clone():U.clone().multiplyScalar(-1+.5*sp*rw).addScaledVector(Lf,.4+.9*sp*rw),ikw*(1-up*.95)*(1-runL),[.55,1.65,.4-.3*sp*rw*(1-(EMB.rl||0))]);
+   EMB._lt=c.clone();   const runL=hg.pistol?sp*rw*(1-up)*(1-(EMB.rl||0)):0;hand('L',b.LeftArm,b.LeftForeArm,b.LeftHand,c,ax,kn,rl>.01&&EMB._rlP?EMB._rlP.clone():U.clone().multiplyScalar(-1+.5*sp*rw).addScaledVector(Lf,.4+.9*sp*rw),ikw*(1-up*.95)*(1-runL),[.55,1.65,.4-.3*sp*rw*(1-(EMB.rl||0))],1-Math.min(1,(EMB.rl||0)*3));
    EMB._elL=b.LeftForeArm.getWorldPosition(EMB._elL||new V3());
    }
   // braços soltos com a arma guardada
@@ -2222,6 +2222,85 @@ function bodyShape(root,ch){const B=BODY[ch];if(!B||localStorage.getItem('cc_nob
       if(dd>.75)continue;const g=Math.exp(-dd*dd/.09)*ss(0,.12*L,back)*(1-ss(.18,.42,h))*ss(-.62,-.3,h);d.addScaledVector(q.normalize(),B.bt*L*g).addScaledVector(fw,-B.bt*L*g*.5)}}
     if(d.lengthSq()>0){v.addScaledVector(d,w);Pp.setXYZ(i,v.x,v.y,v.z)}}
   Pp.needsUpdate=true;G.computeBoundingSphere()})}
+// ================= DEDOS E CONTATO DA MÃO COM A ARMA =================
+// o esqueleto dos personagens não tem dedos: aqui a malha da mão é dividida em dedos e polegar e ganha juntas próprias
+const HRV=new THREE.Quaternion();
+function handRig(o,nm,KS){const sk=o.skeleton,G=o.geometry,SI=G.attributes.skinIndex,SW=G.attributes.skinWeight,Pp=G.attributes.position,si=SI.array,sw=SW.array,j=sk.bones.findIndex(b=>b.name==='mixamorig'+nm+'Hand'),t=sk.bones.findIndex(b=>b.name==='mixamorig'+nm+'HandMiddle4');if(j<0||t<0||!G.index)return null;
+  const sg=nm==='Left'?1:-1,O=new V3().setFromMatrixPosition(sk.boneInverses[j].clone().invert()),a=new V3().setFromMatrixPosition(sk.boneInverses[t].clone().invert()).sub(O).normalize(),n=new V3(-sg*.82,-.57,0);n.addScaledVector(a,-n.dot(a)).normalize();const c=new V3().crossVectors(a,n),v=new V3(),m=1/KS;
+  // pontos soldados (a malha é cortada nas costuras da textura)
+  const id=[],W=new Map(),wl=new Int32Array(Pp.count).fill(-1),K=[];for(let i=0;i<Pp.count;i++){let w=0;for(let k=0;k<4;k++)if(si[i*4+k]===j)w+=sw[i*4+k];if(w<.5)continue;v.fromBufferAttribute(Pp,i);const key=Math.round(v.x/m*3e3)+','+Math.round(v.y/m*3e3)+','+Math.round(v.z/m*3e3);let q=W.get(key);if(q===undefined){q=K.length;W.set(key,q);v.sub(O);K.push({s:v.dot(a)/m,n:v.dot(n)/m,c:v.dot(c)/m,p:v.clone().add(O),nb:new Set()})}wl[i]=q;id.push(i)}
+  if(K.length<60)return null;const ix=G.index.array;for(let f=0;f<ix.length;f+=3){const A=wl[ix[f]],B=wl[ix[f+1]],C=wl[ix[f+2]];if(A<0||B<0||C<0)continue;if(A!==B){K[A].nb.add(B);K[B].nb.add(A)}if(B!==C){K[B].nb.add(C);K[C].nb.add(B)}if(A!==C){K[A].nb.add(C);K[C].nb.add(A)}}
+  // polegar: a parte que nasce separada e só se junta na palma, a mais saída para a frente
+  const ord=K.map((_,i)=>i).sort((A,B)=>K[B].s-K[A].s),par=new Int32Array(K.length).fill(-1),C_=new Map(),fnd=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i]}return i};let th=null;const pm=K[ord[Math.min(3,ord.length-1)]].s;
+  for(const i of ord){par[i]=i;C_.set(i,{t:i,v:[i]});for(const q of K[i].nb){if(par[q]<0)continue;let A=fnd(i),B=fnd(q);if(A===B)continue;let x=C_.get(A),y=C_.get(B);if(K[x.t].s<K[y.t].s){[A,B]=[B,A];[x,y]=[y,x]}
+      if(K[y.t].s-K[i].s>.028&&K[y.t].n>.03&&K[y.t].s<pm*.75&&(!th||K[y.t].n>th.tn))th={v:y.v.slice(),s0:K[i].s,pk:K[y.t].s,tn:K[y.t].n};par[B]=A;for(const z of y.v)x.v.push(z);C_.delete(B)}}
+  if(!th)return null;const own=new Int32Array(K.length).fill(-1);for(const i of th.v)own[i]=2;for(let i=0;i<K.length;i++)if(own[i]<0&&K[i].nb.size<3&&K.length>400)for(const q of th.v)if(K[q].p.distanceTo(K[i].p)<.008*m&&K[i].s>th.s0){own[i]=2;break}
+  th.tc=th.v.reduce((q,i)=>q+(K[i].s>th.pk-.012?K[i].c:0),0)/th.v.filter(i=>K[i].s>th.pk-.012).length;
+  // quatro dedos: dois lados (indicador e mindinho) com passagem macia entre eles, porque em alguns modelos os dedos são colados
+  const sk_=pm*.665,fg=[];for(let i=0;i<K.length;i++)if(own[i]<0&&K[i].s>sk_)fg.push(i);const cs=fg.map(i=>K[i].c).sort((A,B)=>A-B),c0=cs[Math.floor(cs.length*.03)],c1=cs[Math.floor(cs.length*.97)],mixC=c=>{const x=clamp(((c-c0)/(c1-c0)-.22)/.56,0,1);return x*x*(3-2*x)},cm=L=>{const q=new V3();for(const i of L)q.add(K[i].p);return q.multiplyScalar(1/Math.max(1,L.length))};
+  const bones=sk.bones.slice(),inv=sk.boneInverses.map(q=>q.clone()),HI=sk.boneInverses[j],fing=[];
+  const mk=(vs,s0,pk,ti)=>{const base=cm(vs.filter(i=>Math.abs(K[i].s-s0)<.012)),tip=cm(vs.filter(i=>K[i].s>pk-.01)),d=tip.clone().sub(base).normalize(),J=base.clone().addScaledVector(d,ti?-.004*m:0),L=tip.distanceTo(J)/m+.004;
+    // lado para onde dobra: para dentro da palma; o polegar gira para o lado dos outros dedos
+    const z=ti?c.clone().multiplyScalar(-Math.sign(th.tc-(c0+c1)/2)):n.clone();z.addScaledVector(d,-z.dot(d)).normalize();const y=new V3().crossVectors(z,d),seg=ti?[0,.52,1]:[0,.4,.7,1];let lo=9,hi=-9;
+    for(const i of vs){const q=K[i].p.clone().sub(J),e=q.dot(d)/m;if(e>L*.4&&e<L*.75){const h=q.dot(z)/m;lo=Math.min(lo,h);hi=Math.max(hi,h)}}const rad=clamp((hi-lo)*.5||.009,.006,.014);
+    const R={J,d,z,L,seg,rad,ti,b:[],q:[],an:[],bn:[]};let pb=sk.bones[j],pI=HI;for(let k=0;k<seg.length-1;k++){const M=new THREE.Matrix4().makeBasis(d,y,z).setPosition(J.clone().addScaledVector(d,seg[k]*L*m)),b=new THREE.Bone();b.name='mixamorig'+nm+'Q'+fing.length+'_'+k;new THREE.Matrix4().multiplyMatrices(pI,M).decompose(b.position,b.quaternion,b.scale);pb.add(b);const I=M.clone().invert();R.b.push(bones.length);bones.push(b);inv.push(I);R.q.push(b.quaternion.clone());R.bn.push(b);R.an.push(0);pb=b;pI=I}fing.push(R)};
+  const lA=fg.filter(i=>mixC(K[i].c)<.35),lB=fg.filter(i=>mixC(K[i].c)>.65),pk=L=>{const q=L.map(i=>K[i].s).sort((A,B)=>B-A);return q[Math.min(4,q.length-1)]};if(lA.length<6||lB.length<6)return null;const nr=(L,lo)=>L.concat(K.map((_,i)=>i).filter(i=>own[i]<0&&K[i].s>sk_-.014&&K[i].s<=sk_&&(lo?mixC(K[i].c)<.35:mixC(K[i].c)>.65)));
+  mk(nr(lA,1),sk_,pk(lA),false);mk(nr(lB,0),sk_,pk(lB),false);mk(th.v,th.s0+.006,th.pk,true);
+  // pesos: passagem macia em cada junta e entre os dois lados
+  const sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},chain=(R,k,f)=>{const al=k.p.clone().sub(R.J).dot(R.d)/m,wt=[];let rest=1;for(let q=R.b.length-1;q>=0;q--){const e=q?.007:.012,w=sm((al-R.seg[q]*R.L+e)/(2*e));wt.push([R.b[q],rest*w*f]);rest*=1-w}wt.push([j,rest*f]);return wt};
+  for(const i of id){const k=K[wl[i]],o_=own[wl[i]];let wt;if(o_===2)wt=chain(fing[2],k,1);else{if(k.s<sk_-.014)continue;const f=mixC(k.c);wt=chain(fing[0],k,1-f).concat(chain(fing[1],k,f))}
+    let hw=0;const S=new Map();for(let q=0;q<4;q++){if(si[i*4+q]===j)hw+=sw[i*4+q];else if(sw[i*4+q]>0)S.set(si[i*4+q],(S.get(si[i*4+q])||0)+sw[i*4+q])}for(const [b,w] of wt)if(w>.002)S.set(b,(S.get(b)||0)+w*hw);const L=[...S].sort((A,B)=>B[1]-A[1]).slice(0,4),T=L.reduce((q,x)=>q+x[1],0)||1;for(let q=0;q<4;q++){si[i*4+q]=L[q]?L[q][0]:0;sw[i*4+q]=L[q]?L[q][1]/T:0}}
+  SI.needsUpdate=SW.needsUpdate=true;sk.bones[j].updateMatrixWorld(true);const S2=new THREE.Skeleton(bones,inv);o.bind(S2,o.bindMatrix);
+  // pontos da palma que encostam na arma
+  const cand=K.filter((k,i)=>own[i]<0&&k.s>pm*.33&&k.s<sk_-.006&&k.n>.004),cc=cand.reduce((q,k)=>q+k.c,0)/(cand.length||1),pal=[],st=Math.max(1,Math.floor(cand.length/34));for(let i=0;i<cand.length;i+=st)if(Math.abs(cand[i].c-cc)<.04)pal.push(cand[i].p);
+  const cn=cand.filter(k=>Math.abs(k.s-pm*.45)<.018&&Math.abs(k.c-cc)<.02).map(k=>k.n).sort((A,B)=>A-B);
+  const al_=[],rg_=K.filter((k,i)=>(own[i]<0&&k.s>.015&&k.s<sk_)||(own[i]===2&&k.s<th.s0+.012)),s2=Math.max(1,Math.floor(rg_.length/90));for(let i=0;i<rg_.length;i+=s2)al_.push(rg_[i].p);
+  return {j,inv:HI.clone(),bone:sk.bones[j],f:fing,pal,all:al_,a,n,c,O,he:0,hf:0,pn:cn.length?cn[cn.length>>1]:.02,ps:pm*.45,hc:0}}
+// visual que já vem com ossos de dedos (capuz): usa os próprios ossos no lugar das juntas criadas
+function handRigB(o,nm,KS){const sk=o.skeleton,G=o.geometry,SI=G.attributes.skinIndex.array,SW=G.attributes.skinWeight.array,Pp=G.attributes.position,m=1/KS,ix=x=>sk.bones.findIndex(b=>b.name==='mixamorig'+nm+x),bp=j=>new V3().setFromMatrixPosition(sk.boneInverses[j].clone().invert()),j=ix('Hand'),i1=ix('HandIndex1'),p1=ix('HandPinky1'),m1=ix('HandMiddle1');if(j<0||i1<0||p1<0||m1<0)return null;
+  const sg=nm==='Left'?1:-1,O=bp(j),a=bp(m1).sub(O).normalize(),lt=bp(i1).sub(bp(p1)),n=new V3().crossVectors(a,lt).normalize();if(n.dot(new V3(-sg,-.6,0))<0)n.negate();const c=new V3().crossVectors(a,n),f=[],v=new V3(),tc=ix('HandThumb1')<0?0:bp(ix('HandThumb1')).sub(O).dot(c);
+  for(const F of ['Index','Middle','Ring','Pinky','Thumb']){const J=[1,2,3].map(k=>ix('Hand'+F+k));if(J.some(x=>x<0))continue;const q=J.map(bp),ti=F==='Thumb',e=q[2].clone().add(q[2].clone().sub(q[1]).multiplyScalar(.9)),d=e.clone().sub(q[0]).normalize(),L=e.distanceTo(q[0])/m,z=ti?c.clone().multiplyScalar(-Math.sign(tc||1)):n.clone();z.addScaledVector(d,-z.dot(d)).normalize();
+    const ax=(d0,k)=>{const M=new THREE.Matrix4().extractRotation(sk.boneInverses[k?J[k-1]:j].clone().invert()),Q=new THREE.Quaternion().setFromRotationMatrix(M).invert();return d0.applyQuaternion(Q).normalize()},y=new V3().crossVectors(z,d);
+    f.push({J:q[0],d,z,L,seg:ti?[0,.55,1]:[0,q[1].distanceTo(q[0])/m/L,q[2].distanceTo(q[0])/m/L,1],rad:.008,ti,real:1,b:J,bn:(ti?J.slice(0,2):J).map(k=>sk.bones[k]),q:(ti?J.slice(0,2):J).map(k=>sk.bones[k].quaternion.clone()),an:ti?[0,0]:[.6,.7,.5],ax:J.map((_,k)=>ax(new V3().crossVectors(d,z),k)),ay:ax(y.clone().cross(d).negate().lengthSq()?new V3().crossVectors(d,y):z.clone(),0)})}
+  if(f.length<5)return null;const pm=bp(ix('HandMiddle3')).sub(O).length()/m*1.12,al=[],pal=[];for(let i=0;i<Pp.count;i++){let w=0;for(let k=0;k<4;k++)if(SI[i*4+k]===j)w+=SW[i*4+k];if(w<.5)continue;v.fromBufferAttribute(Pp,i);const e=v.clone().sub(O),s_=e.dot(a)/m;if(s_<.012)continue;al.push(v.clone());if(e.dot(n)>.004*m&&s_>pm*.25)pal.push(v.clone())}
+  if(pal.length<4)return null;return {j,inv:sk.boneInverses[j].clone(),bone:sk.bones[j],f,pal,all:al,a,n,c,O,he:0,hf:0,hc:0,real:1}}
+const HRQ=new THREE.Quaternion(),HRA=new V3();
+// dedos na posição de descanso (mão fechada de sempre)
+const HF1=new V3(),HR_D=[.62,.75,.5],HR_T=[.1,0];
+function fingSet(R){if(R.real){if(R.ti){const [A,B]=R.an,f=Math.hypot(A,B);HRA.copy(R.ax[0]).multiplyScalar(A).addScaledVector(R.ay,B);if(f>1e-5)HRQ.setFromAxisAngle(HRA.normalize(),f);else HRQ.identity();R.bn[0].quaternion.copy(R.q[0]).premultiply(HRQ);R.bn[1].quaternion.copy(R.q[1]);return}for(let k=0;k<R.bn.length;k++)R.bn[k].quaternion.copy(R.q[k]).premultiply(HRQ.setFromAxisAngle(R.ax[k],R.an[k]));return}if(R.ti){const [A,B]=R.an,f=Math.hypot(A,B),h=f*.5,k=f>1e-5?Math.sin(h)/f:0;R.bn[0].quaternion.copy(R.q[0]).multiply(HRV.set(0,-A*k,B*k,Math.cos(h)));R.bn[1].quaternion.copy(R.q[1]);return}for(let k=0;k<R.bn.length;k++){const h=-R.an[k]*.5;R.bn[k].quaternion.copy(R.q[k]).multiply(HRV.set(0,Math.sin(h),0,Math.cos(h)))}}
+// silhueta da arma: para cada quadradinho visto de lado, onde ela começa e termina na largura
+const GMAPS=new Map();
+function gunMap(g){gunBox(g);const key=g.userData.bk;let M=GMAPS.get(key);if(M)return M;const B=g.userData.bb,ce=.004,y0=B.min.y-.03,z0=B.min.z-.03,ny=Math.ceil((B.max.y-B.min.y+.06)/ce),nz=Math.ceil((B.max.z-B.min.z+.06)/ce),a0=new Float32Array(ny*nz).fill(9),a1=new Float32Array(ny*nz).fill(-9),inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),m=new THREE.Matrix4(),A=new V3(),b=new V3(),c=new V3();
+  for(const ch_ of g.children){if(ch_===muzzle)continue;ch_.traverse(o=>{if(!o.isMesh||!o.geometry||o.visible===false||o.material&&o.material.transparent)return;const P_=o.geometry.attributes.position,I=o.geometry.index,N=I?I.count:P_.count;m.multiplyMatrices(inv,o.matrixWorld);
+    for(let f=0;f<N;f+=3){const i=k=>I?I.getX(f+k):f+k;A.fromBufferAttribute(P_,i(0)).applyMatrix4(m);b.fromBufferAttribute(P_,i(1)).applyMatrix4(m);c.fromBufferAttribute(P_,i(2)).applyMatrix4(m);const e=Math.max(Math.hypot(b.y-A.y,b.z-A.z),Math.hypot(c.y-A.y,c.z-A.z),Math.hypot(c.y-b.y,c.z-b.z)),n=Math.min(60,Math.ceil(e/.0036)+1);
+      for(let u=0;u<=n;u++)for(let w=0;w<=n-u;w++){const p=u/n,q=w/n,r_=1-p-q,k=((A.y*r_+b.y*p+c.y*q-y0)/ce|0)*nz+((A.z*r_+b.z*p+c.z*q-z0)/ce|0),x=A.x*r_+b.x*p+c.x*q;if(x<a0[k])a0[k]=x;if(x>a1[k])a1[k]=x}}})}
+  M={ce,y0,z0,ny,nz,a0,a1,D:new Map()};if(GMAPS.size>24)GMAPS.clear();GMAPS.set(key,M);return M}
+function gunFat(M,r){const kr=Math.round(r*500)/500;let D=M.D.get(kr);if(D)return D;const R=Math.round(kr/M.ce),{ny,nz}=M,a0=new Float32Array(ny*nz).fill(9),a1=new Float32Array(ny*nz).fill(-9);for(let dy=-R;dy<=R;dy++)for(let dz=-R;dz<=R;dz++){const q=kr*kr-(dy*dy+dz*dz)*M.ce*M.ce;if(q<-1e-9)continue;const e=Math.sqrt(Math.max(0,q));for(let y=Math.max(0,-dy);y<Math.min(ny,ny-dy);y++)for(let z=Math.max(0,-dz);z<Math.min(nz,nz-dz);z++){const s_=(y+dy)*nz+z+dz;if(M.a1[s_]<M.a0[s_])continue;const k=y*nz+z;if(M.a0[s_]-e<a0[k])a0[k]=M.a0[s_]-e;if(M.a1[s_]+e>a1[k])a1[k]=M.a1[s_]+e}}
+  D={a0,a1};M.D.set(kr,D);return D}
+const gunIn=(M,D,x,y,z)=>{const i=Math.floor((y-M.y0)/M.ce),k=Math.floor((z-M.z0)/M.ce);if(i<0||k<0||i>=M.ny||k>=M.nz)return false;const q=i*M.nz+k;return x>D.a0[q]&&x<D.a1[q]};
+const _hfM=new THREE.Matrix4(),_hfG=new THREE.Matrix4(),_hfp=new V3(),_hfn=new V3(),_hfd=new V3(),_hfz=new V3(),_hfJ=new V3();
+// depois de posicionar a arma: a palma se ajusta até encostar e cada dedo fecha até tocar
+function handFit(dt){const RG_=EMB.RIG;if(!RG_)return;/* conta no máximo 60x por segundo (30 no celular fraco) */RG_.ac=(RG_.ac||0)+dt;if(RG_.ac<(effKey()==='baixo'?1/33:1/66)){if(RG_.on)for(const sd of ['R','L']){const H=RG_[sd];if(H&&H.real&&H.on)for(const R of H.f)fingSet(R)}return}dt=Math.min(.05,RG_.ac);RG_.ac=0;const armed=!!curW()&&gun.visible!==false&&(EMB.hT||0)<.12&&!DROP.mode&&!P.car&&!P.down&&!P.swim&&!P.climb&&healT<=0&&EMOTE.w<.05&&!(LOBBY.on&&!running)&&HG.id===(curW()||{}).id;let M=null;if(armed){gun.updateMatrixWorld(true);M=gunMap(gun);_hfG.copy(gun.matrixWorld).invert()}
+  const k=Math.min(1,dt*16),kf=Math.min(1,dt*18);for(const sd of ['R','L']){const H=RG_[sd];if(!H)continue;const on=armed&&(sd==='R'||(EMB.rl||0)<.02);H.on=on;RG_.on=1;
+    if(on){H.bone.updateMatrixWorld(true);_hfM.multiplyMatrices(H.bone.matrixWorld,H.inv).premultiply(_hfG);const D0=gunFat(M,0);_hfn.copy(H.n).transformDirection(_hfM);
+      // folga (ou invasão) da palma na direção dela
+      const L=[];for(const p of H.pal){_hfp.copy(p).applyMatrix4(_hfM).addScaledVector(_hfn,-.06);for(let t=-.06;t<=.045;t+=.003){if(gunIn(M,D0,_hfp.x,_hfp.y,_hfp.z)){L.push(t);break}_hfp.addScaledVector(_hfn,.003)}}
+      if(L.length>3){L.sort((x,y)=>x-y);const e=L[2]-.001;if(Math.abs(e)>.0035)H.hc=clamp(H.hc+e*k,-.055,.05)}
+      // o resto da mão (base do polegar, costas, lateral) também não pode entrar: procura para onde escorregar um pouco
+      if(sd==='R'){const Q=H.tmp||(H.tmp=H.all.map(()=>new V3()));H.all.forEach((p,i)=>Q[i].copy(p).applyMatrix4(_hfM));_hfd.copy(H.c).transformDirection(_hfM);_hfz.copy(H.a).transformDirection(_hfM);
+      const E=(x,y)=>{let e=0;const ax=_hfd.x*x+_hfz.x*y,ay=_hfd.y*x+_hfz.y*y,az=_hfd.z*x+_hfz.z*y;for(const q of Q){const i=Math.floor((q.y+ay-M.y0)/M.ce),w=Math.floor((q.z+az-M.z0)/M.ce);if(i<0||w<0||i>=M.ny||w>=M.nz)continue;const u=i*M.nz+w,X=q.x+ax,d=Math.min(X-D0.a0[u],D0.a1[u]-X);if(d>.002)e+=Math.min(d,.02)}const hx=H.he+x,hy=H.hf+y;return e/Q.length*1e3+(hx*hx+hy*hy)*260};
+      const st=.004,e0=E(0,0);let bx=0,by=0,be=e0-.02;for(const [x,y] of [[st,0],[-st,0],[0,st],[0,-st],[3*st,0],[-3*st,0],[0,3*st],[0,-3*st]]){const e=E(x,y);if(e<be){be=e;bx=x;by=y}}
+      if(bx||by){H.he=clamp(H.he+bx*Math.min(1,k*1.4),-.05,.05);H.hf=clamp(H.hf+by*Math.min(1,k*1.4),-.035,.035)}}
+      for(const R of H.f){const D=gunFat(M,Math.min(.014,R.rad*.85)),J=_hfJ.copy(R.J).applyMatrix4(_hfM),d=_hfd.copy(R.d).transformDirection(_hfM),z=_hfz.copy(R.z).transformDirection(_hfM),N=R.bn.length,an=new Array(N).fill(-.2),fz=new Array(N).fill(false),mx=[1.35,1.5,.95],rt=[1,1.05,.65];
+        if(R.ti){// polegar: gira para qualquer lado; fica com o jeito mais perto do natural que não entra na arma e encosta nela
+          if(!(H.tk=(H.tk||0)+1&3)||!R.tg){const D2=gunFat(M,Math.min(.022,R.rad*.85+.01)),wx=z.y*d.z-z.z*d.y,wy=z.z*d.x-z.x*d.z,wz=z.x*d.y-z.y*d.x,L_=R.L;let b=1e9;for(let f=0;f<=1.21;f+=.2)for(let w=0;w<(f?12:1);w++){const A=f*Math.cos(w*PI/6),B=f*Math.sin(w*PI/6),c=Math.cos(f),n=f?Math.sin(f)/f:0,vx=d.x*c+(z.x*A+wx*B)*n,vy=d.y*c+(z.y*A+wy*B)*n,vz=d.z*c+(z.z*A+wz*B)*n;let e=f*.5+(R.tg?Math.hypot(A-R.tg[0],B-R.tg[1])*.25:0),tc=0;for(const q of [.3,.5,.7,.85,1]){const x=J.x+vx*L_*q,y=J.y+vy*L_*q,k_=J.z+vz*L_*q;if(gunIn(M,D,x,y,k_))e+=1.2;else if(gunIn(M,D2,x,y,k_))tc++}if(!tc)e+=.25;if(e<b){b=e;R.tn=[A,B]}}R.tg=R.tn}
+          for(let i=0;i<2;i++)R.an[i]+=(R.tg[i]-R.an[i])*Math.min(1,dt*10);continue}
+        const hit=()=>{let x=J.x,y=J.y,q=J.z,s_=0;for(let i=0;i<N;i++){s_+=an[i];const c=Math.cos(s_),n=Math.sin(s_),l=(R.seg[i+1]-R.seg[i])*R.L,vx=d.x*c+z.x*n,vy=d.y*c+z.y*n,vz=d.z*c+z.z*n;for(const f of i===0?[.6,1]:[.35,.7,1])if(gunIn(M,D,x+vx*l*f,y+vy*l*f,q+vz*l*f))return i;x+=vx*l;y+=vy*l;q+=vz*l}return -1};
+        for(let i=1;i<N;i++)an[i]=0;let any=false;let h0=hit();if(h0>=0){any=true;/* já começa encostado: abre um pouco mais */for(let q=0;q<5&&h0>=0;q++){an[0]-=.12;h0=hit()}}
+        for(let q=0;q<26;q++){let mv=false;for(let i=0;i<N;i++){if(fz[i]||an[i]>=mx[i])continue;const o=an[i];an[i]=Math.min(mx[i],o+.075*rt[i]);const h=hit();if(h>=0){an[i]=o;any=true;for(let w=0;w<=Math.max(h,i)&&w<N;w++)if(w<=i||w<h)fz[w]=true}else mv=true}if(!mv)break}
+        const df=HR_D;for(let i=0;i<N;i++)R.an[i]+=((any?an[i]:df[i]*.9)-R.an[i])*kf}}
+    else{H.hc*=1-k;H.he*=1-k;H.hf*=1-k;if(H.real)continue;for(const R of H.f){const df=R.ti?HR_T:HR_D;if(R.ti)R.tg=null;for(let i=0;i<R.an.length;i++)R.an[i]+=(df[i]-R.an[i])*kf}}
+    for(const R of H.f)fingSet(R)}}
 function setupEmber(g){
   const root=g.scene,holder=new THREE.Group();holder.add(root);scene.add(holder);EMB.holder=holder;EMB.root=root;
   if(SKIN==='ember'||CHAR!=='ash')bodyShape(root,CHAR);
@@ -2240,9 +2319,9 @@ function setupEmber(g){
     for(const [sd,sg,nm] of [['L',1,'Left'],['R',-1,'Right']]){const j=sk.bones.findIndex(b=>b.name==='mixamorig'+nm+'Hand'),t=sk.bones.findIndex(b=>b.name==='mixamorig'+nm+'HandMiddle4');if(j<0||t<0)continue;
       const O=new V3().setFromMatrixPosition(sk.boneInverses[j].clone().invert()),a=new V3().setFromMatrixPosition(sk.boneInverses[t].clone().invert()).sub(O).normalize();
       const n=new V3(-sg*.82,-.57,0);n.addScaledVector(a,-n.dot(a)).normalize();const c=new V3().crossVectors(a,n),v=new V3(),w=new V3();
-      const idx=[];let smax=0;for(let i=0;i<Pp.count;i++){let wt=0;for(let k=0;k<4;k++)if(si[i*4+k]===j)wt+=swa[i*4+k];if(wt>.5){idx.push(i);v.fromBufferAttribute(Pp,i).sub(O);smax=Math.max(smax,v.dot(a))}}
-      const k0=smax*.5,R=(smax-k0)/TH;
-      for(const i of idx){v.fromBufferAttribute(Pp,i).sub(O);const s=v.dot(a);if(s<=k0)continue;const wn=v.dot(n),wc=v.dot(c),ph=(s-k0)/R,cs=Math.cos(ph),sn=Math.sin(ph);
+      const RGH=handRig(o,nm,KS);const idx=[];let smax=0;for(let i=0;i<Pp.count;i++){let wt=0;for(let k=0;k<4;k++)if(si[i*4+k]===j)wt+=swa[i*4+k];if(RGH&&!wt)for(const R of RGH.f)for(const b of R.b)for(let k=0;k<4;k++)if(si[i*4+k]===b)wt+=swa[i*4+k];if(wt>.5){idx.push(i);v.fromBufferAttribute(Pp,i).sub(O);smax=Math.max(smax,v.dot(a))}}
+      const k0=smax*.5,R=(smax-k0)/TH;if(RGH){(EMB.RIG||(EMB.RIG={}))[sd]=RGH;for(const q of RGH.f){q.an=(q.ti?HR_T:HR_D).slice();fingSet(q)}}
+      else for(const i of idx){v.fromBufferAttribute(Pp,i).sub(O);const s=v.dot(a);if(s<=k0)continue;const wn=v.dot(n),wc=v.dot(c),ph=(s-k0)/R,cs=Math.cos(ph),sn=Math.sin(ph);
         const np=w.copy(n).multiplyScalar(cs).addScaledVector(a,-sn);
         v.copy(O).addScaledVector(a,k0+R*sn).addScaledVector(n,R*(1-cs)).addScaledVector(np,wn).addScaledVector(c,wc);Pp.setXYZ(i,v.x,v.y,v.z);
         if(Nn){v.fromBufferAttribute(Nn,i);const na=v.dot(a),nn=v.dot(n),nc=v.dot(c);w.copy(a).multiplyScalar(na*cs+nn*-sn).addScaledVector(n,na*sn+nn*cs).addScaledVector(c,nc).normalize();Nn.setXYZ(i,w.x,w.y,w.z)}}
@@ -2277,7 +2356,7 @@ function setupEmber(g){
       const pq=bn.parent.getWorldQuaternion(new THREE.Quaternion()).invert();ax.applyQuaternion(pq);bn.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax,ang));bn.updateMatrixWorld(true)};
     for(const f of ['Index','Middle','Ring','Pinky'])[1.05,1.35,.9].forEach((a,k)=>curl(B(nm+'Hand'+f+(k+1)),a));
     [.35,.45,.35].forEach((a,k)=>curl(B(nm+'HandThumb'+(k+1)),a))}
-  for(const f of EMB.fin){f.fist=f.b.quaternion.clone();const rel=/Thumb/.test(f.b.name)?.25:.3;f.relax=f.open.clone().slerp(f.fist,rel)}EMB.finW=1;
+  for(const f of EMB.fin){f.fist=f.b.quaternion.clone();const rel=/Thumb/.test(f.b.name)?.25:.3;f.relax=f.open.clone().slerp(f.fist,rel)}EMB.finW=1;if(!EMB.RIG)root.traverse(o=>{if(!o.isSkinnedMesh)return;for(const [sd,nm] of [['L','Left'],['R','Right']]){const q=handRigB(o,nm,KS);if(q)(EMB.RIG||(EMB.RIG={}))[sd]=q}});
   for(const n of ['LeftArm','LeftForeArm','RightArm','RightForeArm','Hips','Spine','Spine1','Spine2','LeftUpLeg','LeftLeg','LeftFoot','LeftToeBase','RightUpLeg','RightLeg','RightFoot','RightToeBase','RightHand','LeftHand','RightHandMiddle1','LeftHandMiddle1','Head'])EMB.B[n]=B(n);
   EMB.bindQ=[];root.traverse(o=>{if(o.isBone)EMB.bindQ.push([o,o.quaternion.clone()])});
   EMB.lhB=[];EMB.rhB=[];if(B('LeftHand'))B('LeftHand').traverse(o=>{if(o.isBone&&o!==B('LeftHand'))EMB.lhB.push([o,o.quaternion.clone()])});if(B('RightHand'))B('RightHand').traverse(o=>{if(o.isBone&&o!==B('RightHand'))EMB.rhB.push([o,o.quaternion.clone()])});
@@ -2521,7 +2600,7 @@ function updEmber(dt){
   if(healT>0&&!DROP.mode&&!P.dead&&EMOTE.w<.5){holdGun(dt,cw);healPose(dt)}else{if(!DROP.mode&&EMOTE.w<.5)holdGun(dt,cw);if(healT<=0)healHideProps()}if(EMOTE.t>0||EMOTE.w>0)emotePin();
   if(CHAR==='vita')updDrone(dt);
   jetBody(dt);magTick(dt);if(!(reload>0)&&MAGF.held)MAGF.held.visible=false;
-  finUpd(dt);
+  finUpd(dt);handFit(dt);
   if(!EMB.PN&&PUN.guard>0&&EMB.free&&!DROP.mode&&!P.climb&&!P.car&&!P.swim)punchPose();
   if((GA.hold||GA.sw>0)&&!DROP.mode&&!P.climb&&!P.car&&!P.swim)grenPose();
 }
@@ -3405,6 +3484,13 @@ function jexPts(out){const B=EMB.B;if(!B)return out;const fx=Math.sin(P.face),fz
 // bots: esconde só a carcaça do jetpack; as chamas (presas nos bicos) continuam
 // ---------- impulso no chão (estrela): joga para cima; correndo com dash/jetpack joga para frente e para cima ----------
 var JPADS,_starG;
+// ---------- bolha de início das arenas: fechada dos lados e por cima até a contagem zerar ----------
+const PREP_H=4.3;
+const prepOn=()=>!!(ARN.match&&ARN.match.state==='prep'&&!P.dead&&!LOBBY.on);
+function prepBox(){const s_=ARN.match.blueSide==='A'?1:-1,m=.6+PR+.02;return {x0:ARN.x-14+m,x1:ARN.x+14-m,z0:ARN.z+(s_>0?44:-56)+m,z1:ARN.z+(s_>0?56:-44)-m,y1:ARN.y+PREP_H-1.95}}
+function prepClamp(){if(!prepOn())return;const b=prepBox();if(P.climb)endClimb();P.hop=null;P.wantClimb=0;let k=false;
+  if(P.x<b.x0){P.x=b.x0;if(P.vx<0)P.vx=0;k=true}else if(P.x>b.x1){P.x=b.x1;if(P.vx>0)P.vx=0;k=true}if(P.z<b.z0){P.z=b.z0;if(P.vz<0)P.vz=0;k=true}else if(P.z>b.z1){P.z=b.z1;if(P.vz>0)P.vz=0;k=true}
+  if(P.y>b.y1){P.y=b.y1;if(P.vy>0)P.vy=0;JET.up=0;k=true}if(k)P.lg=[P.x,P.y,P.z]}
 function jumpPad(x,y,z,i){if(!JPADS)JPADS=[];if(!_starG){const sh=new THREE.Shape();for(let k=0;k<10;k++){const r=k%2?.78:1.75,a=-PI/2+k*PI/5;k?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
     _starG=new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:false}).rotateX(-PI/2)}
   const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=i*.6;
@@ -3616,7 +3702,7 @@ function hopStep(dt){const c=P.hop;c.t+=dt;const k=Math.min(1,c.t/c.T),ka=.62;
   const e=Math.pow(k,1.7);P.x=c.x0+(c.lx-c.x0)*e;P.z=c.z0+(c.lz-c.z0)*e;
   P.y=k<ka?c.y0+(c.ap-c.y0)*Math.sin(k/ka*PI/2):c.ap+(c.yl-c.ap)*Math.pow((k-ka)/(1-ka),2);P.vy=k<ka?3:-4;
   if(k>=1){P.hop=null;P.y=c.yl;P.vy=0;P.ground=true;P.gy0=c.yl;shapeTop(P.x,P.z,P.y+.1);P.onS=shapeTop.S;P.vx=c.dx*3.5;P.vz=c.dz*3.5;emit('dust',P.x,P.y+.05,P.z)}}
-function startClimb(cl,d){if(cl.type==='hop')return startHop(cl,d);const wx=P.x+d.x*Math.max(0,cl.wallD-.33),wz=P.z+d.z*Math.max(0,cl.wallD-.33);
+function startClimb(cl,d){if(prepOn())return;if(cl.type==='hop')return startHop(cl,d);const wx=P.x+d.x*Math.max(0,cl.wallD-.33),wz=P.z+d.z*Math.max(0,cl.wallD-.33);
   const c=P.climb={type:cl.type,onTop:cl.onTop,ph:0,t:0,k:0,top:cl.top,h:cl.h,x0:P.x,z0:P.z,y0:P.y,wx,wz,fx:P.x+d.x*cl.wallD,fz:P.z+d.z*cl.wallD,tx:cl.tx,tz:cl.tz,x1:P.x,z1:P.z,y1:P.y};
   c.lx=cl.tx;c.lz=cl.tz;{const ra=roofOk(cl.tx,cl.tz,cl.top);if(ra>c.top)c.top=ra}c.yl=cl.onTop?c.top:groundAt(cl.tx,cl.tz,cl.top+.2);
   P.vx=P.vz=P.vy=0;P.slide=0;P.face=Math.atan2(d.x,d.z);aiming=false;$('bAim').classList.remove('down');P.ground=false;P.wantClimb=0;sfx(1200,.15,.2);
@@ -3920,7 +4006,7 @@ function step(dt){try{padTick(dt)}catch(e){}landTick(dt);
   }
   // trava final: o corpo nunca fica dentro de pedra/formação (volta para o último lugar livre)
   if(!DROP.mode&&!P.car&&!P.dead&&!P.climb&&!P.hop){const q=shapeHit(P.x,P.y+.5,P.z,0);if(q&&q.rk){if(P.lg&&Math.hypot(P.lg[0]-P.x,P.lg[2]-P.z)<4&&!shapeHit(P.lg[0],P.lg[1]+.5,P.lg[2],0)){P.x=P.lg[0];P.y=P.lg[1];P.z=P.lg[2]}else{const t=shTop(q,P.x,P.z);if(t>P.y)P.y=t+.02}P.vx*=.2;P.vz*=.2;if(P.vy<0)P.vy=0}else P.lg=[P.x,P.y,P.z]}
-  vehUpdate(dt,ix,iy);rangeTick(dt);if(!LOBBY.on){arenaTick(dt);if(SPEC.on&&SPEC.t&&P.dead&&ARN.match){P.x=SPEC.t.x;P.z=SPEC.t.z}}
+  prepClamp();vehUpdate(dt,ix,iy);rangeTick(dt);if(!LOBBY.on){arenaTick(dt);if(SPEC.on&&SPEC.t&&P.dead&&ARN.match){P.x=SPEC.t.x;P.z=SPEC.t.z}}
   if(aiming)P.aimT=Math.max(P.aimT,.3);
   if(P.aimT>0&&!P.climb){P.aimT-=dt;P.face=turnTo(P.face,camYaw,dt*18)}
   P.speed=P.ground&&!P.climb&&!P.car?Math.hypot(P.vx,P.vz):0;
@@ -4135,6 +4221,7 @@ const ARN_FX={bars:[],stage:null};
   for(let i=0;i<4;i++){const a=i*PI/2,m=new THREE.Mesh(new THREE.CircleGeometry(1.55,32),new THREE.MeshBasicMaterial({map:clock}));m.position.set(X+Math.sin(a)*2.23,Y+16.3,Z-6+Math.cos(a)*2.23);m.rotation.y=a;scene.add(m)}
   for(const b of ARN.bars){const w=b.x2-b.x1,d=b.z2-b.z1,hz=w>d,m=new THREE.Mesh(new THREE.PlaneGeometry(hz?w:d,4),new THREE.MeshBasicMaterial({color:b.t==='D'?0xff4a3a:0x3a9dff,transparent:true,opacity:.32,side:THREE.DoubleSide,depthWrite:false}));
     m.position.set(X+(b.x1+b.x2)/2,Y+2,Z+(b.z1+b.z2)/2);if(!hz)m.rotation.y=PI/2;m.visible=false;scene.add(m);ARN_FX.bars.push(m)}
+  for(const t of ['D','A']){const m=new THREE.Mesh(new THREE.PlaneGeometry(28.6,12.6),new THREE.MeshBasicMaterial({color:t==='D'?0xff4a3a:0x3a9dff,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-PI/2;m.position.set(X,Y+PREP_H,Z+(t==='D'?-50:50));m.visible=false;scene.add(m);ARN_FX.bars.push(m)}
   const st=new THREE.Group();st.position.set(X,Y+.04,Z+24);scene.add(st);st.visible=false;ARN_FX.stage=st;
   const r1=new THREE.Mesh(new THREE.RingGeometry(.95,1.12,48),new THREE.MeshBasicMaterial({color:0x2ec8ff,transparent:true,opacity:.9,depthWrite:false}));r1.rotation.x=-PI/2;st.add(r1);
   const r2=new THREE.Mesh(new THREE.RingGeometry(.55,.62,48),new THREE.MeshBasicMaterial({color:0x2ec8ff,transparent:true,opacity:.6,depthWrite:false}));r2.rotation.x=-PI/2;st.add(r2);
