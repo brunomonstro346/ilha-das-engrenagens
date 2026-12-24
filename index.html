@@ -439,7 +439,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 175</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 176</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -4221,7 +4221,7 @@ function onlTick(quiet){if(!NET.on||ONL.starting||$('onl').dataset.v!=='wait')re
   if(ONL.quick){if(NET.host&&quiet!==true&&(L.length>=N||(L.length>=2&&el>=15)))return onlStart();
     $('onlSt').textContent=L.length<2?(el<45?'Procurando jogadores… '+el+'s':'Ninguém online agora. Espere mais ou toque JOGAR COM BOTS.'):'Encontrou '+L.length+' jogador(es). Começa em '+Math.max(1,15-el)+'s (bots completam as vagas)'}
   else $('onlSt').textContent=NET.host?'Mande o código '+ONL.code+' para os amigos. Bots completam as vagas.':ONL.sp?'Você vai assistir. Esperando começar…':'Esperando o dono da sala começar…'}
-function onlStart(){if(!NET.host||ONL.starting)return;const f=ONL.cfg.f,F=FMT[f],br=ONL.cfg.map==='ilha',weak=br&&F.K>2&&S.fewBots&&effKey()==='baixo',N=weak?(F.T===3?21:20):F.T*F.K,L=onlPlayers().slice(0,N),seats=[];
+function onlStart(){if(!NET.host||ONL.starting||Date.now()-(ONL.go||0)<2000)return;ONL.go=Date.now();const f=ONL.cfg.f,F=FMT[f],br=ONL.cfg.map==='ilha',weak=br&&F.K>2&&S.fewBots&&effKey()==='baixo',N=weak?(F.T===3?21:20):F.T*F.K,L=onlPlayers().slice(0,N),seats=[];
   for(let i=0;i<N;i++){const p=L[i],sq=F.K===2?i%2:(i/F.T)|0;seats.push({sid:i,team:i%2?'B':'A',sq,id:p?p.id:null,name:p?(p.name||'JOGADOR').slice(0,12):br?BR_N[i%BR_N.length]:null,ch:p&&BOT_CH.includes(p.ch)?p.ch:BOT_CH[i%4]})}
   const g={room:ONL.quick?Math.random().toString(36).slice(2,10):'s'+ONL.code,mode:f,f,seats,host:NET.id};if(br){g.br=1;g.p=obrPlan(seats,F)}NET.send('go',g);setTimeout(()=>onlGo(g),300)}
 async function onlGo(g){if(ONL.starting||!g||!Array.isArray(g.seats)||!FMT[g.mode]||ONL.quick&&g.mode!==ONL.mode)return;const has=g.seats.some(s=>s.id===NET.id);if(!has&&ONL.quick){$('onlSt').textContent='A partida começou sem vaga para você. Tente outra.';return}
