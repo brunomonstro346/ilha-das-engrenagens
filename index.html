@@ -140,6 +140,60 @@ body.lobby .hud,body.lobby #cross,body.lobby #optic,body.lobby .dmgn{display:non
 </head>
 <body>
 <div id="game"></div>
+<style id="iniCss">
+/* ===== TELA DE ENTRADA (arte animada + Google / Convidado / Entrar) e aviso SEM REDE ===== */
+#ini{--u:1vh;position:fixed;inset:0;z-index:58;display:none;overflow:hidden;background:#2a0f4a url(menu/entrada.webp) left center/cover no-repeat;font-family:Roboto,system-ui,sans-serif;color:#fff;transition:opacity .45s}
+@supports(height:1dvh){#ini{--u:1dvh}}
+#ini.on{display:block}#ini.sai{opacity:0;pointer-events:none}
+#iniV{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center;pointer-events:none}
+#iniP{position:absolute;top:0;bottom:0;right:env(safe-area-inset-right);left:min(calc(var(--u)*104),58vw);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2.4)}
+#iniP{--w:clamp(calc(var(--u)*46),calc(100vw - var(--u)*110),calc(var(--u)*88))}
+#iniL{width:var(--w);display:block;margin-bottom:calc(var(--u)*.6);animation:iniL .7s cubic-bezier(.2,1.5,.4,1) both,iniR 4s 1s ease-in-out infinite alternate}
+@keyframes iniL{from{opacity:0;transform:scale(1.35)}}@keyframes iniR{to{transform:scale(1.018)}}
+.iniB{all:unset;box-sizing:border-box;position:relative;flex:none;width:calc(var(--w)*.95);height:calc(var(--w)*.142);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:5%;font-weight:600;font-size:calc(var(--w)*.057);cursor:pointer;text-shadow:0 2px 6px #000a;animation:iniB .5s cubic-bezier(.2,.9,.3,1) both;transition:transform .12s}
+.iniB:nth-of-type(1){animation-delay:.25s}.iniB:nth-of-type(2){animation-delay:.35s}.iniB:nth-of-type(3){animation-delay:.45s}
+@keyframes iniB{from{opacity:0;transform:translateX(40%)}}
+.iniB:active{transform:scale(.96)}.iniB>svg.f{position:absolute;inset:-9% -2%;width:104%;height:118%;overflow:visible;z-index:-1}.iniB{z-index:0}
+.iniB>svg.i{height:calc(var(--w)*.078);width:calc(var(--w)*.078);flex:none}.iniB .n{animation:iniN 2.4s ease-in-out infinite alternate}@keyframes iniN{from{opacity:.45}to{opacity:1}}
+#iniM{min-height:calc(var(--u)*4);font-size:max(11px,calc(var(--u)*3.3));text-align:center;text-shadow:0 1px 4px #000,0 0 8px #000;max-width:calc(var(--w)*1.05);line-height:1.25}#iniM u{cursor:pointer;margin-left:.6em;opacity:.9}#iniM.er{color:#ffd0dc}
+@media(orientation:landscape) and (max-aspect-ratio:8/5){#iniP{justify-content:flex-end;padding-bottom:calc(var(--u)*2)}}
+@media(orientation:portrait){#iniP{left:0;right:0;top:auto;bottom:0;height:52%;justify-content:flex-end;padding-bottom:5%;--w:min(86vw,calc(var(--u)*50));background:linear-gradient(0deg,#1c0736f0 60%,#0000)}#iniV{height:64%;object-position:8% center}#ini{background-position:8% top;background-size:auto 64%}}
+body.ini #login{z-index:59;background:#0a0524b8}body.ini #gate{background:#0a0524c8}body.ini #login .lgCard,body.ini #gate .lgCard{border-color:#2fd8ffaa;background:#0b0a1eee;box-shadow:0 0 26px #2fd8ff55}
+#login.ini1 .lgTabs [data-t=conv],#login.ini2 .lgTabs{display:none!important}body.ini #login .lgX{display:block}#gate .lgGo{box-sizing:border-box}#gtVol{display:none}body.ini #gtVol{display:block;width:100%;box-sizing:border-box;margin-top:6px}
+#semRede{position:fixed;inset:0;z-index:97;display:none;place-items:center;background:#080318e6;color:#fff;font-family:'Chakra Petch',system-ui,sans-serif;text-align:center;padding:16px}#semRede.on{display:grid}
+#semRede>div{width:min(420px,90vw);padding:20px 22px;border:2px solid #ff3a7a;border-radius:16px;background:#12081ff2;box-shadow:0 0 34px #ff3a7a66}
+#semRede svg{width:58px;height:58px;color:#ff4a86;animation:iniN 1s ease-in-out infinite alternate}#semRede h2{margin:6px 0 4px;font:italic 800 24px 'Chakra Petch',system-ui;letter-spacing:.04em;color:#ff7aa6}#semRede p{margin:0 0 14px;font-size:14.5px;line-height:1.4;opacity:.92}
+#semRede button{all:unset;cursor:pointer;padding:11px 26px;border-radius:10px;background:linear-gradient(90deg,#28d6ff,#b44bff);color:#0a0520;font:italic 800 15px 'Chakra Petch',system-ui}#semRede small{display:block;min-height:16px;margin-top:9px;font-size:12px;opacity:.75}
+</style>
+<div id="ini"><video id="iniV" src="menu/entrada.mp4" poster="menu/entrada.webp" muted loop autoplay playsinline preload="auto" disablepictureinpicture></video>
+<div id="iniP"><img id="iniL" src="menu/logo.webp" alt="FPS Cyber Chase" draggable="false">
+<button class="iniB" data-i="google"><svg class="f" viewBox="0 0 748 132" preserveAspectRatio="none"><path d="M18 66 68 12H680L730 66 680 120H68Z" fill="#04121ff0" stroke="#12c8ff" stroke-width="5"/><path class="n" d="M18 66 68 12H680L730 66 680 120H68Z" fill="none" stroke="#5fe6ff" stroke-width="13" stroke-opacity=".4"/><path d="M52 66 84 28M52 66 84 104M696 66 664 28M696 66 664 104" stroke="#7ff0ff" stroke-width="6" fill="none"/></svg><svg class="i" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Entrar com Google</span></button>
+<button class="iniB" data-i="conv"><svg class="f" viewBox="0 0 748 132" preserveAspectRatio="none"><path d="M18 66 68 12H680L730 66 680 120H68Z" fill="#14051ff0" stroke="#d62bff" stroke-width="5"/><path class="n" d="M18 66 68 12H680L730 66 680 120H68Z" fill="none" stroke="#ea6bff" stroke-width="13" stroke-opacity=".4"/><path d="M52 66 84 28M52 66 84 104M696 66 664 28M696 66 664 104" stroke="#f08bff" stroke-width="6" fill="none"/></svg><svg class="i" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="7" r="5.2"/><path d="M1.6 23c0-6 4.4-9.4 10.400-9.400S22.400 17 22.400 23z"/></svg><span>Convidado</span></button>
+<button class="iniB" data-i="conta"><svg class="f" viewBox="0 0 748 132" preserveAspectRatio="none"><path d="M18 66 68 12H680L730 66 680 120H68Z" fill="#1a0c02f0" stroke="#ff9a12" stroke-width="5"/><path class="n" d="M18 66 68 12H680L730 66 680 120H68Z" fill="none" stroke="#ffc04a" stroke-width="13" stroke-opacity=".4"/><path d="M52 66 84 28M52 66 84 104M696 66 664 28M696 66 664 104" stroke="#ffd27a" stroke-width="6" fill="none"/></svg><svg class="i" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M5 7.500V2.500H22V21.500H5V16.500M1.500 12H15M11 8l4 4-4 4"/></svg><span>Entrar</span></button>
+<div id="iniM"></div></div></div>
+<div id="semRede"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.500a15 15 0 0 1 6-3.400M22 8.500A15 15 0 0 0 12.500 4.500M5.500 12.500a10 10 0 0 1 4-2.300M18.500 12.500a10 10 0 0 0-3-2M9 16.300a5 5 0 0 1 6 0M3 3l18 18"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg><h2>SEM ACESSO À REDE</h2><p>O Cyber Chase precisa de internet para jogar.<br>Ligue o Wi-Fi ou os dados móveis e tente de novo.</p><button id="srGo">TENTAR DE NOVO</button><small id="srM"></small></div></div>
+<script>
+// tela de entrada: sempre que o jogo abre (menos nas recargas internas de trocar personagem/visual)
+window.INI={on:true,go:false,pend:null,pick:null};
+try{if(sessionStorage.getItem('cc_semini')){sessionStorage.removeItem('cc_semini');INI.on=false}}catch(e){}
+(function(){var d=document,ini=d.getElementById('ini'),v=d.getElementById('iniV');
+  if(INI.on){ini.classList.add('on');d.body.classList.add('ini');var pl=function(){if(INI.on&&v.paused){var p=v.play();if(p&&p.catch)p.catch(function(){})}};pl();ini.addEventListener('pointerdown',pl);d.addEventListener('visibilitychange',function(){if(!d.hidden)pl()})}else{v.removeAttribute('autoplay');v.removeAttribute('src');v.load()}
+  d.querySelectorAll('.iniB').forEach(function(b){b.addEventListener('click',function(){if(INI.pick)INI.pick(b.dataset.i);else{INI.first=b.dataset.i;d.getElementById('iniM').textContent='Carregando o jogo…'}})});
+  // ---- internet obrigatória: confere com um servidor de verdade (o "conectado" do celular não basta) ----
+  var U=['https://geohyuzjsqrmedajtvvu.supabase.co/auth/v1/health','https://brunomonstro346.github.io/ilha-das-engrenagens/manifest.json','https://www.gstatic.com/generate_204'];
+  var N=window.NETG={off:false,ok:0,bad:0,busy:null,inGame:function(){return false},
+    ping:function(){if(navigator.onLine===false)return Promise.resolve(false);if(N.busy)return N.busy;return N.busy=new Promise(function(res){var n=U.length,fz=false,fim=function(r){if(fz)return;fz=true;N.busy=null;clearTimeout(t);if(r)N.ok=Date.now();res(r)},t=setTimeout(function(){fim(false)},7000);
+      U.forEach(function(u){fetch(u+'?t='+Date.now(),{method:'HEAD',mode:'no-cors',cache:'no-store'}).then(function(){fim(true)},function(){if(--n<=0)fim(false)})})})},
+    show:function(){if(N.off)return;N.off=true;d.getElementById('semRede').classList.add('on');d.getElementById('srM').textContent=''},
+    hide:function(){N.off=false;N.bad=0;d.getElementById('semRede').classList.remove('on')},
+    retry:function(m){if(!N.off)return;var s=d.getElementById('srM');if(m)s.textContent='Procurando a rede…';N.ping().then(function(r){if(r)N.hide();else if(m)s.textContent='Ainda sem internet.'})},
+    tick:function(){if(d.hidden)return;if(N.off){N.retry();return}var now=Date.now();if(navigator.onLine!==false&&now-N.ok<20000){N.bad=0;return}
+      N.ping().then(function(r){if(r){N.bad=0;return}if(!N.bad)N.bad=Date.now();if(Date.now()-N.bad>=(N.inGame()?15000:2500))N.show()})}};
+  N.ping().then(function(r){if(!r)N.show()});setInterval(N.tick,3000);
+  addEventListener('offline',function(){N.ok=0;N.tick()});addEventListener('online',function(){N.retry()});d.addEventListener('visibilitychange',function(){N.bad=0});
+  d.getElementById('srGo').onclick=function(){N.retry(true)};
+})();
+</script>
 
 <style>
 .hud{position:fixed;pointer-events:none;z-index:2;text-shadow:0 1px 3px #000d}
@@ -439,7 +493,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 179</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 180</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -477,7 +531,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
   <div class="gtF" data-g="conta"><input class="gtI" id="gtE" type="email" placeholder="E-mail da sua conta" autocomplete="email"><input class="gtI" id="gtP" type="password" placeholder="Senha" autocomplete="current-password"><button class="lgGo" id="gtGo2" style="width:100%">ENTRAR COM A CONTA</button></div>
   <div class="gtF" data-g="cod"><textarea id="gtCod" spellcheck="false" autocapitalize="off" placeholder="Cole aqui o código CC1:...:FIM"></textarea><button class="lgGo" id="gtGo3" style="width:100%">USAR CÓDIGO</button></div>
   <p id="gtMsg"></p>
-  <div class="gtLinks"><button class="lgAlt" data-gt="chave">TENHO CHAVE</button><button class="lgAlt" data-gt="conta">JÁ TENHO CONTA</button><button class="lgAlt" data-gt="cod">CÓDIGO DE PROGRESSO</button></div></div></div>
+  <div class="gtLinks"><button class="lgAlt" data-gt="chave">TENHO CHAVE</button><button class="lgAlt" data-gt="conta">JÁ TENHO CONTA</button><button class="lgAlt" data-gt="cod">CÓDIGO DE PROGRESSO</button></div><button class="lgAlt" id="gtVol">VOLTAR</button></div></div>
 <div id="prog"><div class="lgCard"><div class="lgT" id="pgT">PROGRESSO</div><div class="lgS" id="pgS"></div>
   <textarea id="pgTx" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
   <div id="pgInfo"></div><div class="pgB"><button class="lgGo" id="pgGo">COPIAR</button><button class="lgAlt" id="pgAlt">COMPARTILHAR</button></div>
@@ -1725,7 +1779,7 @@ const SHAKE={t:0};
 function toLobby(){obrStop();gasStop();P.down=false;crouchOff();P.dead=false;leaveMatch();netWorldLeave();document.body.classList.remove('infront');setRegion(false);if(P.car)exitVeh();aiming=false;firing=false;running=false;$('rgPop').classList.remove('on');closeBag();document.body.classList.remove('inrange');RG.on=false;teleport(4,-128,PI);$('ctl').classList.remove('on');showLobby();for(const n in SND.lp)loopV(n,0)}
 function rgCharPick(){let o=$('rgChar');if(!o){o=document.createElement('div');o.id='rgChar';o.style.cssText='position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#000a;font:13px Chakra Petch,sans-serif;color:#fff';document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.style.display='none'}}
   o.innerHTML='<div style="background:#14161f;border:1px solid #fff3;border-radius:14px;padding:12px;display:flex;gap:8px;flex-wrap:wrap;max-width:92vw;justify-content:center"><div style="width:100%;font-weight:700;color:#ffd24a;margin-bottom:4px">Trocar personagem</div>'+Object.keys(CHARS).map(k=>'<button class="sbtn" data-ch="'+k+'" style="min-width:110px;border-color:'+CHARS[k].c+(k===CHAR?';background:#ffffff22':'')+'"><b style="color:'+CHARS[k].c+'">'+CHARS[k].n+'</b><br><small>'+CHARS[k].r+'</small></button>').join('')+'</div>';
-  o.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const k=b.dataset.ch;if(k===CHAR){o.style.display='none';return}try{localStorage.setItem('ilhaChar',k);sessionStorage.setItem('cc_goRange','1')}catch(e){}b.textContent='Trocando…';setTimeout(()=>location.reload(),120)});o.style.display='flex'}
+  o.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const k=b.dataset.ch;if(k===CHAR){o.style.display='none';return}try{localStorage.setItem('ilhaChar',k);sessionStorage.setItem('cc_goRange','1');sessionStorage.setItem('cc_semini','1')}catch(e){}b.textContent='Trocando…';setTimeout(()=>location.reload(),120)});o.style.display='flex'}
 // depois de trocar de personagem no campo de tiro, volta direto para lá
 setTimeout(function rgBack(){let f=null;try{f=sessionStorage.getItem('cc_goRange')}catch(e){}if(!f)return;if(!GATE.ok||$('play').disabled||!EMB.ok){setTimeout(rgBack,500);return}try{sessionStorage.removeItem('cc_goRange')}catch(e){}LOBBY.sel='treino';lobbyPlay()},1500);
 function enterRange(){INV.ammo={leve:240,pesada:240,energia:240,precisao:120};INV.gren=4;INV.sering=3;INV.cel=3;teleport(RG.x,RG.z+80,PI);camYaw=PI;RG.dmg=0;RG.hits=0;RG.shots=0;updInvHud();toastMsg('Campo de tiro · pegue armas e itens nas bancadas')}
@@ -4056,11 +4110,13 @@ const ACC={get(){try{return JSON.parse(localStorage.getItem('ilha_conta')||'null
 function lgTab(t){document.querySelectorAll('#login .lgTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('#login .lgF').forEach(f=>f.classList.toggle('on',f.dataset.f===t));$('lgMsg').textContent='';document.querySelector('#login .lgTabs').style.display=t==='eu'?'none':''}
 function loginOpen(back){const a=ACC.get();$('login').classList.add('on');$('login').classList.toggle('back',!!back&&!!a);
   if(a&&back){lgTab('eu');$('lgMeN').textContent=a.nick;$('lgMeT').textContent=a.tipo==='conta'?'Conta: '+a.email:'Convidado neste aparelho';$('lgOut').textContent=a.tipo==='conta'?'SAIR DA CONTA':'ENTRAR OU CRIAR CONTA';$('lgN4').value=''}else lgTab('criar')}
-function loginDone(a){ACC.set(a);try{const g=GATE.get();if(g&&a.tipo==='conta'&&a.tok)ccRpc('cc_vincular',{p_aparelho:g.disp},a.tok).then(r=>{if(r==='ok'){g.lig=1;GATE.set(g)}})}catch(e){}PROF.name=a.nick;saveProf();$('login').classList.remove('on');try{renderLobby()}catch(e){}try{toastMsg('Olá, '+a.nick+'!')}catch(e){}}
+function loginDone(a){if(!GATE.ok){gatePend(a);return}
+  try{const o=ACC.get();if(a.tipo==='convidado'&&o&&o.tipo==='conta')localStorage.setItem('cc_conta_ant',JSON.stringify(o));else if(a.tipo==='conta')localStorage.removeItem('cc_conta_ant')}catch(e){}if(INI.on)iniClose();
+  ACC.set(a);try{const g=GATE.get();if(g&&a.tipo==='conta'&&a.tok)ccRpc('cc_vincular',{p_aparelho:g.disp},a.tok).then(r=>{if(r==='ok'){g.lig=1;GATE.set(g)}})}catch(e){}PROF.name=a.nick;saveProf();$('login').classList.remove('on');try{renderLobby()}catch(e){}try{toastMsg('Olá, '+a.nick+'!')}catch(e){}}
 const cleanNick=n=>(n||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,14);
 async function sbAuth(path,body,tok){const r=await fetch(NET.cfg.url+'/auth/v1/'+path,{method:tok?'PUT':'POST',headers:{'apikey':NET.cfg.key,'Content-Type':'application/json',...(tok?{'Authorization':'Bearer '+tok}:{})},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||('erro '+r.status));return j}
-const lgErr=e=>{const m=String(e&&e.message||e);$('lgMsg').textContent=/Failed to fetch|NetworkError|Load failed/i.test(m)?'Sem internet. Tente de novo ou jogue como convidado.':/Invalid login/i.test(m)?'E-mail ou senha errados.':/already registered|already exists/i.test(m)?'Esse e-mail já tem conta. Use ENTRAR.':/Email not confirmed/i.test(m)?'Confirme o e-mail que enviamos e depois entre.':/Password should/i.test(m)?'A senha precisa ter 6 letras ou mais.':m};
+const lgErr=e=>{const m=String(e&&e.message||e);$('lgMsg').textContent=/Failed to fetch|NetworkError|Load failed/i.test(m)?'Sem internet. Confira a sua conexão e tente de novo.':/Invalid login/i.test(m)?'E-mail ou senha errados.':/already registered|already exists/i.test(m)?'Esse e-mail já tem conta. Use ENTRAR.':/Email not confirmed/i.test(m)?'Confirme o e-mail que enviamos e depois entre.':/Password should/i.test(m)?'A senha precisa ter 6 letras ou mais.':m};
 $('lgGo1').onclick=async()=>{const e=$('lgE1').value.trim(),p=$('lgP1').value;if(!e||!p){$('lgMsg').textContent='Preencha e-mail e senha.';return}$('lgMsg').textContent='Entrando…';
   try{const j=await sbAuth('token?grant_type=password',{email:e,password:p});const u=j.user||{},nick=cleanNick(u.user_metadata&&u.user_metadata.nick)||e.split('@')[0].slice(0,14);loginDone({tipo:'conta',nick,email:e,tok:j.access_token,ref:j.refresh_token})}catch(err){lgErr(err)}};
 $('lgGo2').onclick=async()=>{const n=cleanNick($('lgN2').value),e=$('lgE2').value.trim(),p=$('lgP2').value;if(n.length<3){$('lgMsg').textContent='O apelido precisa ter 3 letras ou mais.';return}if(!/^\S+@\S+\.\S+$/.test(e)){$('lgMsg').textContent='Digite um e-mail válido.';return}if(p.length<6){$('lgMsg').textContent='A senha precisa ter 6 letras ou mais.';return}
@@ -4069,7 +4125,7 @@ $('lgGo3').onclick=()=>{const n=cleanNick($('lgN3').value)||('Convidado'+((Math.
 $('lgGo4').onclick=async()=>{const a=ACC.get();const n=cleanNick($('lgN4').value);if(n.length<3){$('lgMsg').textContent='O apelido precisa ter 3 letras ou mais.';return}a.nick=n;
   if(a.tipo==='conta'&&a.ref){try{const t=await sbAuth('token?grant_type=refresh_token',{refresh_token:a.ref});a.tok=t.access_token;a.ref=t.refresh_token;await sbAuth('user',{data:{nick:n}},a.tok)}catch(err){}}loginDone(a)};
 $('lgOut').onclick=()=>{try{localStorage.removeItem('ilha_conta')}catch(e){}$('login').classList.remove('back');lgTab('entrar');$('lgSub').textContent='Entre, crie uma conta ou jogue como convidado'};
-$('lgX').onclick=()=>$('login').classList.remove('on');
+$('lgX').onclick=()=>{$('login').classList.remove('on');if(INI.on)iniSaved()};
 document.querySelectorAll('#login .lgTabs button').forEach(b=>b.onclick=()=>lgTab(b.dataset.t));
 // ---------- acesso por chave (validado no servidor) ----------
 const GATE={ok:false,get(){try{return JSON.parse(localStorage.getItem('ilha_acesso')||'null')}catch(e){return null}},set(v){try{localStorage.setItem('ilha_acesso',JSON.stringify(v))}catch(e){}},
@@ -4079,8 +4135,8 @@ async function ccRpc(fn,body,tok){let r;try{r=await fetch(NET.cfg.url+'/rest/v1/
 function gateTab(t){document.querySelectorAll('#gate .gtF').forEach(f=>f.classList.toggle('on',f.dataset.g===t));$('gtMsg').textContent='';
   $('gtSub').textContent=t==='conta'?'Entre com a conta de e-mail que já tem acesso.':t==='cod'?'Cole o código de progresso copiado de um aparelho que já tem acesso.':'Acesso só com chave. Digite a sua chave de acesso.'}
 function gateLock(msg){GATE.ok=false;try{localStorage.removeItem('ilha_acesso')}catch(e){}try{if(running||ARN.match)toLobby()}catch(e){}try{$('login').classList.remove('on')}catch(e){}$('gate').classList.add('on');gateTab('chave');if(msg)$('gtMsg').textContent=msg}
-function gatePass(v){GATE.set(v);GATE.ok=true;$('gate').classList.remove('on');if(!ACC.get())loginOpen(false);else{const a=ACC.get();if(a.nick&&PROF.name!==a.nick){PROF.name=a.nick;saveProf()}}}
-const GT_ERR={invalida:'Chave não existe. Confira os números.',usada:'Essa chave já foi usada em outro aparelho.',bloqueada:'Essa chave foi bloqueada.',bloqueado:'Acesso bloqueado.',nao:'Esta conta não tem acesso ao jogo.',rede:'Sem internet. Na primeira vez precisa de internet para liberar.',semservidor:'O servidor de chaves ainda não foi configurado.',erro:'Não deu certo. Tente de novo.'};
+function gatePass(v){GATE.set(v);GATE.ok=true;$('gate').classList.remove('on');if(INI.pend){const a=INI.pend;INI.pend=null;loginDone(a);return}if(INI.on&&!ACC.get()){if(INI.go){INI.go=false;loginOpen(false)}return}if(INI.on&&INI.go)iniClose();if(!ACC.get())loginOpen(false);else{const a=ACC.get();if(a.nick&&PROF.name!==a.nick){PROF.name=a.nick;saveProf()}}}
+const GT_ERR={invalida:'Chave não existe. Confira os números.',usada:'Essa chave já foi usada em outro aparelho.',bloqueada:'Essa chave foi bloqueada.',bloqueado:'Acesso bloqueado.',nao:'Esta conta não tem acesso ao jogo.',rede:'Sem internet. Confira a sua conexão e tente de novo.',semservidor:'O servidor de chaves ainda não foi configurado.',erro:'Não deu certo. Tente de novo.'};
 $('gtKey').oninput=()=>{let v=$('gtKey').value.replace(/\D/g,'').slice(0,10);$('gtKey').value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v};
 $('gtGo').onclick=async()=>{const k=$('gtKey').value.replace(/\D/g,'');if(k.length!==10){$('gtMsg').textContent='A chave tem 10 números.';return}$('gtMsg').textContent='Conferindo a chave…';
   const d=GATE.disp(),r=await ccRpc('cc_resgatar',{p_chave:k,p_aparelho:d});if(r==='ok'){gatePass({t:'chave',k,disp:d});try{toastMsg('Acesso liberado!')}catch(e){}}else $('gtMsg').textContent=GT_ERR[r]||GT_ERR.erro};
@@ -4097,8 +4153,47 @@ async function gateCheck(){const g=GATE.get();if(!g)return;const a=ACC.get();con
   if(r==='bloqueado')gateLock('O acesso deste aparelho foi bloqueado.');else if(r==='nao')gateLock('Este aparelho não tem acesso. Digite uma chave.');
   else if(r==='ok'&&a&&a.tipo==='conta'&&a.ref&&!g.lig){try{const t=await sbAuth('token?grant_type=refresh_token',{refresh_token:a.ref});a.tok=t.access_token;a.ref=t.refresh_token;ACC.set(a);if(await ccRpc('cc_vincular',{p_aparelho:g.disp},t.access_token)==='ok'){g.lig=1;GATE.set(g)}}catch(e){}}}
 function gateBoot(){let g=GATE.get();if(!g&&ACC.get()){g={t:'antigo',disp:GATE.disp()};GATE.set(g)}
-  if(g){if(!g.disp){g.disp=GATE.disp();GATE.set(g)}gatePass(g);setTimeout(gateCheck,1200);setInterval(()=>{if(!running)gateCheck()},10*60*1000)}else gateLock()}
+  if(g){if(!g.disp){g.disp=GATE.disp();GATE.set(g)}gatePass(g);setTimeout(gateCheck,1200);setInterval(()=>{if(!running)gateCheck()},10*60*1000)}else if(!INI.on)gateLock()}
 gateBoot();
+// ---------- tela de entrada: Entrar com Google / Convidado / Entrar ----------
+NETG.inGame=()=>running;
+const iniMsg=(t,er)=>{const m=$('iniM');m.textContent=t||'';m.classList.toggle('er',!!er)};
+function iniAnt(){try{return JSON.parse(localStorage.getItem('cc_conta_ant')||'null')}catch(e){return null}}
+function iniSaved(){const a=ACC.get();iniMsg(a&&a.nick?(a.tipo==='conta'?'Conta salva: ':'Convidado: ')+a.nick:'');if(a&&a.tipo==='conta'){const u=document.createElement('u');u.textContent='trocar de conta';u.onclick=()=>iniLogin('entrar');$('iniM').append(u)}}
+function iniLogin(t){loginOpen(false);lgTab(t);const c=$('login').classList;c.toggle('ini1',t!=='conv');c.toggle('ini2',t==='conv');$('lgSub').textContent=t==='conv'?'Escolha o seu apelido e jogue':'Entre com a sua conta'}
+function iniClose(){if(!INI.on)return;INI.on=false;INI.go=false;INI.pend=null;const e=$('ini');e.classList.add('sai');document.body.classList.remove('ini');$('login').classList.remove('ini1','ini2');iniSnd.stop();setTimeout(()=>{e.classList.remove('on');const v=$('iniV');try{v.pause();v.removeAttribute('src');v.load()}catch(_){}},480);try{renderLobby()}catch(_){}}
+function iniEnter(){INI.go=true;if(GATE.ok){const a=ACC.get();iniClose();if(a)try{toastMsg('Olá, '+a.nick+'!')}catch(e){}}else{gateTab('chave');$('gate').classList.add('on')}}
+// entrou na conta num aparelho ainda sem acesso: se a conta já tem acesso libera; se não, pede a chave uma vez
+async function gatePend(a){INI.pend=a;INI.go=true;$('login').classList.remove('on');if(a.tok){iniMsg('Conferindo o acesso…');const d=GATE.disp(),q=await ccRpc('cc_conta',{p_aparelho:d},a.tok);iniMsg('');if(INI.pend!==a)return;if(q==='ok'){gatePass({t:'conta',disp:d});return}}
+  gateTab('chave');$('gtSub').textContent='Olá, '+a.nick+'! Falta só a chave de acesso (uma vez neste aparelho).';$('gate').classList.add('on')}
+$('gtVol').onclick=()=>{INI.pend=null;INI.go=false;$('gate').classList.remove('on');iniSaved()};
+INI.pick=async k=>{if(INI.busy||!INI.on)return;INI.busy=true;iniSnd.ok();try{if(!await NETG.ping()){NETG.show();return}const a=ACC.get();
+    if(k==='google'){if(a&&a.tipo==='conta'&&a.prov==='google')iniEnter();else await gooGo()}
+    else if(k==='conta'){const o=iniAnt();if(a&&a.tipo==='conta')iniEnter();else if(o&&GATE.ok){ACC.set(o);try{localStorage.removeItem('cc_conta_ant')}catch(e){}PROF.name=o.nick;saveProf();iniEnter()}else iniLogin('entrar')}
+    else if(a&&a.tipo==='convidado')iniEnter();else iniLogin('conv')}finally{INI.busy=false}};
+// ---- Google (OAuth com PKCE pelo Supabase). No app abre o navegador do celular e volta pelo link do próprio app ----
+const GOO_APP='com.brunomonstro346.cyberchase://login',b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function gooGo(){iniMsg('Abrindo o Google…');let on=null;try{const q=await fetch(NET.cfg.url+'/auth/v1/settings',{headers:{apikey:NET.cfg.key},cache:'no-store'});on=!!(await q.json()).external.google}catch(e){}
+  if(on===null){iniMsg('O servidor não respondeu. Tente de novo.',1);return}if(!on){iniMsg('O login com Google ainda não foi ligado no servidor. Use Convidado ou Entrar.',1);return}
+  try{const v=b64u(crypto.getRandomValues(new Uint8Array(48))),c=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));localStorage.setItem('cc_pkce',JSON.stringify({v,t:Date.now()}));
+    const back=window.Capacitor?GOO_APP:location.origin+location.pathname;location.href=NET.cfg.url+'/auth/v1/authorize?provider=google&prompt=select_account&code_challenge_method=s256&code_challenge='+c+'&redirect_to='+encodeURIComponent(back);iniMsg('Escolha a sua conta do Google no navegador.')}catch(e){iniMsg('Não deu para abrir o Google neste navegador.',1)}}
+window.__ccVolta=url=>{if(window.__ccUlt===url)return true;window.__ccUlt=url;gooBack(url);return true};
+async function gooBack(url){let q;try{const i=url.indexOf('?');q=new URLSearchParams(i<0?'':url.slice(i+1).split('#')[0])}catch(e){return}const code=q.get('code');let pk=null;try{pk=JSON.parse(localStorage.getItem('cc_pkce')||'null');localStorage.removeItem('cc_pkce')}catch(e){}
+  if(!code){iniMsg(q.get('error')?'O login com Google foi cancelado.':'',1);return}if(!pk||Date.now()-pk.t>15*60000){iniMsg('O login com Google expirou. Toque de novo em Entrar com Google.',1);return}
+  iniMsg('Entrando com o Google…');try{const j=await sbAuth('token?grant_type=pkce',{auth_code:code,code_verifier:pk.v}),u=j.user||{},m=u.user_metadata||{},o=ACC.get();
+    let nick=cleanNick(m.nick);if(!nick){nick=o&&o.nick&&!/^Convidado\d*$/.test(o.nick)?o.nick:cleanNick(String(m.full_name||m.name||(u.email||'').split('@')[0]).split(' ')[0])||'Jogador';sbAuth('user',{data:{nick}},j.access_token).catch(()=>{})}
+    iniMsg('');loginDone({tipo:'conta',prov:'google',nick,email:u.email||'',tok:j.access_token,ref:j.refresh_token})}catch(e){iniMsg('Não deu certo entrar com o Google. Tente de novo.',1)}}
+// ---- som da tela de entrada: abertura + trilha em laço (o navegador só libera som depois do primeiro toque; no app toca sozinho) ----
+const iniSnd={b:{},g:null,st:0,async load(){if(this.ld||!ac)return;this.ld=1;for(const n of['menu_abre','menu_ok','menu'])try{const q=await fetch('sfx/'+n+'.mp3');if(!q.ok)continue;const x=await q.arrayBuffer();this.b[n]=await new Promise((ok,no)=>ac.decodeAudioData(x,ok,no));this.play()}catch(e){}},
+  one(n,v,at=0){const b=this.b[n];if(!b||!ac||ac.state!=='running')return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g);g.connect(master);s.start(ac.currentTime+at);return true},
+  play(){if(!INI.on||!ac||ac.state!=='running')return;if(!this.op&&this.b.menu_abre){this.op=ac.currentTime;this.one('menu_abre',.6)}
+    if(!this.g&&this.b.menu){const s=ac.createBufferSource(),g=ac.createGain(),t0=Math.max(ac.currentTime,(this.op||0)+.95);s.buffer=this.b.menu;s.loop=true;s.loopStart=.5;s.loopEnd=16.5;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.5,t0+1.2);s.connect(g);g.connect(master);s.start(t0,.5);this.g=g;this.s=s}},
+  ok(){this.wake();this.one('menu_ok',.55)},
+  wake(){try{initAudio();if(ac&&ac.state!=='running'){const p=ac.resume();if(p&&p.then)p.then(()=>this.play()).catch(()=>{})}this.load();this.play()}catch(e){}},
+  stop(){const g=this.g,s=this.s;if(g&&ac){const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.9);setTimeout(()=>{try{s.stop()}catch(e){}},1100)}this.g=this.s=null;this.b={}}};
+if(INI.on){iniSaved();for(const ev of['pointerdown','touchend'])$('ini').addEventListener(ev,()=>iniSnd.wake());if(window.Capacitor)setTimeout(()=>iniSnd.wake(),60);
+  {const q=location.search;if(/[?&](code|error)=/.test(q)&&!window.Capacitor){try{history.replaceState(null,'',location.pathname)}catch(e){}iniMsg('Entrando com o Google…');setTimeout(()=>window.__ccVolta(q),0)}}
+  if(INI.first)setTimeout(()=>INI.pick(INI.first),50)}
 
 // junta as peças de objetos que giram juntos (moinhos, engrenagens, bombas, naves) numa malha só: bem menos chamadas de desenho
 function mergeLocal(g,ex){if(!g||g.userData.merged)return 0;g.userData.merged=1;g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),groups=new Map(),kill=[];
@@ -5039,10 +5134,10 @@ function renderLobby(){$('lbName').textContent=PROF.name;$('lbLv').textContent='
     P_.querySelector('.pc b').textContent=CH.n+' · '+CH.r;P_.querySelector('.pc small').textContent=CH.d;
     for(const k in CHARS){const C=CHARS[k],c=document.createElement('button');c.className='mc'+(k===CHAR?' on':'');c.style.setProperty('--c',C.c);c.innerHTML='<i><svg viewBox="0 0 24 24">'+({vita:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',tork:'<path d="M12 2l8 3v6c0 5.5-3.4 9.4-8 11-4.6-1.6-8-5.5-8-11V5z"/>',kai:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/>'}[k]||'<path d="M12 2l3 6 6 1-4.5 4 1 6.5L12 16l-5.5 3.5 1-6.5L3 9l6-1z"/>')+'</svg></i><div><b></b><small></small></div>'+(k===CHAR?'<em>EM USO</em>':'');
       c.querySelector('b').textContent=C.n+' · '+C.r;c.querySelector('small').textContent=k==='tork'?'Passiva: 15% menos dano e recarrega escudo · Tática: Muralha de Energia · Suprema: Cúpula Bastião':k==='kai'?'Passiva: vê pegadas e marca quem acerta · Tática: Pulso de Varredura · Suprema: Olho do Caçador':k==='vita'?'Passiva: regenera vida fora de combate · Tática: Drone Médico cura a área · Suprema: Pulso Vital cura todos e dá escudo':'Passiva: abate recarrega o jetpack · Tática: Evasiva Rápida · Suprema: Sobrecarga do jetpack';
-      c.onclick=()=>{if(k===CHAR)return;try{localStorage.setItem('ilhaChar',k)}catch(e){}$('lbMsg').textContent='Trocando de personagem…';setTimeout(()=>location.reload(),150)};P_.append(c)}
+      c.onclick=()=>{if(k===CHAR)return;try{localStorage.setItem('ilhaChar',k);sessionStorage.setItem('cc_semini','1')}catch(e){}$('lbMsg').textContent='Trocando de personagem…';setTimeout(()=>location.reload(),150)};P_.append(c)}
     if(CHAR==='ash'){P_.insertAdjacentHTML('beforeend','<div class="hd">VISUAL DA ASH</div>');
     for(const k in SKINS){const S_=SKINS[k],c=document.createElement('button');c.className='mc'+(k===SKIN?' on':'');c.style.setProperty('--c',k==='ember'?'#ff7a1a':'#d01030');c.innerHTML='<i><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.5"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z"/></svg></i><div><b></b><small></small></div>'+(k===SKIN?'<em>EM USO</em>':'');c.querySelector('b').textContent=S_.n;c.querySelector('small').textContent=S_.d;
-      c.onclick=()=>{if(k===SKIN)return;try{localStorage.setItem('ilhaSkin',k)}catch(e){}$('lbMsg').textContent='Trocando o visual…';setTimeout(()=>location.reload(),150)};P_.append(c)}
+      c.onclick=()=>{if(k===SKIN)return;try{localStorage.setItem('ilhaSkin',k);sessionStorage.setItem('cc_semini','1')}catch(e){}$('lbMsg').textContent='Trocando o visual…';setTimeout(()=>location.reload(),150)};P_.append(c)}
     }{const n=document.createElement('small');n.className='nt';n.textContent='Os bots e os outros jogadores aparecem com a mesma personagem e visual.';P_.append(n)}P_.insertAdjacentHTML('beforeend','');
     const st=P_.querySelectorAll('.st b');st[0].textContent=PROF.matches;st[1].textContent=PROF.wins;st[2].textContent=PROF.kills;if(LOBBY.av)$('lbAv2').src=LOBBY.av}
   else if(LOBBY.panel==='inv'){P_.className='pers';P_.innerHTML='<button class="back">‹ MODOS</button><div class="hd">EQUIPAMENTOS · JETPACK</div>';
@@ -5289,7 +5384,7 @@ let _drL=0,_drA=0,_drN=0,_drOk=0,_drHold=0,_drUp=0,_drBad=0,_drP=null,_drNo=0;
 function drTick(t){const iv=t-_drL;_drL=t;if(S.dynres===false){if(DR.v!==1){DR.v=1;if(!upsOn()&&!BLOOM.on){renderer.setPixelRatio(prNow());renderer.setSize(innerWidth,innerHeight)}}return}if(iv<=0||iv>250)return;_drA+=iv;_drN++;if(_drA<400)return;const f=_drN*1000/_drA;_drA=0;_drN=0;const T=fpsTarget(),lw=effKey()==='baixo',lo=lw?.62:.55;
   if(!upsOn()&&!BLOOM.on){if(f<T*.8&&t>_drHold&&DR.v>.81){DR.v=Math.max(.8,DR.v-.1);_drHold=t+5000;renderer.setPixelRatio(prNow());renderer.setSize(innerWidth,innerHeight)}return}
   if(f<T*.93){_drOk=0;_drBad++;/* se diminuir não ajudou, o limite é o processador: devolve a nitidez */if(_drP&&++_drP.n>=4){if(f<_drP.f*1.04){DR.v=Math.max(lo,_drP.v);_drNo=t+12000;_drP=null}else _drP={v:DR.v,f,n:0}}if(t<_drNo)return;if(!_drP)_drP={v:DR.v,f,n:0};if(t-_drUp<2500)_drHold=t+25000;if(_drBad>1||f<T*.8)DR.v=Math.max(lo,DR.v*Math.max(.86,Math.sqrt(f/T)))}else{_drBad=0;_drP=null;if(f>T*.965&&DR.v<1){if(++_drOk>=6&&t>_drHold){_drOk=0;_drUp=t;DR.v=Math.min(1,DR.v+.04)}}else _drOk=0}}
-function loop(t){requestAnimationFrame(loop);HZ.tick(t);{const c=BENCH.on?0:(+S.fpsCap||(WEAK?fpsTarget():0));if(c&&t-lastR<1000/c-2.5)return}lastR=t;const _c0=performance.now();const dt=Math.min(.05,(t-last)/1000);last=t;now=t;
+function loop(t){requestAnimationFrame(loop);if(NETG.off||INI.on&&t-lastR<200)return;HZ.tick(t);{const c=BENCH.on?0:(+S.fpsCap||(WEAK?fpsTarget():0));if(c&&t-lastR<1000/c-2.5)return}lastR=t;const _c0=performance.now();const dt=Math.min(.05,(t-last)/1000);last=t;now=t;
   seaMat.uniforms.t.value=t/1000;for(const c of clouds){c.position.x+=dt*2;if(c.position.x>760)c.position.x=-760}
   // gráficos automáticos o jogo todo: se o FPS cai, baixa sombras/distância/resolução na hora; se sobra folga por um tempo, sobe de novo
   if(running&&!REC&&!BENCH.on&&S.preset==='auto'&&!DROP.mode){AQ.acc+=dt;AQ.n++;if(AQ.acc>4){const f=AQ.n/AQ.acc,o=['baixo','medio','alto','ultra'],cap=fpsTarget();let i=o.indexOf(effQ);AQ.acc=0;AQ.n=0;

@@ -15,6 +15,15 @@ perms = ['android.permission.RECORD_AUDIO', 'android.permission.MODIFY_AUDIO_SET
 for p in perms:
     if p not in s:
         s = s.replace('</manifest>', '    <uses-permission android:name="%s" />\n</manifest>' % p)
+# volta do login com Google: o navegador abre com.brunomonstro346.cyberchase://login e o Android devolve para o jogo
+if 'android:host="login"' not in s:
+    s = s.replace('</activity>', '''    <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.brunomonstro346.cyberchase" android:host="login" />
+            </intent-filter>
+        </activity>''', 1)
 open(mf, 'w').write(s)
 
 # tela cheia também no tema (antes do jogo abrir) e usando a área do entalhe da câmera
