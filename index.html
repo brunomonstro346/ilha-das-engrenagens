@@ -439,7 +439,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 177</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 178</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3449,6 +3449,11 @@ function dropHud(){ldrHud();const alt=Math.max(0,P.y-H(P.x,P.z));$('dAlt').textC
 
 // ================= PASSO =================
 const turnTo=(a,b,k)=>a+(((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI)*Math.min(1,k);
+// o corpo acompanha o analógico até 90° para cada lado; para trás anda de costas (nunca fica de frente para a câmera)
+const wrapA=a=>((a+PI)%(2*PI)+2*PI)%(2*PI)-PI,BODY_MAX=PI/2;
+function bodyTurn(mv,k){let t=0;if(mv!=null){const d=wrapA(mv-camYaw),a=Math.abs(d);if(a>(P.bk?1.7:1.92))P.bk=true;else P.bk=false;t=P.bk?clamp(wrapA(d+PI),-.6,.6):clamp(d,-BODY_MAX,BODY_MAX)}else P.bk=false;
+  // gira sempre passando pelas costas, contado a partir da câmera
+  let f=wrapA(P.face-camYaw);if(P.btIn&&now-(P.btT||0)<120)f=clamp(f,-BODY_MAX,BODY_MAX);f+=(t-f)*Math.min(1,k);P.btT=now;P.btIn=Math.abs(f)<=BODY_MAX+.01;P.face=camYaw+f}
 function moveDir(){const {ix,iy,mag}=input();if(mag>.08){const f=camFwd(),r=camRight(),dx=r.x*ix+f.x*iy,dz=r.z*ix+f.z*iy,l=Math.hypot(dx,dz)||1;return {x:dx/l,z:dz/l}}
   const sp=Math.hypot(P.vx,P.vz);if(sp>1)return {x:P.vx/sp,z:P.vz/sp};return {x:Math.sin(P.face),z:Math.cos(P.face)}}
 function climbCheck(dx,dz){const feet=P.y;let best=-1e9,wallD=-1;
@@ -3740,10 +3745,10 @@ function step(dt){try{padTick(dt)}catch(e){}landTick(dt);
       if(CHAR==='kai'&&KAI.eye>0)spd*=1.15;const acc=(spd>0?38:30)*dt;P.vx+=clamp(wx*spd-P.vx,-acc,acc);P.vz+=clamp(wz*spd-P.vz,-acc,acc);
       const crM=P.crouch&&mag>.08&&!aiming&&P.aimT<=0&&!firing;
       if(aiming||P.aimT>0||firing)P.face=turnTo(P.face,camYaw,dt*14);
-      else if(P.crouch&&!P.car&&!P.swim||S.moveStyle!=='livre')P.face=mag>.08&&!RV.b?turnTo(P.face,Math.atan2(wx,wz),dt*11):turnTo(P.face,camYaw,dt*7);
+      else if(P.crouch&&!P.car&&!P.swim||S.moveStyle!=='livre'){if(P.down||P.swim)P.face=mag>.08&&!RV.b?turnTo(P.face,Math.atan2(wx,wz),dt*11):turnTo(P.face,camYaw,dt*7);else bodyTurn(mag>.08&&!RV.b?Math.atan2(wx,wz):null,mag>.08?dt*11:dt*7)}
       else if(mag>.08){const mv=Math.atan2(wx,wz),rb=((mv-camYaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;if(Math.abs(rb)>1.95)P.face=turnTo(P.face,camYaw,dt*14);else{P.face=turnTo(P.face,mv,dt*12);camFollow(mv,dt)}}
     }else if(mag>.08&&!(JET.up>0)){const jo=false,jl=(P.jetIdle||9)<1.4,sp0=Math.max(Math.hypot(P.vx,P.vz)-(Math.hypot(P.vx,P.vz)>12?4*dt:0),jo?12:jl?7:3);P.vx+=wx*(jo?34:jl?16:7)*dt;P.vz+=wz*(jo?34:jl?16:7)*dt;const sp1=Math.hypot(P.vx,P.vz);if(sp1>sp0){P.vx*=sp0/sp1;P.vz*=sp0/sp1}
-      if(aiming||P.aimT>0||firing||S.moveStyle!=='livre'&&(P.jetAir||JET.burst>0))P.face=turnTo(P.face,camYaw,dt*10);else if(S.moveStyle!=='livre'){if(mag>.08)P.face=turnTo(P.face,Math.atan2(wx,wz),dt*7)}else{const mv=Math.atan2(P.vx,P.vz),rb=((mv-camYaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;if(Math.abs(rb)>1.95)P.face=turnTo(P.face,camYaw,dt*10);else{P.face=turnTo(P.face,mv,dt*6);camFollow(mv,dt)}}}
+      if(S.moveStyle!=='livre'&&(P.jetAir||JET.burst>0)&&!aiming&&!firing&&!(P.aimT>0))bodyTurn(null,dt*10);else if(aiming||P.aimT>0||firing)P.face=turnTo(P.face,camYaw,dt*10);else if(S.moveStyle!=='livre'){if(mag>.08)bodyTurn(Math.atan2(wx,wz),dt*7)}else{const mv=Math.atan2(P.vx,P.vz),rb=((mv-camYaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;if(Math.abs(rb)>1.95)P.face=turnTo(P.face,camYaw,dt*10);else{P.face=turnTo(P.face,mv,dt*6);camFollow(mv,dt)}}}else if(S.moveStyle!=='livre'&&!P.ground&&!P.climb&&!P.swim&&!P.down&&!P.car){const f=wrapA(P.face-camYaw);if(Math.abs(f)>BODY_MAX)P.face=camYaw+clamp(f,-Math.max(BODY_MAX,Math.abs(f)-dt*9),Math.max(BODY_MAX,Math.abs(f)-dt*9))}
     if(P.slideCd>0)P.slideCd-=dt;
     {const rs=roofSurf(P.x,P.z);if(rs>P.y&&rs-P.y<.6&&inRoof(P.x,P.y+.15,P.z,0)){P.y=rs;if(P.vy<0)P.vy=0}}
     if(AB.dash>0){P.vx=AB.dx*19;P.vz=AB.dz*19}
