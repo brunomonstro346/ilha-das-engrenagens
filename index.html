@@ -203,6 +203,40 @@ try{if(sessionStorage.getItem('cc_semini')){sessionStorage.removeItem('cc_semini
   d.getElementById('srGo').onclick=function(){N.retry(true)};
 })();
 </script>
+<style>
+#ccAt{position:fixed;inset:0;z-index:96;display:none;place-items:center;overflow:auto;padding:10px;background:linear-gradient(#0a0524c8,#0a0524c8),#2a0f4a url(menu/entrada.webp) left center/cover no-repeat;font-family:Roboto,system-ui,sans-serif;color:#fff}#ccAt.on{display:grid}
+#ccAt>div{width:min(500px,94vw);max-height:calc(100vh - 20px);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;background:#0b0a1eee;border:1px solid #2fd8ffaa;border-radius:14px;box-shadow:0 0 26px #2fd8ff55;padding:18px 22px}
+#ccAt h2{margin:0;font-size:21px;font-weight:800;color:#5fe3ff}#ccAt .v{font-size:14px;opacity:.85}#ccAt ul{margin:0;padding:0 4px 0 18px;overflow:auto;flex:0 1 auto;min-height:44px;font-size:15px;line-height:1.4}#ccAt li{margin:3px 0}
+#ccAt button{border:0;border-radius:10px;padding:13px;font:800 16px Roboto,system-ui,sans-serif;color:#04121f;background:#2fd8ff;flex:none}#ccAt button.g{background:none;border:1px solid #fff5;color:#fff;font-size:14px;padding:9px}
+#ccAt .b{height:12px;border-radius:6px;background:#ffffff22;overflow:hidden;flex:none}#ccAt .b i{display:block;height:100%;width:0;background:#2fd8ff;border-radius:6px;transition:width .15s linear}#ccAt small{font-size:13px;opacity:.85;flex:none}#ccAt [hidden]{display:none}
+</style>
+<div id="ccAt" role="dialog" aria-labelledby="ccAtT"><div><h2 id="ccAtT"></h2><div class="v" id="ccAtV"></div><ul id="ccAtN"></ul><div class="b" id="ccAtB" hidden><i></i></div><small id="ccAtM"></small><button id="ccAtGo"></button><button class="g" id="ccAtW" hidden>BAIXAR O APK PELO NAVEGADOR</button></div></div>
+<script>
+// atualização automática (só dentro do APK): confere ao abrir; tendo versão nova, só joga depois de atualizar
+(function(){var A=window.CCAtual,d=document;if(!A||!A.conferir)return;
+  var $=function(i){return d.getElementById(i)},st='',nova=null,falhas=0,ult=0,mb=function(b){return b<1e5?'menos de 0,1 MB':(b/1e6).toFixed(1).replace('.',',')+' MB'};
+  var U=window.CCUP={get st(){return st},get nova(){return nova}};
+  function confere(){if(st&&st!=='ok'&&st!=='semresp')return;st='conf';ult=Date.now();try{A.conferir()}catch(e){st='semresp'}}
+  function mostra(){if(!nova||NETG.inGame())return;var e=$('bootErr');$('ccAt').style.zIndex=e&&getComputedStyle(e).display!=='none'?100:96;$('ccAt').classList.add('on')}
+  function tela(){var n=$('ccAtN');$('ccAtT').textContent=nova.apk?'NOVO APLICATIVO DISPONÍVEL':'ATUALIZAÇÃO DISPONÍVEL';$('ccAtV').textContent='Versão '+nova.de+' → Versão '+nova.ver;n.textContent='';
+    (nova.notas.length?nova.notas:['Melhorias e correções']).forEach(function(t){var l=d.createElement('li');l.textContent=t;n.appendChild(l)});
+    $('ccAtB').hidden=true;$('ccAtGo').hidden=false;$('ccAtW').hidden=true;$('ccAtGo').textContent=nova.apk?'BAIXAR O APK NOVO':'ATUALIZAR AGORA';
+    $('ccAtM').textContent=nova.apk?'Instale por cima do atual. Seu progresso continua salvo.':'Baixa '+mb(nova.bytes)+'. Precisa atualizar para jogar.'}
+  function barra(f,n){var p=n?Math.min(100,f/n*100):100;$('ccAtB').firstChild.style.width=p+'%';$('ccAtM').textContent='Baixando… '+Math.floor(p)+'% de '+mb(n)+'. Não feche o jogo.'}
+  function baixa(){st='baixa';$('ccAtGo').hidden=true;$('ccAtW').hidden=true;$('ccAtB').hidden=false;barra(0,nova.bytes);A.baixar()}
+  window.__ccAtual=function(o){
+    if(o.t==='ok'){st='ok'}
+    else if(o.t==='nova'){st='nova';nova=o;tela();mostra()}
+    else if(o.t==='anda'){if(st==='baixa')barra(o.f,o.n)}
+    else if(o.t==='fim'){st='fim';$('ccAtB').firstChild.style.width='100%';$('ccAtM').textContent='Pronto! Abrindo a versão '+o.ver+'…';setTimeout(function(){A.aplicar()},700)}
+    else if(o.t==='erro'){if(st==='baixa'){falhas++;st='nova';$('ccAtGo').hidden=false;$('ccAtGo').textContent='CONTINUAR';$('ccAtW').hidden=falhas<2;$('ccAtM').textContent=/espaço/.test(o.m)?'Falta espaço no celular. Libere um pouco e toque em Continuar.':'O download parou. Confira a internet e toque em Continuar: ele segue de onde parou.'}else st='semresp'}};
+  $('ccAtGo').onclick=function(){if(st!=='nova')return;if(nova.apk)A.abrirApk();else baixa()};$('ccAtW').onclick=function(){A.abrirApk()};
+  confere();
+  setInterval(function(){if(nova){mostra();return}if(d.hidden||NETG.inGame())return;var e=Date.now()-ult;if(e>(st==='semresp'?20000:st==='conf'?60000:600000)){if(st==='conf')st='semresp';confere()}},3000);
+  // o jogo abriu inteiro: esta versão está boa (sem isso, o app volta sozinho para a versão do APK)
+  var t=setInterval(function(){if(window.__boot&&window.__boot.ok){clearInterval(t);setTimeout(function(){A.pronto()},2500)}},1000);
+})();
+</script>
 
 <style>
 .hud{position:fixed;pointer-events:none;z-index:2;text-shadow:0 1px 3px #000d}
@@ -502,7 +536,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 190</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 191</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
