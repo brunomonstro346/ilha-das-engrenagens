@@ -536,7 +536,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 191</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 192</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2596,10 +2596,10 @@ function updEmber(dt){
   h.position.set(P.x,P.y,P.z);h.rotation.set(0,P.face,0,'YXZ');
   {const f=P.face,vf=P.vx*Math.sin(f)+P.vz*Math.cos(f),vs=P.vx*Math.cos(f)-P.vz*Math.sin(f),air=(P.ground||P.climb||P.car||P.swim||DROP.mode)?0:1,jb=JET.burst>0?1:0,up=JET.up>0?1:0;
     jetW(dt,air,jb||up);const jB=EMB.jB||0,arm=EMB.free?1:(aiming||firing||P.aimT>0)?.6:.95; // jato ligado: o corpo deita NA DIREÇÃO do voo; quadril e pernas viram para lá
-    const hs=Math.hypot(vf,vs),rel=hs>1?Math.atan2(vs,vf):0,bk=Math.abs(rel)>2,rl2=bk?rel-Math.sign(rel)*PI:rel,L=arm*clamp(Math.atan2(hs,Math.max(P.vy,0)+6)*.92,0,.84)*(1-.25*Math.abs(Math.sin(rel)))*(VJ.ok?.34:1);
-    if(jb||up)EMB.jr=rl2;const yT=(jb||up)&&air?clamp(rl2,-1.15,1.15)*(VJ.ok?.22:1):0;EMB.jy=(EMB.jy||0)+(yT-(EMB.jy||0))*Math.min(1,dt*(yT?24:9));if(Math.abs(EMB.jy)<.002)EMB.jy=0;const rm=rl2-EMB.jy;
-    const tp=air*clamp(vf*.013*(1+.4*jb)+up*.035,-.18,.24)*(1-jB)+jB*(bk?-.42*L*Math.cos(rm):L*Math.cos(rm)),tr=air*clamp(-vs*.015*(1+.4*jb),-.2,.2)*(1-jB)*(EMB.jA>.02?.3:1)-jB*L*.55*Math.sin(rm);EMB.kick=Math.max(0,(EMB.kick||0)-dt*2.2);
-    const kS=70+(VJ.ok?180:830)*jB,kD=15+(VJ.ok?15:38)*jB;EMB.lpv=(EMB.lpv||0)+((tp-(EMB.lp||0))*kS-(EMB.lpv||0)*kD)*dt;EMB.lp=(EMB.lp||0)+EMB.lpv*dt;EMB.lrv=(EMB.lrv||0)+((tr-(EMB.lr||0))*kS-(EMB.lrv||0)*kD)*dt;EMB.lr=(EMB.lr||0)+EMB.lrv*dt;
+    const hs=Math.hypot(vf,vs),rel=hs>1?Math.atan2(vs,vf):0,bk=Math.abs(rel)>2,rl2=bk?rel-Math.sign(rel)*PI:rel,L=arm*clamp(Math.atan2(hs,Math.max(P.vy,0)+6)*.92,0,.84)*(.6+.22*Math.abs(Math.sin(rel)));const sdw=Math.abs(VJ.sd);
+    if(jb||up)EMB.jr=rl2;const yT=(jb||up)&&air?clamp(rl2,-1.15,1.15)*.22*(1-sdw)-Math.sign(VJ.sd)*sdw*.62*(arm>.9?1:.6):0;EMB.jy=(EMB.jy||0)+(yT-(EMB.jy||0))*Math.min(1,dt*(yT?24:9));if(Math.abs(EMB.jy)<.002)EMB.jy=0;const rm=rl2-EMB.jy;
+    const tp=air*clamp(vf*.013*(1+.4*jb)+up*.035,-.18,.24)*(1-jB)+jB*(bk?-.42*L*Math.cos(rm):L*Math.cos(rm))*(1-.35*sdw),tr=air*clamp(-vs*.015*(1+.4*jb),-.2,.2)*(1-jB)*(EMB.jA>.02?.3:1)-jB*L*(.45+.2*sdw)*Math.sin(rm);EMB.kick=Math.max(0,(EMB.kick||0)-dt*2.2);
+    const kS=70+190*jB,kD=15+14*jB;EMB.lpv=(EMB.lpv||0)+((tp-(EMB.lp||0))*kS-(EMB.lpv||0)*kD)*dt;EMB.lp=(EMB.lp||0)+EMB.lpv*dt;EMB.lrv=(EMB.lrv||0)+((tr-(EMB.lr||0))*kS-(EMB.lrv||0)*kD)*dt;EMB.lr=(EMB.lr||0)+EMB.lrv*dt;
     if(Math.abs(EMB.lp)+Math.abs(EMB.lr)+Math.abs(EMB.jy)>.002){h.rotation.set(EMB.lp,f+EMB.jy,EMB.lr,'YXZ');const hk=.95,o=new V3(0,hk,0).applyEuler(h.rotation);h.position.x+=-o.x;h.position.y+=hk-o.y;h.position.z+=-o.z}}
   h.updateMatrixWorld(true);
   for(const [bn,q] of EMB.saved)bn.quaternion.copy(q);EMB.saved.clear();if(EMB.gunL){gun.position.copy(EMB.gunL.p);gun.quaternion.copy(EMB.gunL.q)}
@@ -2677,7 +2677,7 @@ function updEmber(dt){
   feetGround(dt,cw);
   if(aw>.01&&!DROP.mode&&cw<.5&&EMB.free){const jt=JET.up>0,vy=clamp(P.vy/8,-1,1),o=jt?.5:.34,lift=jt?.05:clamp(-vy*.25,-.15,.2),br=Math.sin(now*.003)*.02;
     for(const [sd,sg] of [['Left',1],['Right',-1]]){aimBone(b[sd+'Arm'],b[sd+'ForeArm'],[o*sg,-.85+lift,jt?-.12:.06+br*sg],aw);aimBone(b[sd+'ForeArm'],b[sd+'Hand'],[(o*.55)*sg,-.55+lift,.45],aw)}h.updateMatrixWorld(true)}
-  if(VJ.ok)jetAnim(dt,cw);else jetPose(dt,cw);
+  jetAnim(dt,cw);
   landPose(dt);downPose(dt);
   EMB.spr=(EMB.spr||0)+(((P.ground&&P.speed>4.6)?1:0)-(EMB.spr||0))*Math.min(1,dt*6);
   if(healT>0&&!DROP.mode&&!P.dead&&EMOTE.w<.5){holdGun(dt,cw);healPose(dt)}else{if(!DROP.mode&&EMOTE.w<.5)holdGun(dt,cw);if(healT<=0)healHideProps()}if(EMOTE.t>0||EMOTE.w>0)emotePin();
@@ -3281,7 +3281,7 @@ function jetEm(t,x,y,z){const S_=jpStyle(),F=S_.f,q=emit(S_.stars?(t==='jetw'?'s
 function jpStyle(){const i=(PROF&&PROF.jp)|0;return JPS[i]||JPS[0]}
 function jetPress(){if(P.down||!running||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead)return;const bj=$('bJet');bj.classList.add('down');setTimeout(()=>bj.classList.remove('down'),160);
   if(P.fuel<JET_C-.5){sfx(160,.08,.15);toastMsg('Jetpack sem carga');return}
-  if(P.crouch)setCrouch(false);if(P.ground){P.ground=false;P.y+=.05}P.vy=Math.max(P.vy,0)*.35+JET_UP;{const i=input();let dx=Math.sin(P.face),dz=Math.cos(P.face);if(i.mag>.2){const f=camFwd(),r=camRight();dx=r.x*i.ix+f.x*i.iy;dz=r.z*i.ix+f.z*i.iy;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}JET.fx=dx*JET_FWD;JET.fz=dz*JET_FWD;P.vx=JET.fx;P.vz=JET.fz}P.fuel=Math.max(0,P.fuel-JET_C);JET.up=.5;JET.dsh=0;JET.burst=.45;P.jetIdle=0;EMB.kick=1;EMB.jT=0;EMB.jOn=true;
+  if(P.crouch)setCrouch(false);if(P.ground){P.ground=false;P.y+=.05}P.vy=Math.max(P.vy,0)*.35+JET_UP;{const i=input();let dx=Math.sin(P.face),dz=Math.cos(P.face);if(i.mag>.2){const f=camFwd(),r=camRight();dx=r.x*i.ix+f.x*i.iy;dz=r.z*i.ix+f.z*i.iy;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}JET.fx=dx*JET_FWD;JET.fz=dz*JET_FWD;P.vx=JET.fx;P.vz=JET.fz}P.fuel=Math.max(0,P.fuel-JET_C);JET.up=.5;JET.dsh=0;JET.fq=1;JET.burst=.45;P.jetIdle=0;EMB.kick=1;EMB.jT=0;EMB.jOn=true;
   if(!SND.buf.jet)sfx(900,.18,.22);for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<10;i++)jetEm('jet',_v1.x,_v1.y,_v1.z)}}
 // ================= HABILIDADES DA ASH =================
 // Passiva  Carga Instantânea: abate recarrega todo o jetpack.
@@ -3458,60 +3458,40 @@ function finUpd(dt){if(!EMB.fin||!EMB.fin.length)return;const hold=!!curW()&&(EM
   for(const f of EMB.fin){f.b.quaternion.copy(f.relax).slerp(f.fist,EMB.finW)}}
 // ---------- movimento com o jetpack (vídeo de referência) ----------
 // jI ignição: braços abrem no tranco · jB jato ligado: corpo esticado, pernas juntas para trás · jS subindo alto: corpo reto · jG planando: braço direito aberto e joelho alto
-function jetW(dt,air,on){if(!air||P.slide>0)EMB.jOn=false;EMB.jT=(EMB.jT??9)+dt;const t=EMB.jT,J=EMB.jOn&&air,k=(n,v,r)=>{EMB[n]=(EMB[n]||0)+(v-(EMB[n]||0))*Math.min(1,dt*r);if(EMB[n]<.002)EMB[n]=0},fly=J&&on&&(t>.05||!EMB.free||EMB.jB>.3);
+function jetW(dt,air,on){if(!air||P.slide>0)EMB.jOn=false;if(!air)JET.fq=0;EMB.jT=(EMB.jT??9)+dt;const t=EMB.jT,J=EMB.jOn&&air,k=(n,v,r)=>{EMB[n]=(EMB[n]||0)+(v-(EMB[n]||0))*Math.min(1,dt*r);if(EMB[n]<.002)EMB[n]=0},fly=J&&on&&(t>.05||!EMB.free||EMB.jB>.3);
   k('jA',J?1:0,J?22:11);k('jI',J&&t<.07&&EMB.free&&!(EMB.jB>.3)?1:0,t<.07?40:22);k('jB',fly?1:0,fly?34:7);k('jz',J&&on?1:0,on?9:3.2);k('jS',J&&!on&&P.vy>7?1:0,6);k('jG',J&&!on&&P.vy<=7?1:0,7)}
-const JPP={ // direções no corpo: +x esquerda, +y cima, +z frente  [coxa E, canela E, coxa D, canela D, braço E, antebraço E, braço D, antebraço D]
-  I:[[.2,-.86,.46],[.08,-.86,-.5],[-.24,-.8,.55],[-.1,-.8,-.6],[.93,-.12,-.18],[.86,.1,.42],[-.93,-.05,-.18],[-.86,.18,.42]],
-  B:[[.07,-.97,-.2],[.04,-.88,-.46],[-.07,-.98,-.06],[-.04,-.78,-.62],[.4,-.86,-.3],[.2,-.95,.2],[-.4,-.86,-.3],[-.2,-.95,.2]],
-  S:[[.08,-.99,.05],[.05,-.99,-.1],[-.08,-.99,0],[-.05,-.98,-.16],[.36,-.93,.02],[.16,-.96,.2],[-.36,-.93,.02],[-.16,-.96,.2]],
-  G:[[.24,-.9,.36],[.08,-.82,-.57],[-.52,-.12,.85],[-.2,-.95,-.24],[.78,-.55,-.25],[.4,-.42,.8],[-.97,-.1,.08],[-.96,-.02,.26]],
-  A:[[.14,-.97,.16],[.06,-.86,-.5],[-.26,-.8,.52],[-.1,-.93,-.34]]}; // A = planando com arma na mão
 const JPB=[['LeftUpLeg','LeftLeg'],['LeftLeg','LeftFoot'],['RightUpLeg','RightLeg'],['RightLeg','RightFoot'],['LeftArm','LeftForeArm'],['LeftForeArm','LeftHand'],['RightArm','RightForeArm'],['RightForeArm','RightHand']];
-// o jetpack usa as animações Regular_Jump (frente/cima) e Side_jumps_in_horse_stance (lados)
-const VJ={ok:false,t:.44,ts:0,sd:0,sl:0,sr:0};fetch('jato.json?v=168').then(r=>r.json()).then(D=>{for(const k of ['J','R','L']){const c=D[k];VJ[k]={a:c.a,n:c.n,r:Object.entries(c.r).filter(([n])=>n!=='Head'||CHAR!=='ash'||SKIN!=='capuz')}}VJ.ok=true}).catch(e=>console.warn('jato',e));
-const _jq=new THREE.Quaternion(),_jp=new THREE.Quaternion(),_js=new THREE.Quaternion();
-function vjAt(c,i,t,q){const f=clamp((t-c.a)*30,0,c.n-1.001),k=f|0,v=c.r[i][1];q.fromArray(v,k*4);_jp.fromArray(v,k*4+4);return q.slerp(_jp,f-k)}
-const _kA=new V3(),_kB=new V3(),_kC=new V3();
-function jetAnim(dt,cw){const b=EMB.B,A=EMB.jA||0;if(A<.02||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead||cw>.5||!b.LeftUpLeg){VJ.on=false;return}
-  const T=EMB.jT||0,t=now*.001,free=EMB.free,air=!P.ground,jet=JET.burst>0||JET.up>0,vf=P.vx*Math.sin(P.face)+P.vz*Math.cos(P.face),vs=P.vx*Math.cos(P.face)-P.vz*Math.sin(P.face),hs=Math.hypot(vf,vs);
-  if(!VJ.on||T<VJ.lT){VJ.t=VJ.on?Math.max(.52,Math.min(VJ.t,.6)):.46;VJ.ts=VJ.on?.12:0;VJ.on=true}VJ.lT=T;
-  // lado do salto: só muda enquanto o jato empurra, depois mantém e vai voltando para a pose do pulo
-  if(T<.07&&hs>3)VJ.s0=clamp((Math.abs(vs)/hs-.45)/.4,0,1)*Math.sign(vs);else if(T<.07)VJ.s0=0;const sT=jet?VJ.s0||0:VJ.sd*(1-Math.min(1,dt*(T>.55?3:0)));VJ.sd+=(sT-VJ.sd)*Math.min(1,dt*(jet?16:60));
-  // relógio do pulo: impulso rápido, joelhos sobem, e a descida abre as pernas conforme a velocidade de queda
-  const tT=!air?1.12:(P.vy>9?.67:P.vy>0?.84-P.vy*.02:clamp(.84-P.vy*.02,.84,1.03))+.035*Math.sin(t*3.4);VJ.t+=clamp(tT-VJ.t,-dt*.9,dt*(VJ.t<.6?1.5:.8));
-  const sEnd=!air?.5:P.vy>0?.33:clamp(.33-P.vy*.006,.33,.44);VJ.ts+=clamp(sEnd-VJ.ts,-dt*.6,dt*(VJ.ts<.24?1.5:.55));
-  const J=VJ.J,S=VJ.sd<0?VJ.R:VJ.L,s0=VJ.sd<0?1.06:5.4,sw=Math.abs(VJ.sd),w=A*A*(3-2*A),root=b.Hips.parent;
-  for(let i=0;i<J.r.length;i++){const n=J.r[i][0],bn=VJ[n]||(VJ[n]=EMB.holder.getObjectByName('mixamorig'+n));if(!bn)continue;
-    const arm=/Shoulder|Arm|Hand/.test(n),up=/Spine|Neck|Head/.test(n);let k=w;if(arm)continue;if(up)k=w*(free?.85:.3);
-    vjAt(J,i,VJ.t,_jq);if(sw>.01){vjAt(S,i,s0+VJ.ts,_js);_jq.slerp(_js,sw)}
-    if(!EMB.saved.has(bn))EMB.saved.set(bn,bn.quaternion.clone());bn.quaternion.slerp(_jq,k)}
-  EMB.holder.updateMatrixWorld(true);
-  // vida no voo: pernas e braços balançam de leve, a cabeça continua olhando para a frente
-  const s1=Math.sin(t*3.1),s2=Math.sin(t*4.3+1),g=w*(air?1:0),lp=EMB.lp||0;
-  rotM(b.LeftUpLeg,BX,.12*s1*g);rotM(b.RightUpLeg,BX,-.11*s2*g);rotM(b.LeftLeg,BX,(.1+.13*s2)*g);rotM(b.RightLeg,BX,(.08+.12*s1)*g);rotM(b.Spine1,BZ,.04*s1*g);
-  rotM(b.Head,BX,-lp*.6*w);EMB.holder.updateMatrixWorld(true);
-  // limite dos joelhos: a coxa não sobe tanto e a perna dobra menos (não parece ajoelhar no ar)
-  const kw=w*(1-sw);if(kw>.02)for(const sd of ['Left','Right']){const T1=b[sd+'UpLeg'],K1=b[sd+'Leg'],F1=b[sd+'Foot'];T1.getWorldPosition(_kA);K1.getWorldPosition(_kB);F1.getWorldPosition(_kC);_jq.copy(EMB.holder.quaternion).invert();_kC.sub(_kB).normalize().applyQuaternion(_jq);_kB.sub(_kA).normalize().applyQuaternion(_jq);
-    const a=Math.atan2(_kB.z,-_kB.y),f=a-Math.atan2(_kC.z,-_kC.y),a2=a+((a>.45?.45+(a-.45)*.42:a)-a)*kw,f2=f+((f>.6?.6+(f-.6)*.55:f)-f)*kw,ra=Math.hypot(_kB.y,_kB.z),rc=Math.hypot(_kC.y,_kC.z);
-    aimBone(T1,K1,[_kB.x,-Math.cos(a2)*ra,Math.sin(a2)*ra],1);aimBone(K1,F1,[_kC.x,-Math.cos(a2-f2)*rc,Math.sin(a2-f2)*rc],1)}
-  EMB.holder.updateMatrixWorld(true);
-  // sem arma: braços para baixo, perto do corpo; o jato levanta um pouco e na queda abrem de leve
-  if(free){const lT=!air?0:jet?1:.35+.3*clamp(-P.vy/14,0,1);VJ.al=(VJ.al||0)+(lT-(VJ.al||0))*Math.min(1,dt*(lT>(VJ.al||0)?11:5));const l=VJ.al,o=(MASC?.3:.24)+.36*l;
-    for(const [sd,sg,q] of [['Left',1,s1],['Right',-1,s2]]){aimBone(b[sd+'Arm'],b[sd+'ForeArm'],[(o+.04*q)*sg,-1+.12*l,-.06-.2*l+.05*q],w);aimBone(b[sd+'ForeArm'],b[sd+'Hand'],[(o*.55+.03*q)*sg,-1+.1*l,.26-.12*l+.05*q],w)}
-    EMB.holder.updateMatrixWorld(true)}}
-function jetPose(dt,cw){const b=EMB.B,A=EMB.jA||0;if(A<.02||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead||cw>.5||!b.LeftUpLeg)return;
-  const I=EMB.jI||0,B=EMB.jB||0,S=EMB.jS||0,G=EMB.jG||0,T=I+B+S+G;if(T<.03)return;const w=Math.min(1,T)*A,t=now*.001,s1=Math.sin(t*2.6),s2=Math.sin(t*3.7+1),fl=Math.sin(t*17)*B,fall=clamp(-P.vy/14,0,1),free=EMB.free?1:0;
-  // tronco: contrai na ignição, gira de leve planando; a cabeça segue olhando para a frente
-  rotM(b.Spine,BX,(.2*I-.14*B)*A);rotM(b.Spine1,BX,(.12*I-.14*B+.1*G)*A);{const y=-(EMB.jy||0)*(free?.55:.9);if(Math.abs(y)>.004){rotM(b.Spine,BY,y*.34);rotM(b.Spine1,BY,y*.33);rotM(b.Spine2,BY,y*.33);if(free)rotM(b.Head,BY,-(EMB.jy||0)*.4)}}
-rotM(b.Spine1,BY,(-.2-.05*s1)*G*A*(free?1:.4));rotM(b.Spine2,BY,-.16*G*A*(free?1:.3));rotM(b.Spine,BZ,(.05+.04*s1)*G*A);
-  rotM(b.Head,BX,-(EMB.lp||0)*.62*B-.1*I);rotM(b.Head,BY,.3*G*A*(free?1:.4));EMB.holder.updateMatrixWorld(true);
-  const D=[0,0,0],GG=free?JPP.G:JPP.A;for(let i=0;i<(free?8:4);i++){for(let c=0;c<3;c++)D[c]=(JPP.I[i][c]*I+JPP.B[i][c]*B+JPP.S[i][c]*S+GG[i][c]*G)/T;const sg=i%4<2?1:-1;
-    if(i<4){D[2]+=(i&1?.05:.035)*fl*sg+(.07*s1*sg)*G+.05*s2*S*sg;if(i===2)D[1]-=.2*fall*G}
-    else{if(i>5)D[1]+=(.08*s2+.32*fall)*G;else D[1]+=(.06*s1+.25*fall)*G;D[0]+=.03*fl*sg}
-    if(b[JPB[i][0]]&&b[JPB[i][1]])aimBone(b[JPB[i][0]],b[JPB[i][1]],D,w)}
-  // ponta do pé esticada
-  for(const n of ['Left','Right'])if(b[n+'Foot']&&b[n+'ToeBase'])aimBone(b[n+'Foot'],b[n+'ToeBase'],[0,-.8,.55-.35*B/T],w*.75);
+/* poses do jetpack (referência do vídeo e das imagens). Direções no corpo: +x esquerda, +y cima, +z frente
+   [coxa E, canela E, coxa D, canela D, braço E, antebraço E, braço D, antebraço D]. L = voando para a ESQUERDA (para a direita é o espelho) */
+const JPO={
+  K:[[.16,-.84,.52],[.08,-.8,-.6],[-.2,-.8,.56],[-.1,-.78,-.62],[.5,-.84,-.2],[.3,-.8,.5],[-.5,-.84,-.2],[-.3,-.8,.5]],       // arranque: joelhos dobrados
+  F:[[.1,-.97,-.2],[.05,-.92,-.38],[-.09,-.99,-.07],[-.05,-.88,-.47],[.36,-.9,-.24],[.2,-.97,.08],[-.46,-.85,-.24],[-.4,-.9,.12]],  // frente: pernas juntas para trás
+  U:[[.09,-.99,.04],[.05,-.97,-.22],[-.1,-.98,.15],[-.05,-.93,-.36],[.32,-.94,-.1],[.18,-.96,.2],[-.4,-.91,-.1],[-.34,-.92,.2]],   // cima: corpo reto
+  T:[[.12,-.94,.32],[.06,-.93,.02],[-.12,-.9,.42],[-.06,-.95,-.05],[.42,-.88,.12],[.26,-.86,.42],[-.42,-.88,.12],[-.26,-.86,.42]],  // para trás: pernas na frente
+  L:[[-.08,-.92,.38],[-.12,-.96,.22],[-.34,-.34,.88],[-.2,-.96,-.2],[.44,-.88,.1],[.2,-.8,.55],[-.5,-.8,.3],[-.2,-.66,.72]],          // lado: uma perna esticada, a outra com a coxa alta e o joelho dobrado
+  G:[[.15,-.97,.17],[.09,-.92,-.38],[-.36,-.66,.66],[-.12,-.97,-.24],[.56,-.8,-.08],[.44,-.72,.52],[-.86,-.48,.06],[-.84,-.18,.5]]};  // acabou o jato: braço direito abre e o joelho direito sobe
+const VJ={ok:true,on:false,sd:0,lT:9,p:new Float32Array(24),v:new Float32Array(24),d:new Float32Array(24)};
+function jetAnim(dt,cw){const b=EMB.B,A=EMB.jA||0;if(A<.02||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead||cw>.5||!b.LeftUpLeg){VJ.on=false;VJ.sd=0;return}
+  const T=EMB.jT||0,t=now*.001,free=EMB.free,air=!P.ground,jet=JET.burst>0||JET.up>0,vf=P.vx*Math.sin(P.face)+P.vz*Math.cos(P.face),vs=P.vx*Math.cos(P.face)-P.vz*Math.sin(P.face),hs=Math.hypot(vf,vs),X=VJ.p,V=VJ.v,D=VJ.d;
+  if(!VJ.on){VJ.on=true;for(let i=0;i<24;i++){X[i]=JPO.K[i/3|0][i%3];V[i]=0}}
+  // o lado é decidido no arranque (para onde o jato empurra) e se desfaz quando o jato acaba
+  if(T<.07)VJ.s0=hs>3?clamp((Math.abs(vs)/hs-.45)/.4,0,1)*Math.sign(vs):0;VJ.lT=T;VJ.sd+=((jet&&air?VJ.s0||0:0)-VJ.sd)*Math.min(1,dt*(jet?20:5));
+  const k=(n,v,r)=>VJ[n]=(VJ[n]||0)+(v-(VJ[n]||0))*Math.min(1,dt*r);
+  const sw=Math.abs(VJ.sd),left=VJ.sd>=0,g=k('g',jet&&air?0:1,jet?24:9),up=k('u',clamp((P.vy-3)/7,0,1),12),bk=k('b',jet&&vf<-4?1:0,16),fall=clamp(-P.vy/16,0,1),
+    c0=(1-g)*(1-sw),wT=c0*bk,wF=c0*(1-bk)*(1-up),wU=c0*(1-bk)*up,wL=(1-g)*sw,w=A*A*(3-2*A),fl=Math.sin(t*19)*(1-g),s1=Math.sin(t*3.3),s2=Math.sin(t*4.6+1);
+  for(let i=0;i<8;i++){const m=i^2;/* mesmo osso do outro lado, para espelhar */const sg=(i&2)?-1:1,L=left?JPO.L[i]:JPO.L[m];for(let c=0;c<3;c++)D[i*3+c]=JPO.F[i][c]*wF+JPO.U[i][c]*wU+JPO.T[i][c]*wT+L[c]*(c===0&&!left?-1:1)*wL+JPO.G[i][c]*g;
+    if(i<4){D[i*3+2]+=((i&1)?.06:.03)*fl*sg*(1-sw*.5)+.05*s1*sg*(i&1?1.3:.7);if(i===2){D[7]-=.3*fall*g;D[8]-=.34*fall*g}}
+    else{D[i*3]+=.03*s2*sg;D[i*3+1]+=(i>5?.22:.16)*fall*g+.04*s1}}
+  // molas: cada perna e braço chega na pose com peso e passa um pouco do ponto, em vez de parar seco
+  for(let h=Math.min(dt,.05);h>1e-5;h-=.012){const q=Math.min(h,.012);for(let i=0;i<24;i++){const kk=i<12?(g>.5?150:230):130,cc=i<12?(g>.5?18:21):15;V[i]+=((D[i]-X[i])*kk-V[i]*cc)*q;X[i]+=V[i]*q}}
+  // tronco: arqueia no voo, e no voo de lado o peito e a cabeça continuam virados para a frente
+  const lp=EMB.lp||0,lr=EMB.lr||0,jy=EMB.jy||0,ky=free?.5:.95;rotM(b.Spine,BX,(-.1*wF-.04*wU+.1*wL+.08*g)*w);rotM(b.Spine1,BX,(-.08*wF+.08*wL+.04*g*s1)*w);
+  if(Math.abs(jy)>.004){rotM(b.Spine,BY,-jy*ky*.34*w);rotM(b.Spine1,BY,-jy*ky*.33*w);rotM(b.Spine2,BY,-jy*ky*.33*w);if(free)rotM(b.Head,BY,-jy*.4*w)}
+  rotM(b.Spine1,BY,-.14*g*w*(free?1:0));rotM(b.Spine1,BZ,(-lr*.35+.03*s1)*w);rotM(b.Head,BX,-lp*.65*w);rotM(b.Head,BZ,-lr*.4*w);EMB.holder.updateMatrixWorld(true);
+  for(let i=0;i<(free?8:4);i++)if(b[JPB[i][0]]&&b[JPB[i][1]]){_jd[0]=X[i*3];_jd[1]=X[i*3+1];_jd[2]=X[i*3+2];aimBone(b[JPB[i][0]],b[JPB[i][1]],_jd,w)}
+  for(const n of ['Left','Right'])if(b[n+'Foot']&&b[n+'ToeBase'])aimBone(b[n+'Foot'],b[n+'ToeBase'],[0,-.82+.3*g,.5-.34*wF-.1*wU+.25*g],w*(.85-.35*g));
   EMB.holder.updateMatrixWorld(true)}
+const _jd=[0,0,0];
 function jetBody(dt){const b=EMB.B,lp=EMB.lp||0,lr=EMB.lr||0,a=Math.min(1,(Math.abs(lp)+Math.abs(lr))*7);if(a<.02||!b.LeftUpLeg||(EMB.jA||0)>.02)return;const t=now*.007,k=EMB.kick||0,sw=Math.sin(t),sw2=Math.sin(t*1.3+1);
   rotM(b.Spine1,BX,-lp*.5);rotM(b.Spine2,BZ,-lr*.4);rotM(b.Head,BX,-lp*.3);
   rotM(b.LeftUpLeg,BX,(lp*.55+sw*.12*a)+k*.25);rotM(b.RightUpLeg,BX,(lp*.35-sw*.12*a)+k*.15);rotM(b.LeftUpLeg,BZ,lr*.35);rotM(b.RightUpLeg,BZ,lr*.35);
@@ -3521,7 +3501,7 @@ function jetBody(dt){const b=EMB.B,lp=EMB.lp||0,lr=EMB.lr||0,a=Math.min(1,(Math.
 const DASH_DIR=[[0,1],[1,0],[0,-1],[-1,0]];
 function jetDash(di){if(P.down||!running||DROP.mode||P.climb||P.car||P.swim||P.dead||P.hop)return;if(P.fuel<JET_C-.5){sfx(160,.08,.15);toastMsg('Jetpack sem carga');return}
   const f=camFwd(),r=camRight();let ix=0,iy=1;if(di!=null){[ix,iy]=DASH_DIR[di]}else{const i=input();if(i.mag>.2){ix=i.ix;iy=i.iy}}
-  const dx=r.x*ix+f.x*iy,dz=r.z*ix+f.z*iy,l=Math.hypot(dx,dz)||1;if(P.crouch)setCrouch(false);if(P.ground){P.ground=false;P.y+=.05}P.vx=dx/l*JET_SPD;P.vz=dz/l*JET_SPD;P.vy=Math.max(P.vy,3.6);P.fuel=Math.max(0,P.fuel-JET_C);JET.burst=.4;JET.dsh=.43;P.jetIdle=0;EMB.kick=1;EMB.jT=0;EMB.jOn=true;
+  const dx=r.x*ix+f.x*iy,dz=r.z*ix+f.z*iy,l=Math.hypot(dx,dz)||1;if(P.crouch)setCrouch(false);if(P.ground){P.ground=false;P.y+=.05}P.vx=dx/l*JET_SPD;P.vz=dz/l*JET_SPD;P.vy=Math.max(P.vy,3.6);P.fuel=Math.max(0,P.fuel-JET_C);JET.burst=.4;JET.dsh=.43;JET.fq=1;P.jetIdle=0;EMB.kick=1;EMB.jT=0;EMB.jOn=true;
   if(!SND.buf.jet)sfx(900,.18,.22);for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<8;i++)jetEm('jet',_v1.x,_v1.y,_v1.z)}}
 // medidor curvo de combustível: 4 segmentos em volta do Subir e do Dash + arco ao lado da mira enquanto usa
 function arcD(cx,cy,r,a0,a1){const p=a=>(cx+r*Math.sin(a)).toFixed(1)+' '+(cy-r*Math.cos(a)).toFixed(1);return 'M'+p(a0)+'A'+r+' '+r+' 0 '+((a1-a0)>PI?1:0)+' 1 '+p(a1)}
@@ -3532,7 +3512,7 @@ function jetHud(dt){const f=Math.round(P.fuel);
     b.classList.toggle('low',P.fuel<JET_C-.5)}}
 function jetRelease(){P.jetHold=false}
 const JET_MAX=13;
-const JET_SPD=23,JET_UP=16.5,JET_FWD=6.5,JET_N=3,JET_C=100/3; // 3 cargas de jetpack/dash
+const JET_FALL=42,JET_SPD=23,JET_UP=16.5,JET_FWD=6.5,JET_N=3,JET_C=100/3; // 3 cargas de jetpack/dash
 function jetPhys(dt){if(JET.dsh>0){JET.dsh-=dt;/* impulso curto: sai rápido e freia no final */const v=Math.hypot(P.vx,P.vz);if(JET.dsh<.25&&v>9){const k=Math.max(9/v,Math.exp(-5*dt));P.vx*=k;P.vz*=k}}if(JET.up>0){JET.up-=dt;P.vx+=(JET.fx-P.vx)*Math.min(1,10*dt);P.vz+=(JET.fz-P.vz)*Math.min(1,10*dt)}}
 // jetpacks feitos em 3D (Meshy/Tripo): carregados uma vez e usados por quem tiver o estilo
 const JPM={},JPM_F={vermelho:'jp_vermelho.glb?v=1',prata:'jp_prata.glb?v=1',azul:'jp_azul.glb?v=1',rosa:'jp_rosa.glb?v=3'},JPW=[];
@@ -3575,7 +3555,7 @@ function padTick(dt){if(!JPADS||!JPADS.length)return;const t=now*.001;for(const 
     p.rings.forEach((r,k)=>{const f=((t*.9+k/3+p.ph)%1);r.position.y=f*2.6;r.scale.set(1-.45*f,.05,1-.45*f);r.material.opacity=.55*(1-f)});
     p.cd-=dt;if(p.cd>0||!running||P.dead||DROP.mode||P.car||P.climb||P.hop||d2>2.6)continue;const dy=P.y-p.y;if(dy<-.5||dy>1.1)continue;
     const hs=Math.hypot(P.vx,P.vz),fast=JET.burst>0||JET.up>0||hs>8.6;p.cd=.6;P.ground=false;P.y=Math.max(P.y,p.y+.12);
-    if(fast){const dx=hs>.5?P.vx/hs:Math.sin(P.face),dz=hs>.5?P.vz/hs:Math.cos(P.face);P.vx=dx*21;P.vz=dz*21;P.vy=24;JET.dsh=0}else{P.vx*=.25;P.vz*=.25;P.vy=31}P.jetAir=true;EMB.jT=0;EMB.jOn=true;
+    if(fast){const dx=hs>.5?P.vx/hs:Math.sin(P.face),dz=hs>.5?P.vz/hs:Math.cos(P.face);P.vx=dx*21;P.vz=dz*21;P.vy=24;JET.dsh=0}else{P.vx*=.25;P.vz*=.25;P.vy=31}P.jetAir=true;JET.fq=0;EMB.jT=0;EMB.jOn=true;
     JET.burst=Math.max(JET.burst,.5);P.jetIdle=0;EMB.kick=1;sfx(380,.22,.3);setTimeout(()=>sfx(760,.18,.22),70);
     for(let k=0;k<14;k++){const q=emit(jpStyle().stars?'star':'steam',p.x+(Math.random()-.5)*2,p.y+.3,p.z+(Math.random()-.5)*2);if(q)q.vy=6+Math.random()*6}}}
 function jpBotsVis(){const sh=S.jpShow!==false,t=performance.now();if(jpBotsVis.s===sh&&t-(jpBotsVis.t||0)<700)return;jpBotsVis.s=sh;jpBotsVis.t=t;
@@ -3585,7 +3565,7 @@ function packFit(root,pack,ig){let sm=null;root.traverse(o=>{if(o.isSkinnedMesh&
   const sk=sm.skeleton,ix=n=>sk.bones.findIndex(b=>b.name==='mixamorig'+n),bp=j=>new V3().setFromMatrixPosition(sk.boneInverses[j].clone().invert()),j2=ix('Spine2')<0?ix('Spine1'):ix('Spine2'),lo=ix('Spine')<0?ix('Hips'):ix('Spine'),hd=ix('Neck')<0?ix('Head'):ix('Neck'),la=ix('LeftArm'),ra=ix('RightArm');if(j2<0||lo<0||hd<0||la<0||ra<0)return null;
   const O=bp(j2),y=bp(hd).sub(bp(lo)).normalize(),x=bp(la).sub(bp(ra));x.addScaledVector(y,-x.dot(y)).normalize();const z=new V3().crossVectors(x,y);
   // escala do modelo -> mundo e tamanho da mochila
-  const W=new THREE.Matrix4().multiplyMatrices(sk.bones[j2].matrixWorld,sk.boneInverses[j2]),ws=W.getMaxScaleOnAxis(),sc=pack.scale.x/ws,bx=new THREE.Box3(),pi=new THREE.Matrix4(),q=new V3();pack.updateMatrixWorld(true);pi.copy(pack.matrixWorld).invert();
+  const W=new THREE.Matrix4().multiplyMatrices(sk.bones[j2].matrixWorld,sk.boneInverses[j2]),ws=W.getMaxScaleOnAxis(),sc=pack.scale.x/ws,bx=new THREE.Box3(),pi=new THREE.Matrix4(),q=new V3(),pv=pack.visible;pack.visible=true;/* escondido não atualiza a posição e o encaixe saía longe das costas */pack.updateMatrixWorld(true);pack.visible=pv;pi.copy(pack.matrixWorld).invert();
   pack.traverse(o=>{if(!o.isMesh||ig&&ig.includes(o))return;const P_=o.geometry.attributes.position,M=new THREE.Matrix4().multiplyMatrices(pi,o.matrixWorld);for(let i=0;i<P_.count;i++)bx.expandByPoint(q.fromBufferAttribute(P_,i).applyMatrix4(M))});if(bx.isEmpty())return null;
   // frente da mochila (só o miolo, sem alças/orelhas) e costas do corpo na mesma altura
   const h=bx.max.y-bx.min.y,y0=bx.min.y+h*.12,y1=bx.min.y+h*.62,hw=(bx.max.x-bx.min.x)*.5,fr=[],bk=[];
@@ -4063,7 +4043,7 @@ function step(dt){try{padTick(dt)}catch(e){}landTick(dt);
     // corpo encostado demais na pedra: afasta de leve
     if(SHAPES.length){const hs=[(P.ground?.5:.15)+.06,1.1,1.6];if(shCount(P.x,P.y,P.z,hs,Hh+.01)){const l=Math.hypot(_bn.x,_bn.z);if(l>.01){const q=Math.min(.03,1.6*dt),qx=P.x+_bn.x/l*q,qz=P.z+_bn.z/l*q;if(!blocked(qx,qz,P.y,Hh)){P.x=qx;P.z=qz}}}}
     if(P.scr>0)P.scr-=dt;if(bl&&mag>.3&&P.ground&&!P.car){P.stuckT=(P.stuckT||0)+dt;if(P.stuckT>.7){P.scr=.8;P.stuckT=0}}else P.stuckT=0;
-    P.vy-=(JET.up>0?22.5:P.jetAir&&P.vy<1?(JET.dsh>0?13:23):20)*dt;jetPhys(dt);if(P.vy>0){const hh=Hh+.12,c=ceilAt(P.x,P.z,P.y+hh,P.y+hh+P.vy*dt+.02);if(c<1e8){P.y=Math.max(P.y-.02,Math.min(P.y,c-hh-.01));P.vy=0;JET.burst=0}}const py0=P.y;P.y+=P.vy*dt;
+    P.vy-=(JET.up>0?22.5:JET.fq&&!(JET.dsh>0)?(P.vy>-26?JET_FALL:12):P.jetAir&&P.vy<1?(JET.dsh>0?13:23):20)*dt;jetPhys(dt);if(P.vy>0){const hh=Hh+.12,c=ceilAt(P.x,P.z,P.y+hh,P.y+hh+P.vy*dt+.02);if(c<1e8){P.y=Math.max(P.y-.02,Math.min(P.y,c-hh-.01));P.vy=0;JET.burst=0}}const py0=P.y;P.y+=P.vy*dt;
     const wg=P.ground,g=groundAt(P.x,P.z,Math.max(P.y,py0)-(wg?0:.35),!wg),gS=shapeTop.S;
     if(P.y<=g||(P.ground&&P.vy<=0&&P.y-g<.6)){if(!P.ground&&P.vy<-6)emit('dust',P.x,g+.1,P.z);P.y=g;P.vy=0;P.ground=true;P.onS=gS&&shTop(gS,P.x,P.z)>g-.02&&(!wg||P.onS||g>H(P.x,P.z)+.06)?gS:null;P.gy0=g;P.jetAir=false}else P.ground=false;if(JET.up>0||JET.burst>0)P.jetAir=true;
     // caindo rente a uma parede: afasta o corpo até encostar por fora, sem entrar nela

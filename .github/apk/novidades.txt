@@ -1,2 +1,7 @@
+# 192
+Movimentos novos com o jetpack: para os lados, para frente e para cima
+Depois do jetpack, o personagem cai mais rápido
+O jetpack fica encostado nas costas
+
 # 191
 Atualização automática: o jogo se atualiza sozinho ao abrir, sem baixar o APK de novo
