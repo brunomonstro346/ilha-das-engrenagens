@@ -41,13 +41,13 @@ public class MainActivity extends BridgeActivity {
   static final String REPO = "https://github.com/brunomonstro346/ilha-das-engrenagens/releases/";
   static final String URL_LISTA = REPO + "latest/download/atual.txt";
   static final String URL_ARQS = REPO + "download/app-arquivos/";
-  private Atual atual;
+  private static Atual atual; // um só por abertura do app (o Android pode recriar a tela ao girar)
   private volatile boolean ocupado;
 
   @Override
   public void onCreate(Bundle savedInstanceState) {
     try {
-      atual = new Atual(new File(getFilesDir(), "atual"), Atual.tudo(getAssets().open("public/atual.txt")), minhaChave(), URL_LISTA, URL_ARQS, NATIVO);
+      if (atual == null) atual = new Atual(new File(getFilesDir(), "atual"), Atual.tudo(getAssets().open("public/atual.txt")), minhaChave(), URL_LISTA, URL_ARQS, NATIVO);
       Log.i("CCAtual", "abrindo versão " + atual.versao());
     } catch (Exception e) {
       Log.w("CCAtual", "sem atualização automática", e);
