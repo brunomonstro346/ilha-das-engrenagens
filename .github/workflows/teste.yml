@@ -20,7 +20,7 @@ jobs:
           python3 $S/secinject.py ../app/www/index.html 191 ""
           python3 $S/lista.py ../app/www 191 https://github.com/brunomonstro346/ilha-das-engrenagens/releases/x ../srv/arqs
           cp -r ../app/www ../www2
-          sed -i 's/>Versão 191</>Versão 192</; s#<div id="ccAt"#<div style="position:fixed;z-index:200;left:0;top:0;background:red;color:white;font:700 30px sans-serif">VERSAO 192 NOVA</div><div id="ccAt"#' ../www2/index.html
+          sed -i 's/>Versão 191</>Versão 192</; s#<div id="ccAt"#<div style="position:fixed;z-index:200;left:0;top:0;background:red;color:white;font:700 30px sans-serif"><span id="tst">VERSAO 192</span></div><script>setInterval(()=>{try{const k=performance.getEntriesByType("resource").filter(r=>/kai4.json|ash4.json/.test(r.name)).length;tst.textContent="V192 boot "+__boot.ok+" cap "+!!window.Capacitor+" ver "+CCAtual.versao()+" json "+k+" ash "+__ilha.EMB.ok}catch(e){tst.textContent="V192 "+e.message}},2000)</script><div id="ccAt"#' ../www2/index.html
           printf '\x00\x00\x00\x08free' >> ../www2/menu/entrada.mp4
           echo ' ' >> ../www2/kai4.json; echo ' ' >> ../www2/ash4.json
           printf '# 192\nNovidade de teste da versão 192\nOutra linha\n' | cat - $S/novidades.txt > n; cp n $S/novidades.txt
