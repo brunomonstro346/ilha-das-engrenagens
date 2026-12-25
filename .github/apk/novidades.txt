@@ -1,3 +1,9 @@
+# 193
+Segurar no peitoril e subir pelas janelas, em todos os personagens
+Escudo com modelo 3D novo
+Personagem não afunda mais no chão ao usar kit agachado
+Granadas removidas do jogo
+
 # 192
 Movimentos novos com o jetpack: para os lados, para frente e para cima
 Depois do jetpack, o personagem cai mais rápido
