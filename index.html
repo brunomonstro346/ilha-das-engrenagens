@@ -502,7 +502,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 185</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 186</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2437,7 +2437,7 @@ function setupEmber(g){
   ch.visible=false;EMB.ok=true;loadHD();
 }
 const SLIMX=window.__slim!=null?window.__slim:0;
-const SKINS={ember:{n:'ASH CLÁSSICA',f:'ash4.json',hd:'ash4_cor_hd.jpg',d:'Jaqueta laranja cropped, macacão preto e tênis de corrida.'},capuz:{n:'SOMBRA CARMESIM',f:'capuz.json',hd:'capuz_cor_hd.jpg',d:'Capuz e sobretudo rasgado, preto e vermelho.'}};
+const SKINS={ember:{n:'ASH CLÁSSICA',f:'ash4.json?v=2',hd:'ash4_cor_hd.jpg?v=2',d:'Jaqueta laranja cropped, macacão preto e tênis de corrida.'},capuz:{n:'SOMBRA CARMESIM',f:'capuz.json',hd:'capuz_cor_hd.jpg',d:'Capuz e sobretudo rasgado, preto e vermelho.'}};
 let SKIN='ember';try{const k=localStorage.getItem('ilhaSkin');if(k&&SKINS[k])SKIN=k}catch(e){}
 const CHARS={ash:{n:'ASH',r:'MOBILIDADE',c:'#ff7a1a',d:'Batedora do Circuito Carmesim. Corre, salta com o jetpack e luta em qualquer canto da ilha.'},
   vita:{n:'VITA',r:'SUPORTE · CURA',c:'#2affb0',d:'Médica de campo com o drone NOVA. Cura você e o time, segura a luta e reergue o grupo.'},
@@ -4682,7 +4682,7 @@ function botTag(b){const c=b.tagC,g=c.getContext('2d');g.clearRect(0,0,256,72);c
   if(b.down){g.font='bold 20px Chakra Petch,Arial,sans-serif';const t='CAÍDO · '+Math.max(0,Math.ceil(b.dnT))+' s';g.strokeText(t,128,56);g.fillStyle='#ffb020';g.fillText(t,128,56);b.tag.material.map.needsUpdate=true;return}
   g.fillStyle='rgba(0,0,0,.6)';g.fillRect(40,40,176,14);g.fillStyle='#eaeaea';g.fillRect(42,42,172*Math.max(0,b.hp)/100,10);if(b.shMax){g.fillStyle='#3a8dff';g.fillRect(42,56,172*Math.max(0,b.sh)/b.shMax,5)}b.tag.material.map.needsUpdate=true}
 // modelos dos bots: cada personagem do jogo (carrega em segundo plano; enquanto não chega usa o da jogadora)
-const BOT_CH=['ash','vita','tork','kai'],BPROTO={},BOT_FILE={ash:'ash4.json',vita:'vita3.json',tork:'tork3.json',kai:'kai4.json'};
+const BOT_CH=['ash','vita','tork','kai'],BPROTO={},BOT_FILE={ash:'ash4.json?v=2',vita:'vita3.json',tork:'tork3.json',kai:'kai4.json'};
 function loadBotProtos(){if(loadBotProtos.p||!EMB.ok||!THREE.GLTFLoader)return loadBotProtos.p;
   loadBotProtos.p=Promise.all(BOT_CH.map(ch=>{if(ch===CHAR&&(ch!=='ash'||SKIN==='ember')){BPROTO[ch]={proto:bakeHands(EMB.proto),anims:EMB.anims,ks:EMB.KS};return null}
     return new Promise(ok=>new THREE.GLTFLoader().load(BOT_FILE[ch],g=>{try{const root=g.scene;root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const m=o.material;if(m){m.metalness=0;m.roughness=Math.max(.5,m.roughness||.62);charLook(m);if(m.map){m.map.encoding=THREE.LinearEncoding;m.map.needsUpdate=true}m.needsUpdate=true}}});
