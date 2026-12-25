@@ -502,7 +502,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 184</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 185</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -727,7 +727,7 @@ function gridChunks(g,N,T,mat,setup){const gx=N+1,step=N/T,out=[];g.computeBound
 const LODC=new Map();
 function lodGeo(g,f){const key=g.uuid+':'+f;if(LODC.has(key))return LODC.get(key);if(g.groups&&g.groups.length>1){LODC.set(key,g);return g}
   g.computeBoundingBox();const bb=g.boundingBox,cell=Math.max(bb.max.x-bb.min.x,bb.max.y-bb.min.y,bb.max.z-bb.min.z)*f||1,p=g.attributes.position,n=p.count,rep=new Int32Array(n),M=new Map();
-  const uv=g.attributes.uv,uq=f<.025?40:24;const FI=f<.02&&g.userData.fine,PX=p.array;/* personagem: mãos com mais detalhe e sem furinhos nas emendas da textura */const skn=!!g.attributes.skinWeight&&!p.isInterleavedBufferAttribute;for(let i=0;i<n;i++){const cl_=FI&&FI[i]?cell*(FI[i]===3?.5:.36):cell;let k=Math.floor((p.getX(i)-bb.min.x)/cl_)+Math.floor((p.getY(i)-bb.min.y)/cl_)*1024+Math.floor((p.getZ(i)-bb.min.z)/cl_)*1048576;if(FI&&FI[i])k+=1073741824*FI[i];if(uv){const ux=Math.floor(uv.getX(i)*uq),uy=Math.floor(uv.getY(i)*uq);k=k*4096+((ux%64+64)%64)*64+((uy%64+64)%64)}let r=M.get(k);if(r===undefined){r=i;M.set(k,i)}rep[i]=r}
+  const uv=g.attributes.uv,uq=f<.025?40:24;const FI=f<.02&&g.userData.fine,PX=p.array;/* personagem: mãos com mais detalhe e sem furinhos nas emendas da textura */const skn=!!g.attributes.skinWeight&&!p.isInterleavedBufferAttribute;for(let i=0;i<n;i++){const cl_=FI&&FI[i]?cell*(FI[i]===4?.2:FI[i]===3?.5:.36):cell;let k=Math.floor((p.getX(i)-bb.min.x)/cl_)+Math.floor((p.getY(i)-bb.min.y)/cl_)*1024+Math.floor((p.getZ(i)-bb.min.z)/cl_)*1048576;if(FI&&FI[i])k+=1073741824*FI[i];if(uv){const ux=Math.floor(uv.getX(i)*uq),uy=Math.floor(uv.getY(i)*uq);k=k*4096+((ux%64+64)%64)*64+((uy%64+64)%64)}let r=M.get(k);if(r===undefined){r=i;M.set(k,i)}rep[i]=r}
   let own=null;if(skn){/* pontos repetidos nas emendas (calculado uma vez por malha) */let W=g.userData.weld;if(!W){W=g.userData.weld=new Int32Array(n);const H=new Map();for(let i=0;i<n;i++){const k=Math.round(PX[i*3]*2e4)*4294967296+Math.round(PX[i*3+1]*2e4)*65536+Math.round(PX[i*3+2]*2e4),q=H.get(k);if(q===undefined){H.set(k,i);W[i]=i}else W[i]=q}}
     own=new Int32Array(n);for(let i=0;i<n;i++)own[i]=i;const fd=i=>{while(own[i]!==i){own[i]=own[own[i]];i=own[i]}return i};for(let i=0;i<n;i++){if(W[i]===i)continue;const a=fd(rep[W[i]]),b=fd(rep[i]);if(a!==b){if(a<b)own[b]=a;else own[a]=b}}for(let i=0;i<n;i++)own[i]=fd(i)}
   const src=g.index?g.index.array:null,cnt=src?src.length:n,out=[],seen=new Set(),nn=n*n<4e15/n;
@@ -2350,7 +2350,8 @@ function handFit(dt){const RG=EMB.RIG;if(!RG)return;const rl=EMB.rl||0,armed=!!c
     const w=armed?1:0;H.w=Math.abs(w-H.w)<.01?w:H.w+(w-H.w)*Math.min(1,dt*10);
     if(H.w>0)H.f.forEach((F,i)=>{for(let q=0;q<4;q++){const t=S?S.an[i][q]:rel&&!HG.pistol?(F.ti?GRM[1]:GRM[0])[q]:F.ti?[0,.25,.2,.2][q]:q?GRD[q-1]:0;F.an[q]=Math.abs(t-F.an[q])<1e-4?t:F.an[q]+(t-F.an[q])*k}F.w=H.w;gripPose(F)})}}
 function markFine(o,KS){const g=o.geometry,si=g.attributes.skinIndex.array,sw=g.attributes.skinWeight.array,h=o.skeleton.bones.map(b=>/LeftHand/.test(b.name)?1:/RightHand/.test(b.name)?2:0),F=g.userData.fine=new Uint8Array(si.length/4);for(let i=0;i<F.length;i++){const w=[0,0,0];for(let k=0;k<4;k++)w[h[si[i*4+k]]]+=sw[i*4+k];F[i]=w[1]>.35?1:w[2]>.35?2:0}
-      const jh=o.skeleton.bones.findIndex(b=>b.name==='mixamorigHead');if(jh>=0){const p=g.attributes.position,q=new V3().setFromMatrixPosition(o.skeleton.boneInverses[jh].clone().invert()),u=1/KS;for(let i=0;i<F.length;i++){if(F[i])continue;let w=0;for(let k=0;k<4;k++)if(si[i*4+k]===jh)w+=sw[i*4+k];if(w>.5&&p.getZ(i)-q.z>.035*u&&Math.abs(p.getX(i)-q.x)<.075*u&&p.getY(i)-q.y>-.06*u&&p.getY(i)-q.y<.075*u)F[i]=3}}}
+      const jh=o.skeleton.bones.findIndex(b=>b.name==='mixamorigHead');if(jh>=0){const p=g.attributes.position,q=new V3().setFromMatrixPosition(o.skeleton.boneInverses[jh].clone().invert()),u=1/KS;for(let i=0;i<F.length;i++){if(F[i])continue;let w=0;for(let k=0;k<4;k++)if(si[i*4+k]===jh)w+=sw[i*4+k];if(w>.5&&p.getZ(i)-q.z>.035*u&&Math.abs(p.getX(i)-q.x)<.075*u&&p.getY(i)-q.y>-.06*u&&p.getY(i)-q.y<.075*u)F[i]=3}}
+      if(o.material&&o.material.name==='ashrosto'){const U=g.attributes.uv;for(let i=0;i<F.length;i++)if(U.getX(i)>.8)F[i]=4}/* rosto da Ash: sem perder os traços no modo leve */}
 function setupEmber(g){
   const root=g.scene,holder=new THREE.Group();holder.add(root);scene.add(holder);EMB.holder=holder;EMB.root=root;
   if(SKIN==='ember'||CHAR!=='ash')bodyShape(root,CHAR);
@@ -2436,14 +2437,14 @@ function setupEmber(g){
   ch.visible=false;EMB.ok=true;loadHD();
 }
 const SLIMX=window.__slim!=null?window.__slim:0;
-const SKINS={ember:{n:'ASH CLÁSSICA',f:'ash3.json',hd:'ash3_cor_hd.jpg',d:'Jaqueta laranja cropped, macacão preto e tênis de corrida.'},capuz:{n:'SOMBRA CARMESIM',f:'capuz.json',hd:'capuz_cor_hd.jpg',d:'Capuz e sobretudo rasgado, preto e vermelho.'}};
+const SKINS={ember:{n:'ASH CLÁSSICA',f:'ash4.json',hd:'ash4_cor_hd.jpg',d:'Jaqueta laranja cropped, macacão preto e tênis de corrida.'},capuz:{n:'SOMBRA CARMESIM',f:'capuz.json',hd:'capuz_cor_hd.jpg',d:'Capuz e sobretudo rasgado, preto e vermelho.'}};
 let SKIN='ember';try{const k=localStorage.getItem('ilhaSkin');if(k&&SKINS[k])SKIN=k}catch(e){}
 const CHARS={ash:{n:'ASH',r:'MOBILIDADE',c:'#ff7a1a',d:'Batedora do Circuito Carmesim. Corre, salta com o jetpack e luta em qualquer canto da ilha.'},
   vita:{n:'VITA',r:'SUPORTE · CURA',c:'#2affb0',d:'Médica de campo com o drone NOVA. Cura você e o time, segura a luta e reergue o grupo.'},
   tork:{n:'TORK',r:'DEFESA · ESCUDO',c:'#7dff4a',m:1,d:'Soldado meio humano, meio máquina. Ergue muralhas de energia e segura a linha de frente para o time.'},
   kai:{n:'KAI',r:'RASTREIO',c:'#ff8a2a',m:1,d:'Batedor que lê o campo. Vê pegadas dos inimigos, escaneia a área e marca alvos através das paredes.'}};
 let CHAR='ash';try{const k=localStorage.getItem('ilhaChar');if(k&&CHARS[k])CHAR=k}catch(e){}
-const modelOf=(c,k)=>({vita:{f:'vita3.json',hd:'vita3_cor_hd.jpg'},tork:{f:'tork3.json',hd:'tork3_cor_hd.jpg'},kai:{f:'kai3.json',hd:'kai3_cor_hd.jpg'}})[c]||SKINS[k];
+const modelOf=(c,k)=>({vita:{f:'vita3.json',hd:'vita3_cor_hd.jpg'},tork:{f:'tork3.json',hd:'tork3_cor_hd.jpg'},kai:{f:'kai4.json',hd:'kai4_cor_hd.jpg'}})[c]||SKINS[k];
 let MODEL=modelOf(CHAR,SKIN),MASC=!!CHARS[CHAR].m;
 // troca de personagem na hora, sem recarregar o jogo: cada personagem montado fica guardado pronto (CHST) e a troca só muda qual está em uso
 const CHST={},CHLD={},KIT={},AVC={},chKey=(c,k)=>c==='ash'?'ash_'+k:c;let chBusy=false;
@@ -2747,7 +2748,7 @@ function doAct(a){if(a==='rev'){revGo();return}if(P.down&&!['map','ping','mic','
   if(a==='jump'&&P.crouch){setCrouch(false);return}
   if(a==='jump'){const d=moveDir();const cl=climbCheck(d.x,d.z);
     if(cl&&(S.climbMode==='trad'||!P.ground||cl.type==='hop')){startClimb(cl,d);return}
-    if(P.ground||P.slide>0){P.vy=7.3;P.ground=false;if(P.slide>0){P.slide=0;P.slideCd=.3}play('jump',.8,1,()=>sfx(700,.12,.15));P.wantClimb=.35;JET.hop=.6;for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<6;i++)emit('jet',_v1.x,_v1.y,_v1.z)}}}
+    if(P.ground||P.slide>0){P.vy=7.3;P.ground=false;if(P.slide>0){P.slide=0;P.slideCd=.3}play('jump',.8,1,()=>sfx(700,.12,.15));P.wantClimb=.35;JET.hop=.6;for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<6;i++)jetEm('jet',_v1.x,_v1.y,_v1.z)}}}
   else if(a==='reload'){const s=curW();if(s&&s.mag<magCap(s.id)&&INV.ammo[WPN[s.id].am]>0&&reload<=0){reload=WPN[s.id].rl;reloadT0=reload;play(s.id==='cobra'||s.id==='nebula'?'reload_pistol':'reload_rifle',.8,1,()=>sfx(4500,.05,.2))}}
   else if(a==='slide'&&false){
     const sp0=Math.hypot(P.vx,P.vz);let dx,dz;if(sp0>1){dx=P.vx/sp0;dz=P.vz/sp0}else{const d=moveDir();dx=d.x;dz=d.z}
@@ -2995,7 +2996,7 @@ function shipsTick(){if(!FLEET.list.length&&!FLEET.m)return;const M=shipFleet();
 function boxJoin(L){const p=[],n=[];for(const m of L){m.updateMatrix();const g=m.geometry.toNonIndexed(),q=g.attributes.position,v=new V3();for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i).applyMatrix4(m.matrix);p.push(v.x,v.y,v.z);n.push(g.attributes.normal.getX(i),g.attributes.normal.getY(i),g.attributes.normal.getZ(i))}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));return g}
 async function brStart(){brStop();if(!EMB.ok||!GAS.on)return;BRB.su=DROP.u||0;const real=NET.world?Math.max(1,NET.list().length):1,n=OBR.on?OBR.oth.length:Math.max(0,(S.fewBots&&effKey()==='baixo'&&!NET.world?20:BR_MAX)-real);BRB.on=true;BRB.won=false;const trio=OBR.on?OBR.T>1:PROF.sq==='trio';brFresh();for(const b of BRB.list){b.ally=false;b.rem=false;b.sid=null}BRB.trio=trio;boxGeo();if(OBR.on)obrFleet();else shipPlan(trio?Math.ceil(Math.max(0,n-2)/3):n);
   try{await Promise.race([loadBotProtos(),new Promise(r=>setTimeout(r,9000))])}catch(e){}if(!GAS.on||!BRB.on)return;
-  for(let i=0;i<n;i++){let b=BRB.list[i];const ch=OBR.on?OBR.oth[i].ch:BOT_CH[i%4];if(b&&b.ch!==(BPROTO[ch]?ch:null)&&BPROTO[ch]){scene.remove(b.holder,b.tag,b.disc);BRB.list[i]=b=null}if(!b){b=makeBot(200+i,ch);BOTS.pop();b.st=JPS[1+i%(JPS.length-1)];b.noz=[];b.pack=buildJetpack(b.st,b.noz);b.pack.position.set(0,1.22,-.06);b.holder.add(b.pack);
+  for(let i=0;i<n;i++){let b=BRB.list[i];const ch=OBR.on?OBR.oth[i].ch:BOT_CH[i%4];if(b&&b.ch!==(BPROTO[ch]?ch:null)&&BPROTO[ch]){scene.remove(b.holder,b.tag,b.disc);BRB.list[i]=b=null}if(!b){b=makeBot(200+i,ch);BOTS.pop();b.st=JPS[i%JPS.length];b.noz=[];b.pack=buildJetpack(b.st,b.noz,1);b.pack.userData.b=b;b.pack.position.set(0,1.22,-.06);b.holder.add(b.pack);
       b.fl=b.noz.map(()=>{const m=new THREE.Mesh(new THREE.ConeGeometry(.06,.55,8,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(...b.st.f),transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));m.rotation.x=PI;m.position.y=-.27;return m});
       b.noz.forEach((nz,k)=>nz.add(b.fl[k]));BRB.list[i]=b}
     b.ally=trio&&i<2;b.ship=b.ally?null:FLEET.list[trio?(i-2)/3|0:i]||null;let x,z;if(b.ship){[x,z]=[b.ship.tx,b.ship.tz];for(let t=0;t<20;t++){const a=Math.random()*PI*2,d=2+Math.random()*(trio?9:6),X=b.ship.tx+Math.cos(a)*d,Z=b.ship.tz+Math.sin(a)*d,h=H(X,Z);if(h<1)continue;const g=groundAt(X,Z,h+2);if(g-h>.6||blocked(X,Z,g+.3,1.4))continue;x=X;z=Z;break}}else[x,z]=brCity();b.sq=!trio?100+i:b.ally?0:1+((i-2)/3|0);b.team=b.ally?'blue':'red';b.name=BR_N[i%BR_N.length];b.hp=100;{const q=Math.random();b.lv=q<.88?2:q<.97?3:4}b.shMax=COLCAP[b.lv];b.sh=b.shMax;b.down=false;b.rev=0;b.help=0;b.dnBy=null;b.cro=null;b.gG.visible=true;b.alive=true;b.dead=0;b.dy=0;b.kills=0;
@@ -3234,20 +3235,17 @@ function emoteGo(){if(!running||DROP.mode||P.car||P.swim||P.climb||P.dead||!EMB.
 function emoteTick(){if(EMOTE.pend){if(P.speed>.8||firing||!P.ground||P.dead){EMOTE.pend=0;if(EMOTE.unhol){EMOTE.unhol=false;P.hol=false}}else if((EMB.hT||0)>=.97||performance.now()-EMOTE.pend>1500){EMOTE.pend=0;EMOTE.L=null;EMOTE.t=EMB.WVd||2.6;EMB.WV.time=0;EMB.WV.paused=false;EMB.WV.enabled=true}}if(EMOTE.t>0&&(P.speed>.8||firing||aiming||!P.ground||P.car||DROP.mode||P.dead))EMOTE.t=0;const on=EMOTE.t>0;if(on!==EMOTE.on){EMOTE.on=on;if(!on&&EMOTE.unhol){EMOTE.unhol=false;if(P.hol&&curW()){P.hol=false;try{$('bHolster').textContent='GUARDAR'}catch(e){}}}const b=$('bEmote');if(b)b.classList.toggle('on',on)}}
 const JET={gap:0,pack:null,noz:[],rib:[],burst:0,st:-1};
 // estilos de jetpack (EQUIPAMENTOS no lobby). b=laterais/topo, s=corpo, a=luzes, f=cor da chama
-const JPS=[{n:'PADRÃO DA ASH',d:'Amarelo e preto, o clássico',b:0xf2b80f,s:0x2e2e33,a:0xff7a12,f:[1,.58,.12],img:''},
-  {n:'CIANO GLACIAL',d:'Branco com luzes ciano',b:0xe9eef4,s:0x2a2d35,a:0x3fd8ff,f:[.3,.75,1],img:'items/jp/jp1.png'},
-  {n:'LARANJA TURBO',d:'Laranja com chama forte',b:0xf29a1a,s:0x2b2a2e,a:0xffd04a,f:[1,.55,.1],img:'items/jp/jp2.png'},
-  {n:'ROXO SOMBRIO',d:'Roxo com brilho violeta',b:0x7b3ce6,s:0x1d1a28,a:0xc47cff,f:[.8,.35,1],img:'items/jp/jp3.png'},
-  {n:'COELHINHO ROSA',d:'Rosa com orelhinhas · rastro de estrelas',b:0xf27ac2,s:0xf0e8ee,a:0xff9ae2,f:[1,.4,.9],img:'items/jp/jp4.png',ears:1,model:'rosa',stars:1},
-  {n:'MILITAR OLIVA',d:'Verde oliva de combate',b:0x5d6b3c,s:0x2a2a26,a:0xffa040,f:[1,.6,.15],img:'items/jp/jp5.png'},
-  {n:'ENERGIA AZUL',d:'Tubos de energia azul',b:0x2c3242,s:0xd8dde2,a:0x3a9aff,f:[.25,.6,1],img:'items/jp/jp6.png',tubes:1},
-  {n:'VERMELHO BRASA',d:'Vermelho com chama quente',b:0xd8261c,s:0x2a2224,a:0xff6a4a,f:[1,.28,.18],img:'items/jp/jp7.png'},
-  {n:'DOURADO REAL',d:'Preto com detalhes dourados',b:0x2b2b30,s:0x1c1c1f,a:0xffc81e,f:[1,.8,.22],img:'items/jp/jp8.png',gold:1}];
+const JPS=[{n:'DEMÔNIO RUBRO',d:'Vermelho com chifres · rastro vermelho',a:0xff4a3a,f:[1,.1,.06],img:'items/jp/jp_vermelho.png',model:'vermelho',nz:[[.079,-.204,-.152],[-.084,-.203,-.158]]},
+  {n:'LEÃO DE PRATA',d:'Prata com ouro · rastro amarelo ouro',a:0xffc81e,f:[1,.7,.1],img:'items/jp/jp_prata.png',model:'prata',nz:[[.08,-.204,-.125],[-.091,-.203,-.139]]},
+  {n:'ANJO AZUL',d:'Azul com asas e auréola · rastro azul',a:0x3a9aff,f:[.12,.5,1],img:'items/jp/jp_azul.png',model:'azul',nz:[[.091,-.204,-.109],[-.097,-.204,-.105]]},
+  {n:'COELHINHO ROSA',d:'Rosa com orelhinhas · rastro de estrelas',a:0xff9ae2,f:[1,.4,.9],img:'items/jp/jp4.png',model:'rosa',stars:1,nz:[[.082,-.195,-.184],[-.082,-.195,-.184]]}];
+// chama do jetpack na cor do modelo (rosa solta estrelas)
+function jetEm(t,x,y,z){const S_=jpStyle(),F=S_.f,q=emit(S_.stars?(t==='jetw'?'starw':'star'):t,x,y,z);if(q&&!S_.stars){const w=t==='jetw'?.35:0;if(!w)q.s.material.blending=THREE.NormalBlending;/* cor cheia mesmo em fundo claro */q.s.material.color.setRGB(F[0]+(1-F[0])*w,F[1]+(1-F[1])*w,F[2]+(1-F[2])*w)}return q}
 function jpStyle(){const i=(PROF&&PROF.jp)|0;return JPS[i]||JPS[0]}
 function jetPress(){if(P.down||!running||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead)return;const bj=$('bJet');bj.classList.add('down');setTimeout(()=>bj.classList.remove('down'),160);
   if(P.fuel<JET_C-.5){sfx(160,.08,.15);toastMsg('Jetpack sem carga');return}
   if(P.crouch)setCrouch(false);if(P.ground){P.ground=false;P.y+=.05}P.vy=Math.max(P.vy,0)*.35+JET_UP;{const i=input();let dx=Math.sin(P.face),dz=Math.cos(P.face);if(i.mag>.2){const f=camFwd(),r=camRight();dx=r.x*i.ix+f.x*i.iy;dz=r.z*i.ix+f.z*i.iy;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}JET.fx=dx*JET_FWD;JET.fz=dz*JET_FWD;P.vx=JET.fx;P.vz=JET.fz}P.fuel=Math.max(0,P.fuel-JET_C);JET.up=.5;JET.dsh=0;JET.burst=.45;P.jetIdle=0;EMB.kick=1;EMB.jT=0;EMB.jOn=true;
-  if(!SND.buf.jet)sfx(900,.18,.22);for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<10;i++)emit('jet',_v1.x,_v1.y,_v1.z)}}
+  if(!SND.buf.jet)sfx(900,.18,.22);for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<10;i++)jetEm('jet',_v1.x,_v1.y,_v1.z)}}
 // ================= HABILIDADES DA ASH =================
 // Passiva  Carga Instantânea: abate recarrega todo o jetpack.
 // Tática   Evasiva Rápida (20 s): avanço rápido para onde você vai, desvia de tiros durante o avanço, fica imune a efeitos de habilidades por 1,5 s e recarrega a arma.
@@ -3376,7 +3374,7 @@ K=KIT.kai={tac:16,ult:90,ch:1,i:{}};{
   sv('bAbU','<svg viewBox="0 0 48 48"><path d="M3 24s8-13 21-13 21 13 21 13-8 13-21 13S3 24 3 24z" fill="#ff8a2a33" stroke="#ff8a2a" stroke-width="2.6"/><circle cx="24" cy="24" r="8" fill="#ff8a2a"/><circle cx="24" cy="24" r="3.4" fill="#2a1206"/><path d="M24 2v6M24 40v6" stroke="#ff8a2a" stroke-width="2.4"/></svg>','Suprema: Olho do Caçador')}}
 if(CHAR!=='ash')setTimeout(kitApply,0);
 function abReset(){torkReset();kaiReset();if(CHAR==='vita'){VITA.dT=0;VITA.dr=0;if(VITA.ring)VITA.ring.visible=false;if(VITA.beam)VITA.beam.visible=false}AB.tac.t=0;AB.over=0;AB.stk=0;AB.imm=0;AB.dash=0;abHud(true)}
-function abPassive(){if(CHAR==='vita'){vitaKill();return}if(CHAR==='tork'||CHAR==='kai'){const el=$('abP');el.classList.remove('fx');void el.offsetWidth;el.classList.add('fx');return}P.fuel=100;P.jetIdle=1;const el=$('abP');el.classList.remove('fx');void el.offsetWidth;el.classList.add('fx');sfx(1300,.07,.12);for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<5;i++)emit('jet',_v1.x,_v1.y,_v1.z)}}
+function abPassive(){if(CHAR==='vita'){vitaKill();return}if(CHAR==='tork'||CHAR==='kai'){const el=$('abP');el.classList.remove('fx');void el.offsetWidth;el.classList.add('fx');return}P.fuel=100;P.jetIdle=1;const el=$('abP');el.classList.remove('fx');void el.offsetWidth;el.classList.add('fx');sfx(1300,.07,.12);for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<5;i++)jetEm('jet',_v1.x,_v1.y,_v1.z)}}
 function abTac(){if(CHAR==='vita'){vitaTac();return}if(CHAR==='tork'){torkTac();return}if(CHAR==='kai'){kaiTac();return}if(!running||DROP.mode||P.car||P.dead||P.climb||P.swim)return;if(AB.tac.t>0){sfx(160,.06,.1);return}
   AB.tac.t=AB.tac.cd;AB.imm=1.5;AB.dash=.3;const {ix,iy,mag}=input(),f=camFwd(),r=camRight();let dx,dz;if(mag>.2){dx=r.x*ix+f.x*iy;dz=r.z*ix+f.z*iy}else{dx=Math.sin(P.face);dz=Math.cos(P.face)}const l=Math.hypot(dx,dz)||1;AB.dx=dx/l;AB.dz=dz/l;
   if(P.crouch)setCrouch(false);const s=curW();if(s){const W=WPN[s.id],have=INV.ammo[W.am]||0,n=Math.min(magCap(s.id)-s.mag,have);if(n>0){s.mag+=n;INV.ammo[W.am]=have-n}reload=0;updInvHud()}
@@ -3487,7 +3485,7 @@ const DASH_DIR=[[0,1],[1,0],[0,-1],[-1,0]];
 function jetDash(di){if(P.down||!running||DROP.mode||P.climb||P.car||P.swim||P.dead||P.hop)return;if(P.fuel<JET_C-.5){sfx(160,.08,.15);toastMsg('Jetpack sem carga');return}
   const f=camFwd(),r=camRight();let ix=0,iy=1;if(di!=null){[ix,iy]=DASH_DIR[di]}else{const i=input();if(i.mag>.2){ix=i.ix;iy=i.iy}}
   const dx=r.x*ix+f.x*iy,dz=r.z*ix+f.z*iy,l=Math.hypot(dx,dz)||1;if(P.crouch)setCrouch(false);if(P.ground){P.ground=false;P.y+=.05}P.vx=dx/l*JET_SPD;P.vz=dz/l*JET_SPD;P.vy=Math.max(P.vy,3.6);P.fuel=Math.max(0,P.fuel-JET_C);JET.burst=.4;JET.dsh=.43;P.jetIdle=0;EMB.kick=1;EMB.jT=0;EMB.jOn=true;
-  if(!SND.buf.jet)sfx(900,.18,.22);for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<8;i++)emit('jet',_v1.x,_v1.y,_v1.z)}}
+  if(!SND.buf.jet)sfx(900,.18,.22);for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<8;i++)jetEm('jet',_v1.x,_v1.y,_v1.z)}}
 // medidor curvo de combustível: 4 segmentos em volta do Subir e do Dash + arco ao lado da mira enquanto usa
 function arcD(cx,cy,r,a0,a1){const p=a=>(cx+r*Math.sin(a)).toFixed(1)+' '+(cy-r*Math.cos(a)).toFixed(1);return 'M'+p(a0)+'A'+r+' '+r+' 0 '+((a1-a0)>PI?1:0)+' 1 '+p(a1)}
 function jetHud(dt){const f=Math.round(P.fuel);
@@ -3500,33 +3498,16 @@ const JET_MAX=13;
 const JET_SPD=23,JET_UP=16.5,JET_FWD=6.5,JET_N=3,JET_C=100/3; // 3 cargas de jetpack/dash
 function jetPhys(dt){if(JET.dsh>0){JET.dsh-=dt;/* impulso curto: sai rápido e freia no final */const v=Math.hypot(P.vx,P.vz);if(JET.dsh<.25&&v>9){const k=Math.max(9/v,Math.exp(-5*dt));P.vx*=k;P.vz*=k}}if(JET.up>0){JET.up-=dt;P.vx+=(JET.fx-P.vx)*Math.min(1,10*dt);P.vz+=(JET.fz-P.vz)*Math.min(1,10*dt)}}
 // jetpacks feitos em 3D (Meshy/Tripo): carregados uma vez e usados por quem tiver o estilo
-const JPM={},JPM_F={rosa:'jp_rosa.glb?v=2'};
-function loadJpModels(){if(!THREE.GLTFLoader)return;for(const [k,f] of Object.entries(JPM_F))new THREE.GLTFLoader().load(f,gl=>{let m=null;gl.scene.traverse(o=>{if(o.isMesh&&!m)m=o});if(!m)return;
-  JPM[k]={geo:m.geometry,mat:m.material};if(jpStyle().model===k)JET.st=-1},undefined,e=>console.warn('jetpack',k,e))}
+const JPM={},JPM_F={vermelho:'jp_vermelho.glb?v=1',prata:'jp_prata.glb?v=1',azul:'jp_azul.glb?v=1',rosa:'jp_rosa.glb?v=3'},JPW=[];
 const JP_K=.88; // tamanho do jetpack nas costas
-function buildJetpack(st,NZ){st=st||JPS[0];NZ=NZ||JET.noz;
-  if(st.model&&JPM[st.model]){const M=JPM[st.model],g=new THREE.Group(),m=new THREE.Mesh(M.geo,M.mat),S=.48;m.rotation.y=PI;m.scale.setScalar(S);m.position.set(0,-.2,-.112);g.add(m);g.scale.setScalar(JP_K);
-    for(const x of [-.082,.082]){const e=new THREE.Object3D();e.position.set(x,-.195,-.184);g.add(e);NZ.push(e)}return g}
-  const g=new THREE.Group(),M=(c,m=.35,r=.5)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r}),B=(w,h,d,mat,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);g.add(o);return o};
-  const Y=M(st.b,.3,.45),K=M(0x1c1b1d,.4,.55),D=M(st.s,.5,.5),GL=new THREE.MeshBasicMaterial({color:st.a});
-  if(st.ears)for(const x of [-.09,.09]){const e=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),Y);e.scale.set(.045,.13,.02);e.position.set(x,.38,-.1);e.rotation.z=x>0?-.18:.18;g.add(e);const n=new THREE.Mesh(new THREE.BoxGeometry(.03,.13,.01),GL);n.position.set(x*1.02,.38,-.083);n.rotation.z=e.rotation.z;g.add(n)}
-  if(st.tubes)for(const x of [-.2,.2]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.36,12),GL);t.position.set(x,.03,-.1);g.add(t);for(const y of [-.17,.2]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.04,12),K);c.position.set(x,y,-.1);g.add(c)}}
-  if(st.gold){B(.12,.12,.012,GL,0,.1,-.195);B(.36,.02,.2,GL,0,.28,-.1)}
-  B(.3,.42,.16,D,0,.03,-.1);                                   // corpo escuro
-  for(const x of [-.165,.165])B(.055,.46,.19,Y,x,.03,-.1);     // laterais amarelas
-  B(.34,.06,.19,Y,0,.25,-.1);B(.34,.05,.19,Y,0,-.19,-.1);      // topo e base amarelos
-  B(.2,.3,.012,K,0,.03,-.185);                                 // tampa do compartimento
-  for(const x of [-.05,.05])B(.026,.24,.01,GL,x,.03,-.193);    // faixas laranja
-  B(.22,.035,.035,K,0,.3,-.06);                                // alça
-  for(const x of [-.17,.17])B(.03,.1,.06,K,x,.12,-.2);
-  for(const x of [-.13,.13]){const an=new THREE.Mesh(new THREE.CylinderGeometry(.006,.008,.26,5),K);an.position.set(x,.42,-.05);g.add(an)}
-  for(const x of [-.09,.09]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,.1,12),K);t.position.set(x,-.26,-.12);g.add(t);
-    const r=new THREE.Mesh(new THREE.TorusGeometry(.055,.012,6,14),GL);r.rotation.x=PI/2;r.position.set(x,-.31,-.12);g.add(r);
-    const c=new THREE.Mesh(new THREE.CircleGeometry(.045,12),GL);c.rotation.x=PI/2;c.position.set(x,-.312,-.12);g.add(c);
-    const e=new THREE.Object3D();e.position.set(x,-.33,-.12);g.add(e);NZ.push(e)}
-  g.scale.setScalar(.58*JP_K);return g}
-function makeRibbon(){const N=70,geo=new THREE.BufferGeometry(),pos=new Float32Array(N*2*3),col=new Float32Array(N*2*3),idx=[];
-  for(let i=0;i<N-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}geo.setIndex(idx);geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+function jpMesh(g,k,lo){const M=JPM[k],m=new THREE.Mesh(lo&&M.lo||M.geo,M.mat);m.rotation.y=PI;m.scale.setScalar(.48);m.position.set(0,-.2,-.112);g.add(m)}
+function loadJpModels(){if(!THREE.GLTFLoader)return;for(const [k,f] of Object.entries(JPM_F))new THREE.GLTFLoader().load(f,gl=>{const L=[];gl.scene.traverse(o=>{if(o.isMesh)L.push(o)});if(!L.length)return;L.sort((a,b)=>b.geometry.index.count-a.geometry.index.count);
+  {const m=L[0].material;if(k!=='rosa'&&m.map){m.metalness=.08;m.emissive.setScalar(.3);m.emissiveMap=m.map}/* cores vivas mesmo na sombra */}JPM[k]={geo:L[0].geometry,lo:L[1]&&L[1].geometry,mat:L[0].material};if(jpStyle().model===k)JET.st=-1;for(const w of JPW.splice(0)){if(w.k!==k){JPW.push(w);continue}jpMesh(w.g,k,w.lo);if(w.g.userData.b)w.g.userData.b.pkM=0}},undefined,e=>console.warn('jetpack',k,e))}
+// jetpack só com os modelos 3D; nos bots usa a versão leve. Se o arquivo ainda está chegando, o modelo entra assim que carregar
+function buildJetpack(st,NZ,lo){st=st||JPS[0];NZ=NZ||JET.noz;const g=new THREE.Group();if(JPM[st.model])jpMesh(g,st.model,lo);else if(lo)JPW.push({g,k:st.model,lo});g.scale.setScalar(JP_K);
+  for(const n of st.nz){const e=new THREE.Object3D();e.position.set(...n);g.add(e);NZ.push(e)}return g}
+function makeRibbon(){const N=70,geo=new THREE.BufferGeometry(),pos=new Float32Array(N*2*3),col=new Float32Array(N*2*4),idx=[];
+  for(let i=0;i<N-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}geo.setIndex(idx);geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,4));
   const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.frustumCulled=false;scene.add(m);return {m,pts:[],N}}
 const _rc=new V3(),_rd=new V3(),_rs=new V3(),_px=new V3(),_py=new V3(),_pz=new V3(),_pm=new THREE.Matrix4();
 const _jx=new V3();
@@ -3587,14 +3568,14 @@ function updJet(dt){{const si=(PROF.jp|0);if(JET.pack&&JET.st!==si){scene.remove
   jetHud(dt);
   // fontes do rastro: bicos nas costas e, sem o jetpack visível, também cintura e pés
   const SRC=JET.noz.map(n=>n.getWorldPosition(new V3()));if(jHide)jexPts(SRC);while(JET.rib.length<SRC.length)JET.rib.push(makeRibbon());
-  JET.rib.forEach((R,i)=>{const has=i<SRC.length;if(has)_v1.copy(SRC[i]);if(on&&has&&jVis){const nr=DROP.near||0,p0=R.pts[0],p1=R.pts[1];if(dropOn&&p1&&p1.t-p0.t<.034)p0.p.copy(_v1);else R.pts.unshift({p:_v1.clone(),t:0});if(dropOn){for(let n=dt*(20+75*nr);n>0&&(n>=1||Math.random()<n);n--){const q=emit(jpStyle().stars?'star':'jet',_v1.x,_v1.y-.1,_v1.z);if(q){q.vy=-7-6*nr-Math.random()*4;q.s0*=1.5+nr*1.3;q.life=q.max=q.max*(1+nr*.6)}}}const ST=jpStyle().stars;if(ST){if(Math.random()<dt*(dropOn?34:26)){const q=emit('star',_v1.x,_v1.y,_v1.z);if(q){q.vy=-2.5-Math.random()*2}}if(Math.random()<dt*18)emit('starw',_v1.x,_v1.y,_v1.z)}else{if(Math.random()<dt*40){const q=emit('jet',_v1.x,_v1.y,_v1.z);if(q){q.vy=-5-Math.random()*3}}if(Math.random()<dt*30)emit('jetw',_v1.x,_v1.y,_v1.z)}}
+  JET.rib.forEach((R,i)=>{const has=i<SRC.length;if(has)_v1.copy(SRC[i]);if(on&&has&&jVis){const nr=DROP.near||0,p0=R.pts[0],p1=R.pts[1];if(dropOn&&p1&&p1.t-p0.t<.034)p0.p.copy(_v1);else R.pts.unshift({p:_v1.clone(),t:0});if(dropOn){for(let n=dt*(20+75*nr);n>0&&(n>=1||Math.random()<n);n--){const q=jetEm('jet',_v1.x,_v1.y-.1,_v1.z);if(q){q.vy=-7-6*nr-Math.random()*4;q.s0*=1.5+nr*1.3;q.life=q.max=q.max*(1+nr*.6)}}}const ST=jpStyle().stars;if(ST){if(Math.random()<dt*(dropOn?34:26)){const q=emit('star',_v1.x,_v1.y,_v1.z);if(q){q.vy=-2.5-Math.random()*2}}if(Math.random()<dt*18)emit('starw',_v1.x,_v1.y,_v1.z)}else{if(Math.random()<dt*40){const q=jetEm('jet',_v1.x,_v1.y,_v1.z);if(q){q.vy=-5-Math.random()*3}}if(Math.random()<dt*30)jetEm('jetw',_v1.x,_v1.y,_v1.z)}}
     for(const q of R.pts)q.t+=dt;while(R.pts.length&&(R.pts.length>R.N||R.pts[R.pts.length-1].t>TL))R.pts.pop();
     const pa=R.m.geometry.attributes.position.array,ca=R.m.geometry.attributes.color.array;camera.getWorldPosition(_rc);
     for(let k=0;k<R.N;k++){const q=R.pts[Math.min(k,Math.max(0,R.pts.length-1))];if(!q){pa.fill(0);ca.fill(0);break}
       const q2=R.pts[Math.min(k+1,R.pts.length-1)],q0=R.pts[Math.min(Math.max(k-1,0),R.pts.length-1)];_rd.subVectors(q0.p,q2.p);if(_rd.lengthSq()<1e-6)_rd.set(0,1,0);_rs.subVectors(_rc,q.p).cross(_rd).normalize();
       const a0=k<R.pts.length?Math.max(0,1-q.t/TL):0,a=dropOn?Math.pow(a0,.8)*(jpStyle().stars?.8:.7):a0,w=(dropOn?.15+.08*(DROP.near||0):.07)*(dropOn?.25+a*.75:.4+a*.6);
-      for(let sd=0;sd<2;sd++){const o=(k*2+sd)*3,sg=sd?-1:1;pa[o]=q.p.x+_rs.x*w*sg;pa[o+1]=q.p.y+_rs.y*w*sg;pa[o+2]=q.p.z+_rs.z*w*sg;if(dropOn&&!jpStyle().stars){ca[o]=(i?.35:1)*a;ca[o+1]=(i?.85:.55)*a;ca[o+2]=(i?1:.2)*a}else{const F=jpStyle().f;ca[o]=F[0]*a;ca[o+1]=F[1]*a;ca[o+2]=F[2]*a}}}
-    R.m.geometry.attributes.position.needsUpdate=true;R.m.geometry.attributes.color.needsUpdate=true})}
+      for(let sd=0;sd<2;sd++){const o=(k*2+sd)*3,sg=sd?-1:1;pa[o]=q.p.x+_rs.x*w*sg;pa[o+1]=q.p.y+_rs.y*w*sg;pa[o+2]=q.p.z+_rs.z*w*sg;const F=jpStyle().f,c=(k*2+sd)*4;ca[c]=F[0];ca[c+1]=F[1];ca[c+2]=F[2];ca[c+3]=a}}
+    R.m.material.blending=jpStyle().stars?THREE.AdditiveBlending:THREE.NormalBlending;R.m.geometry.attributes.position.needsUpdate=true;R.m.geometry.attributes.color.needsUpdate=true})}
 
 // ================= LANÇAMENTO (nave) =================
 const DROP={mode:null,u:0,ship:null,props:[],sx:0,sz:0,dx:0,dz:0,len:1300,y:260,tilt:.5,lbl:[]};
@@ -4282,6 +4263,8 @@ const ARN_FX={bars:[],stage:null};
 
 // ---------- perfil do jogador (fica salvo no aparelho) ----------
 const PROF=(()=>{let p={};try{p=JSON.parse(localStorage.getItem('ilha_prof')||'{}')}catch(e){}return Object.assign({name:'ASH',lv:1,xp:0,coins:0,gems:0,wins:0,matches:0,kills:0,wpn:'furia',mode:'4x4',dif:'normal',friends:false},p,p.name==='EMBER'?{name:'ASH'}:{})})();
+// quem usava um jetpack antigo passa para o novo da cor mais parecida
+if(PROF.jpv!==2){PROF.jp=[1,2,1,2,3,1,2,0,1][PROF.jp|0]||0;PROF.jpv=2;saveProf()}
 // ---------- levar progresso entre apps (site instalado -> APK) por um código ----------
 function progCode(){saveProf();const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^ilha_/.test(k)&&k!=='ilha_nid')o[k]=localStorage.getItem(k)}return 'CC1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))+':FIM'}
 function progParse(t){t=(t||'').replace(/\s+/g,'');const m=t.match(/CC1:([A-Za-z0-9+/=]+):FIM/)||t.match(/CC1:([A-Za-z0-9+/=]+)/);if(!m)return null;try{return JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch(e){return 0}}
@@ -4699,7 +4682,7 @@ function botTag(b){const c=b.tagC,g=c.getContext('2d');g.clearRect(0,0,256,72);c
   if(b.down){g.font='bold 20px Chakra Petch,Arial,sans-serif';const t='CAÍDO · '+Math.max(0,Math.ceil(b.dnT))+' s';g.strokeText(t,128,56);g.fillStyle='#ffb020';g.fillText(t,128,56);b.tag.material.map.needsUpdate=true;return}
   g.fillStyle='rgba(0,0,0,.6)';g.fillRect(40,40,176,14);g.fillStyle='#eaeaea';g.fillRect(42,42,172*Math.max(0,b.hp)/100,10);if(b.shMax){g.fillStyle='#3a8dff';g.fillRect(42,56,172*Math.max(0,b.sh)/b.shMax,5)}b.tag.material.map.needsUpdate=true}
 // modelos dos bots: cada personagem do jogo (carrega em segundo plano; enquanto não chega usa o da jogadora)
-const BOT_CH=['ash','vita','tork','kai'],BPROTO={},BOT_FILE={ash:'ash3.json',vita:'vita3.json',tork:'tork3.json',kai:'kai3.json'};
+const BOT_CH=['ash','vita','tork','kai'],BPROTO={},BOT_FILE={ash:'ash4.json',vita:'vita3.json',tork:'tork3.json',kai:'kai4.json'};
 function loadBotProtos(){if(loadBotProtos.p||!EMB.ok||!THREE.GLTFLoader)return loadBotProtos.p;
   loadBotProtos.p=Promise.all(BOT_CH.map(ch=>{if(ch===CHAR&&(ch!=='ash'||SKIN==='ember')){BPROTO[ch]={proto:bakeHands(EMB.proto),anims:EMB.anims,ks:EMB.KS};return null}
     return new Promise(ok=>new THREE.GLTFLoader().load(BOT_FILE[ch],g=>{try{const root=g.scene;root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const m=o.material;if(m){m.metalness=0;m.roughness=Math.max(.5,m.roughness||.62);charLook(m);if(m.map){m.map.encoding=THREE.LinearEncoding;m.map.needsUpdate=true}m.needsUpdate=true}}});
