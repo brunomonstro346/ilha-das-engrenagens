@@ -502,7 +502,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 188</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 189</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -5390,7 +5390,7 @@ function gpwCollect(){const play=running,lw=effKey()==='baixo',t0=performance.no
   /* em fatias de poucos milissegundos, para o próprio preparo não travar */
   if(!GPW.rs)GPW.rs=gpwRoots();try{while(GPW.rs.length&&performance.now()-t0<2){const [o,ch]=GPW.rs.pop();if(o.one)vis(o);else o.traverse(q=>vis(q,ch))}}catch(e){console.warn('preparo',e)}if(!GPW.rs.length)GPW.rs=null}
 function gpwDraw(L){if(!GPW.g){GPW.g=new THREE.Group();GPW.g.name='preparo';GPW.g.position.y=-900}const G=GPW.g,rs=[];
-  for(const [o,g,m] of L){let q;if(o.isSprite)q=new THREE.Sprite(m);else if(o.isInstancedMesh){q=new THREE.InstancedMesh(g,m,1);q.instanceMatrix=o.instanceMatrix;q.instanceColor=o.instanceColor}else if(o.isSkinnedMesh){q=new THREE.SkinnedMesh(g,m);q.bind(o.skeleton,o.bindMatrix)}else q=new THREE.Mesh(g,m);if(o.morphTargetInfluences)q.morphTargetInfluences=o.morphTargetInfluences;q.frustumCulled=false;q.layers.set(31);G.add(q);const d=g.drawRange;rs.push([d,d.start,d.count]);d.start=0;d.count=3}
+  for(const [o,g,m] of L){let q;if(o.isSprite)q=new THREE.Sprite(m);else if(o.isInstancedMesh){q=new THREE.InstancedMesh(g,m,1);q.instanceMatrix=o.instanceMatrix;q.instanceColor=o.instanceColor}else if(o.isSkinnedMesh){q=new THREE.SkinnedMesh(g,m);q.bind(o.skeleton,o.bindMatrix)}else q=new THREE.Mesh(g,m);if(o.morphTargetInfluences)q.morphTargetInfluences=o.morphTargetInfluences;q.frustumCulled=false;q.layers.set(31);G.add(q);const d=g.drawRange;/* o mesmo modelo pode vir duas vezes: guarda o tamanho certo só na primeira */if(!rs.some(x=>x[0]===d)){rs.push([d,d.start,d.count]);d.start=0;d.count=3}}
   const lm=camera.layers.mask,ac_=renderer.autoClear,bg=scene.background,sa=renderer.shadowMap.autoUpdate,sn=renderer.shadowMap.needsUpdate,au=scene.autoUpdate,rt=renderer.getRenderTarget();
   for(const c of scene.children)if(c.isLight)c.layers.enable(31);
   try{scene.add(G);G.updateMatrixWorld(true);camera.layers.set(31);renderer.autoClear=false;scene.background=null;scene.autoUpdate=false;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;if(upsOn()&&!BLOOM.on&&UPS.rt)renderer.setRenderTarget(UPS.rt);renderer.render(scene,camera)}catch(e){console.warn('preparo',e)}
