@@ -1,3 +1,10 @@
+# 194
+Duas vidas: na primeira morte você volta pela nave; na segunda, um aliado te revive na caixa
+Ao usar kit, as armas vão sozinhas para as costas
+Pedras, cactos e formações do deserto não podem mais ser atravessados
+Poses novas da Ash e do Kai no lobby
+Mira assistida mais leve
+
 # 193
 Segurar no peitoril e subir pelas janelas, em todos os personagens
 Escudo com modelo 3D novo
