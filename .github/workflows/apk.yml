@@ -50,6 +50,9 @@ jobs:
           rsync -a --exclude='.git' --exclude='.github' --exclude='fs' --exclude='README.md' --exclude='_test.html' ./ ../app/www/
           # integridade: injeta versão + token oficial (secret) e iscas na cópia que vai pro APK
           python3 "$GITHUB_WORKSPACE/.github/apk/secinject.py" ../app/www/index.html "${{ steps.v.outputs.ver }}" "${{ secrets.CC_BUILD_TOKEN }}"
+          # lista da versão (atualização automática): vai dentro do APK e, assinada, na Release
+          python3 .github/apk/lista.py ../app/www "${{ steps.v.outputs.ver }}" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/apk-v${{ steps.v.outputs.ver }}-${{ github.run_number }}/CyberChase-v${{ steps.v.outputs.ver }}.apk" ../arqs
           cd ../app
           npm init -y >/dev/null
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
@@ -103,16 +106,30 @@ jobs:
           "$ANDROID_HOME/build-tools/$BT/apksigner" verify "$OUT"
           ls -la "$OUT"
 
+      # Atualização automática: primeiro sobem os arquivos do jogo (só os que ainda não estão lá, na Release fixa
+      # "app-arquivos"); depois sai a Release da versão com o APK e a lista assinada, e os apps passam a ver a versão nova.
       - name: Publicar em Releases
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: apk-v${{ steps.v.outputs.ver }}-${{ github.run_number }}
-          name: Cyber Chase · Versão ${{ steps.v.outputs.ver }} (APK)
-          body: |
-            Baixe o arquivo **CyberChase-v${{ steps.v.outputs.ver }}.apk** abaixo pelo celular e instale.
-            Para atualizar, instale o APK novo por cima do antigo (não precisa desinstalar).
-          files: CyberChase-v${{ steps.v.outputs.ver }}.apk
-          make_latest: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.v.outputs.ver }}
+        run: |
+          set -euo pipefail
+          .github/apk/assina.sh ../app/www/atual.txt atual.txt ~/cyberkey/cyber.keystore ~/cyberkey/pass
+          gh release view app-arquivos >/dev/null 2>&1 || gh release create app-arquivos --prerelease --title "Arquivos da atualização automática (não apagar)" \
+            --notes "O aplicativo baixa daqui só os arquivos que mudaram. Para instalar o jogo, use a versão mais recente do APK."
+          gh release view app-arquivos --json assets -q '.assets[].name' | sort > tem.txt
+          awk '$1=="f"{print $2".gz"}' ../app/www/atual.txt | sort -u > quer.txt
+          comm -13 tem.txt quer.txt > sobe.txt; echo "arquivos novos: $(wc -l < sobe.txt)"
+          sed 's#^#../arqs/#' sobe.txt | xargs -r -n 20 gh release upload app-arquivos --clobber
+          # confere que tudo subiu antes de liberar a versão
+          gh release view app-arquivos --json assets -q '.assets[]|select(.state=="uploaded")|.name' | sort > tem.txt
+          test -z "$(comm -13 tem.txt quer.txt)"
+          # limite de 1000 arquivos por Release: perto dele, tira os que a versão atual não usa
+          if [ "$(wc -l < tem.txt)" -gt 850 ]; then comm -23 tem.txt quer.txt | while read -r a; do gh release delete-asset app-arquivos "$a" -y; done; fi
+          printf '%s\n' "Baixe o arquivo **CyberChase-v$VER.apk** abaixo pelo celular e instale por cima do antigo (não precisa desinstalar)." \
+            "Quem já tem a versão 191 ou mais nova não precisa baixar: o jogo se atualiza ao abrir." > notas.md
+          gh release create "apk-v$VER-${{ github.run_number }}" "CyberChase-v$VER.apk" atual.txt --target "$GITHUB_SHA" --latest \
+            --title "Cyber Chase · Versão $VER (APK)" --notes-file notas.md
 
       - name: Log da montagem (se falhar)
         if: failure()

@@ -1,0 +1,61 @@
+name: Teste da atualização
+on: { push: { branches: [teste-atual] } }
+permissions: { contents: write }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Montar e compilar
+        run: |
+          set -euxo pipefail
+          exec > >(tee -a build.log) 2>&1
+          S=$PWD/.github/apk; mkdir -p ../app/www ../srv/arqs
+          rsync -a --exclude='.git' --exclude='.github' --exclude='fs' --exclude='README.md' ./ ../app/www/
+          python3 $S/secinject.py ../app/www/index.html 191 ""
+          python3 $S/lista.py ../app/www 191 https://github.com/brunomonstro346/ilha-das-engrenagens/releases/x ../srv/arqs
+          cp -r ../app/www ../www2
+          sed -i 's/>Versão 191</>Versão 192</; s#<div id="ccAt"#<div style="position:fixed;z-index:200;left:0;top:0;background:red;color:white;font:700 30px sans-serif">VERSAO 192 NOVA</div><div id="ccAt"#' ../www2/index.html
+          printf '\x00\x00\x00\x08free' >> ../www2/menu/entrada.mp4
+          echo ' ' >> ../www2/kai4.json; echo ' ' >> ../www2/ash4.json
+          printf '# 192\nNovidade de teste da versão 192\nOutra linha\n' | cat - $S/novidades.txt > n; cp n $S/novidades.txt
+          python3 $S/lista.py ../www2 192 https://github.com/brunomonstro346/ilha-das-engrenagens/releases/x ../srv/arqs
+          mkdir -p ~/k; echo senha123 > ~/k/pass
+          keytool -genkeypair -keystore ~/k/k.ks -alias cyber -keyalg RSA -keysize 2048 -validity 10000 -storepass senha123 -keypass senha123 -dname "CN=T"
+          bash $S/assina.sh ../www2/atual.txt ../srv/atual.txt ~/k/k.ks ~/k/pass
+          sed -i 's#REPO + "latest/download/atual.txt"#"http://10.0.2.2:8099/atual.txt"#; s#REPO + "download/app-arquivos/"#"http://10.0.2.2:8099/arqs/"#' $S/MainActivity.java
+          cd ../app; npm init -y >/dev/null; npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 >/dev/null
+          echo '{"appId":"com.brunomonstro346.cyberchase","appName":"Cyber Chase","webDir":"www","android":{"allowMixedContent":false,"backgroundColor":"#000000"},"server":{"androidScheme":"https"}}' > capacitor.config.json
+          npx cap add android; pip install pillow >/dev/null 2>&1 || true
+          python3 $S/prepare.py "$PWD" 191 1
+          sed -i 's#<application#<application android:usesCleartextTraffic="true"#' android/app/src/main/AndroidManifest.xml
+          npx cap sync android; cd android; chmod +x gradlew; ./gradlew assembleRelease --no-daemon -q
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1); B="$ANDROID_HOME/build-tools/$BT"
+          $B/zipalign -f -p 4 $(find app/build/outputs -name '*release*.apk' | head -1) a.apk
+          $B/apksigner sign --ks ~/k/k.ks --ks-key-alias cyber --ks-pass file:$HOME/k/pass --out $GITHUB_WORKSPACE/t.apk a.apk
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          cores: 4
+          ram-size: 5120M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/teste.sh
+      - name: Resultado
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          tar czf r.tgz build.log out 2>/dev/null || tar czf r.tgz build.log
+          gh release delete teste-atual -y --cleanup-tag || true
+          gh release create teste-atual r.tgz --prerelease --latest=false --target $GITHUB_SHA --title "teste interno" --notes "teste"

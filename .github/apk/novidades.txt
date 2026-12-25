@@ -1,0 +1,2 @@
+# 191
+Atualização automática: o jogo se atualiza sozinho ao abrir, sem baixar o APK de novo

@@ -40,6 +40,7 @@ for root, _, files in os.walk(os.path.join(A, 'java')):
     for f in files:
         if f == 'MainActivity.java':
             shutil.copy(os.path.join(src, 'MainActivity.java'), os.path.join(root, f))
+            shutil.copy(os.path.join(src, 'Atual.java'), os.path.join(root, 'Atual.java'))
 
 # ícone do jogo em todos os tamanhos (tira o ícone adaptativo padrão do Capacitor)
 res = os.path.join(A, 'res')

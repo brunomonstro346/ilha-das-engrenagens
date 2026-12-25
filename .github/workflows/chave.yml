@@ -1,0 +1,21 @@
+# O GitHub apaga o cache que fica 7 dias sem uso, e a chave de assinatura do app mora nele.
+# Sem a mesma chave, nem o APK novo nem a atualização automática são aceitos nos celulares. Aqui ela é só lida, para não vencer.
+name: Manter chave do app
+
+on:
+  schedule:
+    - cron: '17 9 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chave:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/cyberkey
+          key: cyber-apk-key-v1
+          fail-on-cache-miss: true
