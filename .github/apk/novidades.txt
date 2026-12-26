@@ -1,3 +1,8 @@
+# 198
+Jetpack para os lados, frente e trás: 2 usos, recarrega rápido
+Jetpack para cima: 1 uso, recarrega mais devagar e cai um pouco para a frente
+Novo movimento do corpo na subida, na queda e no pouso
+
 # 197
 Jetpack para os lados: a perna de cima dobra o joelho e a de baixo fica esticada
 
