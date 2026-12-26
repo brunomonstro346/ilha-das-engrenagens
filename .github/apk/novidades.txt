@@ -1,3 +1,7 @@
+# 200
+Corrida para os lados nova, mais natural
+Jetpack para cima sobe um pouco mais
+
 # 199
 Mira assistida bem mais leve: não gruda mais no adversário
 Tiro na cabeça agora precisa acertar a cabeça de verdade

@@ -535,7 +535,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 199</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 200</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3552,7 +3552,7 @@ function jetHud(dt){const f=Math.round(P.fuel)*1000+Math.round(P.fuelU);
     b.classList.toggle('low',fu<C-.5)}}
 function jetRelease(){P.jetHold=false}
 const JET_MAX=13;
-const JET_FALL=42,JET_SPD=35,JET_UP=27,JET_G=56,JET_FWD=11.5,JET_FWD0=4.5,JET_FWDC=7.5,JET_N=2,JET_C=100/2,JET_RD=50/3,JET_RU=100/7; // dash: 2 cargas, 3 s cada; subir: 1 carga, 7 s
+const JET_FALL=42,JET_SPD=35,JET_UP=29.5,JET_G=56,JET_FWD=11.5,JET_FWD0=4.5,JET_FWDC=7.5,JET_N=2,JET_C=100/2,JET_RD=50/3,JET_RU=100/7; // dash: 2 cargas, 3 s cada; subir: 1 carga, 7 s
 function jetPhys(dt){if(JET.dsh>0){JET.dsh-=dt;/* impulso curto: sai rápido e freia no final */const v=Math.hypot(P.vx,P.vz);if(JET.dsh<.25&&v>11){const k=Math.max(11/v,Math.exp(-6*dt));P.vx*=k;P.vz*=k}}if(JET.up>0){JET.up-=dt;P.vx+=(JET.fx-P.vx)*Math.min(1,10*dt);P.vz+=(JET.fz-P.vz)*Math.min(1,10*dt)}
   else if(JET.fw){if(P.ground)JET.fw=false;else if(input().mag<.08){const k=Math.min(1,4*dt);P.vx+=(JET.dx*JET_FWDC-P.vx)*k;P.vz+=(JET.dz*JET_FWDC-P.vz)*k}}}
 // jetpacks feitos em 3D (Meshy/Tripo): carregados uma vez e usados por quem tiver o estilo
@@ -3756,8 +3756,8 @@ function dropHud(){ldrHud();const alt=Math.max(0,P.y-H(P.x,P.z));$('dAlt').textC
 // ================= PASSO =================
 const turnTo=(a,b,k)=>a+(((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI)*Math.min(1,k);
 // o corpo acompanha o analógico até 90° para cada lado; para trás anda de costas (nunca fica de frente para a câmera)
-const wrapA=a=>((a+PI)%(2*PI)+2*PI)%(2*PI)-PI,BODY_MAX=PI/2;
-function bodyTurn(mv,k){let t=0;if(mv!=null){const d=wrapA(mv-camYaw),a=Math.abs(d);if(a>(P.bk?1.7:1.92))P.bk=true;else P.bk=false;t=P.bk?clamp(wrapA(d+PI),-.6,.6):clamp(d,-BODY_MAX,BODY_MAX)}else P.bk=false;
+const wrapA=a=>((a+PI)%(2*PI)+2*PI)%(2*PI)-PI,BODY_MAX=PI/2,BODY_SIDE=()=>!P.crouch&&(P.sprint||input().mag>.62)?1.05:BODY_MAX;// correndo de lado: quadril e pernas vão para o lado e o tronco fica meio virado para a frente
+function bodyTurn(mv,k){let t=0;if(mv!=null){const d=wrapA(mv-camYaw),a=Math.abs(d);if(a>(P.bk?1.7:1.92))P.bk=true;else P.bk=false;t=P.bk?clamp(wrapA(d+PI),-.6,.6):clamp(d,-BODY_SIDE(),BODY_SIDE())}else P.bk=false;
   // gira sempre passando pelas costas, contado a partir da câmera
   let f=wrapA(P.face-camYaw);if(P.btIn&&now-(P.btT||0)<120)f=clamp(f,-BODY_MAX,BODY_MAX);f+=(t-f)*Math.min(1,k);P.btT=now;P.btIn=Math.abs(f)<=BODY_MAX+.01;P.face=camYaw+f}
 function moveDir(){const {ix,iy,mag}=input();if(mag>.08){const f=camFwd(),r=camRight(),dx=r.x*ix+f.x*iy,dz=r.z*ix+f.z*iy,l=Math.hypot(dx,dz)||1;return {x:dx/l,z:dz/l}}
@@ -4111,7 +4111,7 @@ function step(dt){try{padTick(dt)}catch(e){}landTick(dt);
       if(P.sprint&&mag<.08){P.sprint=false;$('bSprint').classList.remove('lock')}
       if(S.autoRun!=='off'&&!P.crouch&&!aiming&&mag>.08){P.arT=mag>.93?(P.arT||0)+dt:0;if(!P.sprint&&(S.autoRun==='sempre'||P.arT>.45)){P.sprint=true;$('bSprint').classList.add('lock')}}if(P.crouch&&P.sprint)setCrouch(false);
       let spd=mag>.08?((mag>.62||P.sprint)?(P.hol&&(EMB.hT||0)>.9?9.3:8.6):3.2+mag*2.2):0;
-      if(S.moveStyle!=='livre'&&mag>.08){const lat=Math.abs(ix)/(Math.hypot(ix,iy)||1);if(iy<.35)spd=Math.min(spd,3.1);else spd*=1-.2*lat}if(aiming)spd=Math.min(spd,3.4);if(healT>0)spd=Math.min(spd,2.0);if(P.crouch)spd=Math.min(spd,mag>.62?3.1:2.2);if(P.down)spd=Math.min(spd,1.35);if(RV.b)spd=0;if(P.swim){spd=mag>.08?(mag>.62||P.sprint?4.4:2.8):0;if(P.speed>1&&Math.random()<dt*10)emit('dust',P.x+Math.sin(P.face)*.8,-.05,P.z+Math.cos(P.face)*.8)}else if(P.y<-.4&&H(P.x,P.z)<-.6){spd*=.55;if(P.speed>1&&Math.random()<.3)emit('dust',P.x,-.05,P.z)}if(iy<-.5&&Math.abs(ix)<.75)spd=Math.min(spd,4.2);
+      if(S.moveStyle!=='livre'&&mag>.08){const lat=Math.abs(ix)/(Math.hypot(ix,iy)||1);if(iy<-.35||iy<.35&&!(mag>.62||P.sprint))spd=Math.min(spd,3.1);else if(iy<.35)spd=Math.min(spd,6.4);else spd*=1-.2*lat}if(aiming)spd=Math.min(spd,3.4);if(healT>0)spd=Math.min(spd,2.0);if(P.crouch)spd=Math.min(spd,mag>.62?3.1:2.2);if(P.down)spd=Math.min(spd,1.35);if(RV.b)spd=0;if(P.swim){spd=mag>.08?(mag>.62||P.sprint?4.4:2.8):0;if(P.speed>1&&Math.random()<dt*10)emit('dust',P.x+Math.sin(P.face)*.8,-.05,P.z+Math.cos(P.face)*.8)}else if(P.y<-.4&&H(P.x,P.z)<-.6){spd*=.55;if(P.speed>1&&Math.random()<.3)emit('dust',P.x,-.05,P.z)}if(iy<-.5&&Math.abs(ix)<.75)spd=Math.min(spd,4.2);
       if(CHAR==='kai'&&KAI.eye>0)spd*=1.15;const acc=(spd>0?38:30)*dt;P.vx+=clamp(wx*spd-P.vx,-acc,acc);P.vz+=clamp(wz*spd-P.vz,-acc,acc);
       const crM=P.crouch&&mag>.08&&!aiming&&P.aimT<=0&&!firing;
       if(aiming||P.aimT>0||firing)P.face=turnTo(P.face,camYaw,dt*14);
