@@ -1,3 +1,7 @@
+# 199
+Mira assistida bem mais leve: não gruda mais no adversário
+Tiro na cabeça agora precisa acertar a cabeça de verdade
+
 # 198
 Jetpack para os lados, frente e trás: 2 usos, recarrega rápido
 Jetpack para cima: 1 uso, recarrega mais devagar e cai um pouco para a frente

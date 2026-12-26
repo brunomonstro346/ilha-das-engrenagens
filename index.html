@@ -535,7 +535,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 198</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 199</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3051,9 +3051,11 @@ function brHurtP(v,b){if(P.dead||DROP.mode)return;if(b&&b.x!=null)dmgDirShow(b.x
 function brDie(b,by,fin){if(!b.alive||b.rem&&!OBR.ap)return;if(!fin&&!b.down&&brMates(b).length){brKnock(b,by);return}if(!by)by=b.down?b.dnBy:null;b.down=false;b.alive=false;b.dead=.001;if(b.two&&!(b.lf>0)&&!BRB.won){b.lf=1;b.back=b.rem?12:RES_T}if(!b.rem){const bx=boxOwn(boxSpawn({x:b.x,y:b.y,z:b.z,n:b.name,it:boxBot(b)}),b);if(OBR.on)obrBox(bx)}b.tag.visible=false;if(b.two){botTag(b);if(b.ally&&!P.dead)setTimeout(()=>{if(!b.alive&&BRB.on)toastMsg(b.back>0?b.name+' volta pela nave':b.name+' morreu · reviva na caixa')},900)}emit('spark',b.x,b.y+1,b.z);
   if(by==='P'){PROF.kills=(PROF.kills|0)+1;BRB.k=(BRB.k|0)+1;saveProf();killFx(b.name);feed('VOCÊ','#ffd27a',b.name,'#ff5a4a',curW()&&curW().id);toastMsg(b.name+' eliminado · restam '+brAlive())}else if(by)feed(by.name,by.ally?'#4fb4ff':'#ff9a6a',b.name,b.ally?'#4fb4ff':'#ff5a4a',by.wid);else feed('ZONA','#ff9a6a',b.name,b.ally?'#4fb4ff':'#ff5a4a',null);if(OBR.on&&!b.rem){obrTell('d',b.sid,by)}brWipe(b.sq);
   if(!BRB.won&&!SPEC.pure&&(!P.dead||P.back>0||teamHope())&&BRB.list.every(o=>o.ally||!o.alive&&!(o.back>0))){BRB.won=true;PROF.wins=(PROF.wins|0)+1;if(!P.mc){P.mc=1;PROF.matches=(PROF.matches|0)+1}saveProf();banner('VITÓRIA!',P.dead?'A sua equipe venceu':MASC?'Você é o último de pé':'Você é a última de pé',4.5);play('pickup',.8,.8);setTimeout(()=>{if(GAS.on&&BRB.won)toLobby()},6000)}}
+// cabeça de verdade: o tiro precisa passar a até 20 cm do meio dela (ao lado conta como corpo)
+function headRay(R,b){const d=R.direction,o=R.origin,l=Math.hypot(d.x,d.z)||1;return Math.abs((b.x-o.x)*d.z-(b.z-o.z)*d.x)/l<.2}
 function brHit(ray,best,W){let hit=null,hd=best;for(const b of BRB.list){if(!b.alive||b.mode!=='ground'||b.ally)continue;const p=ray.intersectBox(b.box,_v2);if(p){const d=p.distanceTo(ray.origin);if(d<hd){hd=d;hit={b,p:p.clone()}}}}
-  if(!hit){const rr=S.aimAssist==='forte'?.65:S.aimAssist==='off'?0:.4;if(rr>0)for(const b of BRB.list){if(!b.alive||b.mode!=='ground'||b.ally)continue;const d=ray.direction,o=ray.origin,t=(b.x-o.x)*d.x+(b.y+1.1-o.y)*d.y+(b.z-o.z)*d.z;if(t<1||t>=hd)continue;const py=o.y+d.y*t,hh=b.down?.85:1.85,dh=Math.max(0,Math.hypot(o.x+d.x*t-b.x,o.z+d.z*t-b.z)-.45),dv=py-clamp(py,b.y+.1,b.y+hh);if(Math.hypot(dh,dv)<rr){hd=t;hit={b,p:new V3(b.x,clamp(py,b.y+.3,b.y+hh-.4),b.z)}}}}
-  if(!hit)return best;const b=hit.b,crit=hit.p.y>b.y+1.5;let v=W.dmg*(crit?1.75:1);if(hd>60)v*=Math.max(.6,1-(hd-60)/200);let s=0;if(b.sh>0){s=Math.min(b.sh,v);b.sh-=s}b.hp-=v-s;if(b.rem){obrDmg(b,v,'P');b.hp=Math.max(1,b.hp)}
+  if(!hit){const rr=S.aimAssist==='forte'?.32:S.aimAssist==='off'?0:.2;if(rr>0)for(const b of BRB.list){if(!b.alive||b.mode!=='ground'||b.ally)continue;const d=ray.direction,o=ray.origin,t=(b.x-o.x)*d.x+(b.y+1.1-o.y)*d.y+(b.z-o.z)*d.z;if(t<1||t>=hd)continue;const py=o.y+d.y*t,hh=b.down?.85:1.85,dh=Math.max(0,Math.hypot(o.x+d.x*t-b.x,o.z+d.z*t-b.z)-.45),dv=py-clamp(py,b.y+.1,b.y+hh);if(py<b.y+1.5&&Math.hypot(dh,dv)<rr){hd=t;hit={b,p:new V3(b.x,clamp(py,b.y+.3,b.y+hh-.4),b.z)}}}}
+  if(!hit)return best;const b=hit.b,crit=hit.p.y>b.y+1.5&&headRay(ray,b);let v=W.dmg*(crit?1.75:1);if(hd>60)v*=Math.max(.6,1-(hd-60)/200);let s=0;if(b.sh>0){s=Math.min(b.sh,v);b.sh-=s}b.hp-=v-s;if(b.rem){obrDmg(b,v,'P');b.hp=Math.max(1,b.hp)}
   dmgNum(hit.p,v,crit,s>0);hitMark(crit);b.tgt=PENT;b.react=Math.min(b.react,.25);b.tag.visible=true;botTag(b);if(CHAR==='kai')kaiReveal(b,4);if(b.hp<=0)brDie(b,'P');return hd}
 function brShoot(b,e,d,dt){const W=WPN[b.wid];if(b.rl>0){b.rl-=dt;if(b.rl<=0)b.mag=W.mag;return}if(b.mag<=0){b.rl=W.rl*1.3;return}
   b.fireT-=dt*1000;if(b.fireT>0)return;b.burst++;b.fc=(b.fc||0)+1;b.fireT=W.rate*(1.3+Math.random()*.5)+(b.burst%7===0?520:0);b.mag--;const dif=BOTDIF[PROF.dif]||BOTDIF.normal,p=entPos(e);
@@ -4887,9 +4889,9 @@ function botDie(b,by,wid){if(!b.alive)return;b.alive=false;b.dead=.001;const m=A
 // tiros do jogador acertando bots
 function hitBots(ray,best,W){if(BRB.on)return brHit(ray,best,W);const m=ARN.match;if(!m||m.state==='prep')return best;let hit=null,hd=best;
   for(const b of m.bots){if(!b.alive||b.team==='blue')continue;const p=ray.intersectBox(b.box,_v2);if(p){const d=p.distanceTo(ray.origin);if(d<hd){hd=d;hit={b,p:p.clone()}}}}
-  if(!hit){const rr=S.aimAssist==='forte'?.65:S.aimAssist==='off'?0:.4;if(rr>0)for(const b of m.bots){if(!b.alive||b.team==='blue')continue;const vx=b.x-ray.origin.x,vy=b.y0+1.1-ray.origin.y,vz=b.z-ray.origin.z,d=ray.direction,t=vx*d.x+vy*d.y+vz*d.z;if(t<1||t>=hd)continue;
-    const px=ray.origin.x+d.x*t,py=ray.origin.y+d.y*t,pz=ray.origin.z+d.z*t,dh=Math.max(0,Math.hypot(px-b.x,pz-b.z)-.45),dv=py-clamp(py,b.y0+.1,b.y0+1.85),dd=Math.hypot(dh,dv);if(dd<rr){hd=t;hit={b,p:new V3(b.x,clamp(py,b.y0+.3,b.y0+1.45),b.z)}}}}
-  if(!hit)return best;const b=hit.b,crit=hit.p.y>b.y0+1.5;let v=W.dmg*(crit?1.75:1);if(hd>60)v*=Math.max(.6,1-(hd-60)/200);
+  if(!hit){const rr=S.aimAssist==='forte'?.32:S.aimAssist==='off'?0:.2;if(rr>0)for(const b of m.bots){if(!b.alive||b.team==='blue')continue;const vx=b.x-ray.origin.x,vy=b.y0+1.1-ray.origin.y,vz=b.z-ray.origin.z,d=ray.direction,t=vx*d.x+vy*d.y+vz*d.z;if(t<1||t>=hd)continue;
+    const px=ray.origin.x+d.x*t,py=ray.origin.y+d.y*t,pz=ray.origin.z+d.z*t,dh=Math.max(0,Math.hypot(px-b.x,pz-b.z)-.45),dv=py-clamp(py,b.y0+.1,b.y0+1.85),dd=Math.hypot(dh,dv);if(py<b.y0+1.5&&dd<rr){hd=t;hit={b,p:new V3(b.x,clamp(py,b.y0+.3,b.y0+1.45),b.z)}}}}
+  if(!hit)return best;const b=hit.b,crit=hit.p.y>b.y0+1.5&&headRay(ray,b);let v=W.dmg*(crit?1.75:1);if(hd>60)v*=Math.max(.6,1-(hd-60)/200);
   if(b.remote){NET.send('hit',{to:b.netId,v,by:NET.id})}let s=0;if(b.sh>0){s=Math.min(b.sh,v);b.sh-=s}b.hp-=v-s;m.dmg+=v;dmgNum(hit.p,v,crit,s>0);hitMark(crit);botTag(b);if(CHAR==='kai')kaiReveal(b,4);
   b.seen=[P.x,P.z];b.seenT=0;
   if(b.hp<=0&&!b.remote){b.kb=NET.id;botDie(b,'P',W.punch?null:curW()&&curW().id)}return hd}
@@ -5684,15 +5686,16 @@ const AA={fr:0,ref:null},_aaR=new THREE.Raycaster(),_aaV=new V3();
 function aimAssist(dt){AA.fr=0;const lv=S.aimAssist||'leve',F=lv==='forte',ref0=AA.ref,y0=AA.y,p0=AA.p;AA.ref=null;if(lv==='off'||P.dead||P.down||!running||LOBBY.on)return;const T=[];const m=ARN.match;
   if(m&&m.state==='fight')for(const b of m.bots)if(b.alive&&b.team!=='blue')T.push([b.x,ARN.y+1.15,b.z,1,b]);if(RG.on)for(const d of DUM)if(!d.dead)T.push([d.g.position.x,d.g.position.y+1.2,d.g.position.z,0,d]);
   if(BRB.on&&!DROP.mode)for(const b of BRB.list)if(b.alive&&!b.ally&&!b.down&&b.mode!=='ship'&&b.holder.visible)T.push([b.x,b.y+1.2,b.z,2,b]);if(!T.length)return;
-  const act=firing||aiming,cone=(F?14:9)*(act?1.25:1)*PI/180;aimRay(_aaR);const r=_aaR.ray.direction,o=_aaR.ray.origin;let best=null,bq=1,bt=null;
-  for(const t of T){_aaV.set(t[0]-o.x,t[1]-o.y,t[2]-o.z);const d=_aaV.length();if(d>(t[3]===2?120:85)||d<1.2)continue;_aaV.divideScalar(d);const a=Math.acos(clamp(_aaV.dot(r),-1,1)),ce=cone*clamp(16/d,.7,2.4),q=a/ce*(t[4]===ref0?.72:1);// quem já está na mira tem preferência
+  const act=firing||aiming,cone=(F?9:6)*(act?1.1:1)*PI/180;aimRay(_aaR);const r=_aaR.ray.direction,o=_aaR.ray.origin;let best=null,bq=1,bt=null;
+  for(const t of T){_aaV.set(t[0]-o.x,t[1]-o.y,t[2]-o.z);const d=_aaV.length();if(d>(t[3]===2?120:85)||d<1.2)continue;_aaV.divideScalar(d);const a=Math.acos(clamp(_aaV.dot(r),-1,1)),ce=cone*clamp(16/d,.5,1.8),q=a/ce*(t[4]===ref0?.72:1);// quem já está na mira tem preferência
     if(q<bq){if(t[3]===1&&!arLos(P.x-ARN.x,P.y+1.5,P.z-ARN.z,t[0]-ARN.x,t[1],t[2]-ARN.z,true))continue;if(t[3]===2&&!brLos(P.x,P.y+1.5,P.z,t[0],t[1],t[2]))continue;bq=q;best=_aaV.clone();bt=t}}
-  if(!best)return;AA.fr=(F?.55:.42)*(1-bq*.6);
+  if(!best)return;const dv0=Math.asin(clamp(r.y,-1,1))-Math.asin(clamp(best.y,-1,1)),hd=dv0>.2/Math.hypot(bt[0]-o.x,bt[2]-o.z)?.3:1;// acima do peito quase não há ajuda: acertar a cabeça é com o dedo
+  AA.fr=(F?.36:.28)*(1-bq*.6)*hd;
   // direção do alvo vista do jogador: a mira acompanha o adversário quando ele anda (gruda)
   const ty=Math.atan2(bt[0]-P.x,bt[2]-P.z),tp=Math.atan2(P.y+1.5-bt[1],Math.hypot(bt[0]-P.x,bt[2]-P.z)),wr=v=>((v+PI)%(2*PI)+2*PI)%(2*PI)-PI;AA.ref=bt[4];AA.y=ty;AA.p=tp;
-  if(act){if(ref0===bt[4]){const g=F?.66:.42,a=wr(ty-y0),b=tp-p0;if(Math.abs(a)<.25)camYaw+=a*g;if(Math.abs(b)<.25)camPitch+=b*g}
-    const k=Math.min(1,(F?7.5:3.2)*(aiming?1.25:1)*dt*(1-bq*.4)),dy=wr(Math.atan2(best.x,best.z)-Math.atan2(r.x,r.z));
-    camYaw+=dy*k;camPitch=clamp(camPitch+(Math.asin(clamp(r.y,-1,1))-Math.asin(clamp(best.y,-1,1)))*k,-.55,1.1)}}
+  if(act){if(ref0===bt[4]){const g=(F?.3:.2)*hd,a=wr(ty-y0),b=tp-p0;if(Math.abs(a)<.25)camYaw+=a*g;if(Math.abs(b)<.25)camPitch+=b*g}
+    const k=Math.min(1,(F?2.2:1.3)*dt*(1-bq*.5))*hd,dy=wr(Math.atan2(best.x,best.z)-Math.atan2(r.x,r.z));
+    camYaw+=dy*k;camPitch=clamp(camPitch+(hd<1?0:dv0*k*.5),-.55,1.1)}}
 // ---------- visual do lobby (céu do entardecer, piso molhado, bandeiras, vapor, miniaturas dos modos) ----------
 Object.assign(LBX,{bg:null,old:null,oldFog:null,thumbs:null,snapN:0});
 // o lobby fica numa plataforma própria, longe da ilha, com os objetos 3D da Fronteira em volta
