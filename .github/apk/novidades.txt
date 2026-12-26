@@ -1,3 +1,7 @@
+# 201
+Jogo mais leve: usa bem menos memória e desenha as cidades com menos esforço
+Menos travadas ao achar armas novas
+
 # 200
 Corrida para os lados nova, mais natural
 Jetpack para cima sobe um pouco mais
