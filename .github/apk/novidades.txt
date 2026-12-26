@@ -1,3 +1,10 @@
+# 195
+Celular fraco: imagem muito mais nítida, inimigos visíveis de mais longe e personagem mais claro
+Resolução automática não fica mais presa no baixo depois de uma travada
+Modelos leves preparados sem parar o jogo: menos travadas
+Itens do chão mais leves
+Celular fraco: FPS automático pode ficar em 60
+
 # 194
 Duas vidas: na primeira morte você volta pela nave; na segunda, um aliado te revive na caixa
 Ao usar kit, as armas vão sozinhas para as costas
