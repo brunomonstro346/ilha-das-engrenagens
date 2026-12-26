@@ -1,3 +1,6 @@
+# 197
+Jetpack para os lados: a perna de cima dobra o joelho e a de baixo fica esticada
+
 # 196
 Jetpack mais rápido para a frente, para trás, para os lados e para cima
 Impulso no meio da subida agora sai com força total

@@ -535,7 +535,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 196</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 197</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3493,7 +3493,7 @@ const JPO={
   F:[[.1,-.97,-.2],[.05,-.92,-.38],[-.09,-.99,-.07],[-.05,-.88,-.47],[.36,-.9,-.24],[.2,-.97,.08],[-.46,-.85,-.24],[-.4,-.9,.12]],  // frente: pernas juntas para trás
   U:[[.09,-.99,.04],[.05,-.97,-.22],[-.1,-.98,.15],[-.05,-.93,-.36],[.32,-.94,-.1],[.18,-.96,.2],[-.4,-.91,-.1],[-.34,-.92,.2]],   // cima: corpo reto
   T:[[.12,-.94,.32],[.06,-.93,.02],[-.12,-.9,.42],[-.06,-.95,-.05],[.42,-.88,.12],[.26,-.86,.42],[-.42,-.88,.12],[-.26,-.86,.42]],  // para trás: pernas na frente
-  L:[[-.08,-.92,.38],[-.12,-.96,.22],[-.34,-.34,.88],[-.2,-.96,-.2],[.44,-.88,.1],[.2,-.8,.55],[-.5,-.8,.3],[-.2,-.66,.72]],          // lado: uma perna esticada, a outra com a coxa alta e o joelho dobrado
+  L:[[-.13,-.93,.35],[-.16,-.97,.16],[-.62,-.3,.72],[.16,-.96,-.24],[.44,-.88,.1],[.2,-.8,.55],[-.5,-.8,.3],[-.2,-.66,.72]],          // lado: a perna de baixo esticada na diagonal; a de cima com a coxa quase deitada, o joelho dobrado e a canela para baixo
   G:[[.15,-.97,.17],[.09,-.92,-.38],[-.36,-.66,.66],[-.12,-.97,-.24],[.56,-.8,-.08],[.44,-.72,.52],[-.86,-.48,.06],[-.84,-.18,.5]]};  // acabou o jato: braço direito abre e o joelho direito sobe
 const VJ={ok:true,on:false,sd:0,lT:9,p:new Float32Array(24),v:new Float32Array(24),d:new Float32Array(24)};
 function jetAnim(dt,cw){const b=EMB.B,A=EMB.jA||0;if(A<.02||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead||cw>.5||!b.LeftUpLeg){VJ.on=false;VJ.sd=0;return}
