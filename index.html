@@ -535,7 +535,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 195</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 196</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3306,7 +3306,7 @@ function jetEm(t,x,y,z){const S_=jpStyle(),F=S_.f,q=emit(S_.stars?(t==='jetw'?'s
 function jpStyle(){const i=(PROF&&PROF.jp)|0;return JPS[i]||JPS[0]}
 function jetPress(){if(P.down||!running||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead)return;const bj=$('bJet');bj.classList.add('down');setTimeout(()=>bj.classList.remove('down'),160);
   if(P.fuel<JET_C-.5){sfx(160,.08,.15);toastMsg('Jetpack sem carga');return}
-  if(P.crouch)setCrouch(false);if(P.ground){P.ground=false;P.y+=.05}P.vy=Math.max(P.vy,0)*.35+JET_UP;{const i=input();let dx=Math.sin(P.face),dz=Math.cos(P.face);if(i.mag>.2){const f=camFwd(),r=camRight();dx=r.x*i.ix+f.x*i.iy;dz=r.z*i.ix+f.z*i.iy;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}JET.fx=dx*JET_FWD;JET.fz=dz*JET_FWD;P.vx=JET.fx;P.vz=JET.fz}P.fuel=Math.max(0,P.fuel-JET_C);JET.up=.5;JET.dsh=0;JET.fq=1;JET.burst=.45;P.jetIdle=0;EMB.kick=1;EMB.jT=0;EMB.jOn=true;
+  if(P.crouch)setCrouch(false);if(P.ground){P.ground=false;P.y+=.05}P.vy=Math.max(P.vy,0)*.35+JET_UP;{const i=input();let dx=Math.sin(P.face),dz=Math.cos(P.face),jf=JET_FWD0;if(i.mag>.2){jf=JET_FWD;const f=camFwd(),r=camRight();dx=r.x*i.ix+f.x*i.iy;dz=r.z*i.ix+f.z*i.iy;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}JET.fx=dx*jf;JET.fz=dz*jf;P.vx=JET.fx;P.vz=JET.fz}P.fuel=Math.max(0,P.fuel-JET_C);JET.up=.5;JET.dsh=0;JET.fq=1;JET.burst=.45;P.jetIdle=0;EMB.kick=1;EMB.jT=0;EMB.jOn=true;
   if(!SND.buf.jet)sfx(900,.18,.22);for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<10;i++)jetEm('jet',_v1.x,_v1.y,_v1.z)}}
 // ================= HABILIDADES DA ASH =================
 // Passiva  Carga Instantânea: abate recarrega todo o jetpack.
@@ -3527,7 +3527,7 @@ function jetBody(dt){const b=EMB.B,lp=EMB.lp||0,lr=EMB.lr||0,a=Math.min(1,(Math.
 const DASH_DIR=[[0,1],[1,0],[0,-1],[-1,0]];
 function jetDash(di){if(P.down||!running||DROP.mode||P.climb||P.car||P.swim||P.dead||P.hop)return;if(P.fuel<JET_C-.5){sfx(160,.08,.15);toastMsg('Jetpack sem carga');return}
   const f=camFwd(),r=camRight();let ix=0,iy=1;if(di!=null){[ix,iy]=DASH_DIR[di]}else{const i=input();if(i.mag>.2){ix=i.ix;iy=i.iy}}
-  const dx=r.x*ix+f.x*iy,dz=r.z*ix+f.z*iy,l=Math.hypot(dx,dz)||1;if(P.crouch)setCrouch(false);if(P.ground){P.ground=false;P.y+=.05}P.vx=dx/l*JET_SPD;P.vz=dz/l*JET_SPD;P.vy=Math.max(P.vy,3.6);P.fuel=Math.max(0,P.fuel-JET_C);JET.burst=.4;JET.dsh=.43;JET.fq=1;P.jetIdle=0;EMB.kick=1;EMB.jT=0;EMB.jOn=true;
+  const dx=r.x*ix+f.x*iy,dz=r.z*ix+f.z*iy,l=Math.hypot(dx,dz)||1;if(P.crouch)setCrouch(false);if(P.ground){P.ground=false;P.y+=.05}P.vx=dx/l*JET_SPD;P.vz=dz/l*JET_SPD;P.vy=Math.max(Math.min(P.vy,9),3.6);P.fuel=Math.max(0,P.fuel-JET_C);JET.burst=.4;JET.up=0;/* o impulso vale por inteiro mesmo no meio da subida */JET.dsh=.43;JET.fq=1;P.jetIdle=0;EMB.kick=1;EMB.jT=0;EMB.jOn=true;
   if(!SND.buf.jet)sfx(900,.18,.22);for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<8;i++)jetEm('jet',_v1.x,_v1.y,_v1.z)}}
 // medidor curvo de combustível: 4 segmentos em volta do Subir e do Dash + arco ao lado da mira enquanto usa
 function arcD(cx,cy,r,a0,a1){const p=a=>(cx+r*Math.sin(a)).toFixed(1)+' '+(cy-r*Math.cos(a)).toFixed(1);return 'M'+p(a0)+'A'+r+' '+r+' 0 '+((a1-a0)>PI?1:0)+' 1 '+p(a1)}
@@ -3538,8 +3538,8 @@ function jetHud(dt){const f=Math.round(P.fuel);
     b.classList.toggle('low',P.fuel<JET_C-.5)}}
 function jetRelease(){P.jetHold=false}
 const JET_MAX=13;
-const JET_FALL=42,JET_SPD=23,JET_UP=16.5,JET_FWD=6.5,JET_N=3,JET_C=100/3; // 3 cargas de jetpack/dash
-function jetPhys(dt){if(JET.dsh>0){JET.dsh-=dt;/* impulso curto: sai rápido e freia no final */const v=Math.hypot(P.vx,P.vz);if(JET.dsh<.25&&v>9){const k=Math.max(9/v,Math.exp(-5*dt));P.vx*=k;P.vz*=k}}if(JET.up>0){JET.up-=dt;P.vx+=(JET.fx-P.vx)*Math.min(1,10*dt);P.vz+=(JET.fz-P.vz)*Math.min(1,10*dt)}}
+const JET_FALL=42,JET_SPD=35,JET_UP=27,JET_G=56,JET_FWD=11.5,JET_FWD0=6.5,JET_N=3,JET_C=100/3; // 3 cargas de jetpack/dash
+function jetPhys(dt){if(JET.dsh>0){JET.dsh-=dt;/* impulso curto: sai rápido e freia no final */const v=Math.hypot(P.vx,P.vz);if(JET.dsh<.25&&v>11){const k=Math.max(11/v,Math.exp(-6*dt));P.vx*=k;P.vz*=k}}if(JET.up>0){JET.up-=dt;P.vx+=(JET.fx-P.vx)*Math.min(1,10*dt);P.vz+=(JET.fz-P.vz)*Math.min(1,10*dt)}}
 // jetpacks feitos em 3D (Meshy/Tripo): carregados uma vez e usados por quem tiver o estilo
 const JPM={},JPM_F={vermelho:'jp_vermelho.glb?v=1',prata:'jp_prata.glb?v=1',azul:'jp_azul.glb?v=1',rosa:'jp_rosa.glb?v=3'},JPW=[];
 const JP_K=.88; // tamanho do jetpack nas costas
@@ -4116,7 +4116,7 @@ function step(dt){try{padTick(dt)}catch(e){}landTick(dt);
     // corpo encostado demais na pedra: afasta de leve
     if(SHAPES.length){const hs=[(P.ground?.5:.15)+.06,1.1,1.6];if(shCount(P.x,P.y,P.z,hs,Hh+.01)){const l=Math.hypot(_bn.x,_bn.z);if(l>.01){const q=Math.min(.03,1.6*dt),qx=P.x+_bn.x/l*q,qz=P.z+_bn.z/l*q;if(!blocked(qx,qz,P.y,Hh)){P.x=qx;P.z=qz}}}}
     if(P.scr>0)P.scr-=dt;if(bl&&mag>.3&&P.ground&&!P.car){P.stuckT=(P.stuckT||0)+dt;if(P.stuckT>.7){P.scr=.8;P.stuckT=0}}else P.stuckT=0;
-    P.vy-=(JET.up>0?22.5:JET.fq&&!(JET.dsh>0)?(P.vy>-26?JET_FALL:12):P.jetAir&&P.vy<1?(JET.dsh>0?13:23):20)*dt;jetPhys(dt);if(P.vy>0){const hh=Hh+.12,c=ceilAt(P.x,P.z,P.y+hh,P.y+hh+P.vy*dt+.02);if(c<1e8){P.y=Math.max(P.y-.02,Math.min(P.y,c-hh-.01));P.vy=0;JET.burst=0}}const py0=P.y;P.y+=P.vy*dt;
+    P.vy-=(JET.up>0?JET_G:JET.fq&&!(JET.dsh>0)?(P.vy>-26?JET_FALL:12):P.jetAir&&P.vy<1?(JET.dsh>0?13:23):20)*dt;jetPhys(dt);if(P.vy>0){const hh=Hh+.12,c=ceilAt(P.x,P.z,P.y+hh,P.y+hh+P.vy*dt+.02);if(c<1e8){P.y=Math.max(P.y-.02,Math.min(P.y,c-hh-.01));P.vy=0;JET.burst=0}}const py0=P.y;P.y+=P.vy*dt;
     const wg=P.ground,g=groundAt(P.x,P.z,Math.max(P.y,py0)-(wg?0:.35),!wg),gS=shapeTop.S;
     if(P.y<=g||(P.ground&&P.vy<=0&&P.y-g<.6)){if(!P.ground&&P.vy<-6)emit('dust',P.x,g+.1,P.z);P.y=g;P.vy=0;P.ground=true;P.onS=gS&&shTop(gS,P.x,P.z)>g-.02&&(!wg||P.onS||g>H(P.x,P.z)+.06)?gS:null;P.gy0=g;P.jetAir=false}else P.ground=false;if(JET.up>0||JET.burst>0)P.jetAir=true;
     // caindo rente a uma parede: afasta o corpo até encostar por fora, sem entrar nela

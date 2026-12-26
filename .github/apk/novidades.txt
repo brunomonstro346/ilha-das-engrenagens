@@ -1,3 +1,7 @@
+# 196
+Jetpack mais rápido para a frente, para trás, para os lados e para cima
+Impulso no meio da subida agora sai com força total
+
 # 195
 Celular fraco: imagem muito mais nítida, inimigos visíveis de mais longe e personagem mais claro
 Resolução automática não fica mais presa no baixo depois de uma travada
