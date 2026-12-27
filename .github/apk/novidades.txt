@@ -1,3 +1,6 @@
+# 202
+Preparação de uma cidade nova, ainda em teste
+
 # 201
 Jogo mais leve: usa bem menos memória e desenha as cidades com menos esforço
 Menos travadas ao achar armas novas
