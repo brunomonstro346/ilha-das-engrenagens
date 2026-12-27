@@ -1,3 +1,6 @@
+# 212
+- Lobby: segure em cima do personagem e arraste para os lados para girar; ele fica virado do jeito que você soltar (funciona também com os amigos do trio)
+
 # 211
 Texturas das cidades em teste (só pelo link de teste)
 
