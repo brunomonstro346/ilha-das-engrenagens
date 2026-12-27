@@ -1,3 +1,7 @@
+# 209
+Jogo mais leve: menos esforço para o processador e para a placa de vídeo, com a mesma imagem
+Armas do chão, partículas, nuvens e sombras desenhadas de um jeito mais rápido
+
 # 208
 Ash corre com a arma na mão direita, ao lado do corpo
 Vita corre com a arma atravessada na cintura
