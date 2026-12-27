@@ -1,3 +1,9 @@
+# 213
+- Mapa novo do 4x4 e do 1x1: Arena do Reator, futurista, com base azul e base laranja, reator no meio, pontes, terraços e prédios para entrar
+- A arena antiga saiu do jogo
+- Saiu o modo de capturar ponto (Tático 5x5)
+- Os bots da arena agora sobem as escadas e lutam nos terraços
+
 # 212
 - Lobby: segure em cima do personagem e arraste para os lados para girar; ele fica virado do jeito que você soltar (funciona também com os amigos do trio)
 
