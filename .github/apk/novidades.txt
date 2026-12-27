@@ -1,3 +1,9 @@
+# 208
+Ash corre com a arma na mão direita, ao lado do corpo
+Vita corre com a arma atravessada na cintura
+Kai corre com a arma baixa, apontada para o chão
+Recarga igual, ajustada às novas pegadas
+
 # 207
 Cidades novas: nada entra nas paredes e a câmera não enxerga por dentro
 Veículos de dirigir saíram do jogo
