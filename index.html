@@ -535,7 +535,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 204</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 205</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -897,6 +897,18 @@ const ROADS=[
  [[-258,-310],[-150,-350],[-20,-372]],[[10,-92],[35,-200],[58,-292]],[[92,8],[200,22],[318,60]],[[-92,10],[-200,22],[-318,20]],
  [[60,70],[130,190],[236,316]],[[-55,72],[-150,195],[-262,292]],[[-125,-70],[-112,-20],[-92,10]],[[-220,-165],[-300,-168],[-372,-170]],[[-125,-260],[-150,-350]],[[-30,-165],[10,-130],[22,-150]]];
 const SEGS=[];for(const r of ROADS)for(let i=0;i<r.length-1;i++)SEGS.push([r[i][0],r[i][1],r[i+1][0],r[i+1][1]]);
+// paredão entre a Nova Aurora e a Cidade Nexus: linha marcada no mapa e altura do topo
+const WALLP=NEXUS?[[-292,-106],[-205,-98],[-178,-90],[-84,-90],[-46,-108],[24,-121],[147,-131],[220,-143],[293,-163]]:[],WALLT=56;
+function wallD(x,z){let m=1e9;for(let i=0;i<WALLP.length-1;i++)m=Math.min(m,segD(x,z,[...WALLP[i],...WALLP[i+1]]));return m}
+// onde o caminho a→b cruza o paredão (fração do caminho) ou -1
+function wallX(ax,az,bx,bz){for(let i=0;i<WALLP.length-1;i++){const [cx,cz]=WALLP[i],ex=WALLP[i+1][0]-cx,ez=WALLP[i+1][1]-cz,dx=bx-ax,dz=bz-az,D=dx*ez-dz*ex;if(Math.abs(D)<1e-9)continue;const t=((cx-ax)*ez-(cz-az)*ex)/D,u=((cx-ax)*dz-(cz-az)*dx)/D;if(t>=0&&t<=1&&u>=0&&u<=1)return t}return -1}
+// caminho dos bots: se o destino está do outro lado, devolve o próximo ponto para dar a volta pela ponta melhor
+const WALLO=[1,-1].map(s=>WALLP.map((p,i)=>{const a=WALLP[Math.max(0,i-1)],b=WALLP[Math.min(WALLP.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]),tx=(b[0]-a[0])/l,tz=(b[1]-a[1])/l,o=i===0?-11:i===WALLP.length-1?11:0,w=o?0:9;return [p[0]+tx*o-tz*s*w,p[1]+tz*o+tx*s*w]}));
+function wallWay(x,z,tx,tz){if(!WALLP.length||wallX(x,z,tx,tz)<0)return null;const n=WALLP.length-1,E=WALLO[0],c=i=>Math.hypot(E[i][0]-x,E[i][1]-z)+Math.hypot(E[i][0]-tx,E[i][1]-tz),e=c(0)<c(n)?0:n;if(wallX(x,z,E[e][0],E[e][1])<0)return E[e];
+  let bi=0,bd=1e9;for(let i=0;i<n;i++){const d=segD(x,z,[...WALLP[i],...WALLP[i+1]]);if(d<bd){bd=d;bi=i}}const p=WALLP[bi],q=WALLP[bi+1],s=(q[0]-p[0])*(z-p[1])-(q[1]-p[1])*(x-p[0])>0?0:1,L=WALLO[s];
+  for(let i=e;e?i>bi:i<=bi;i+=e?-1:1)if(wallX(x,z,L[i][0],L[i][1])<0)return L[i];return L[e?bi+1:bi]}
+// caixa inteira escondida atrás do paredão para quem olha de c
+function wallHides(c,b){if(!WALLP.length)return false;for(let i=0;i<4;i++){const x=i&1?b.max.x+4:b.min.x-4,z=i&2?b.max.z+4:b.min.z-4,t=wallX(c.x,c.z,x,z);if(t<0||c.y+(b.max.y+2-c.y)*t>WALLT-7||c.y>WALLT-7)return false}return true}
 function roadD(x,z){let m=1e9;for(const s of SEGS){if(Math.abs(x-(s[0]+s[2])/2)>Math.abs(s[2]-s[0])/2+12||Math.abs(z-(s[1]+s[3])/2)>Math.abs(s[3]-s[1])/2+12)continue;m=Math.min(m,segD(x,z,s))}return m}
 const RAILS=[[[-322,-262],[-350,-200],[-382,-140],[-408,-80],[-412,-30]]];
 // chão da Fronteira igual à malha desenhada (220 quadros de ~4 m), para os pés não afundarem nos morros
@@ -968,7 +980,7 @@ const DETT=(()=>{const N=512,c=document.createElement('canvas');c.width=c.height
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t})(),DETU={value:DETT};
 function addGrain(mat,k,det){mat.customProgramCacheKey=()=>'grain'+(k||1.6)+(det?'d':'');mat.onBeforeCompile=sh=>{sh.uniforms.gAmt=GRAIN.u;if(det)sh.uniforms.detT=DETU;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGW;'+(det?'varying vec3 vWN;':'')).replace('#include <project_vertex>','#include <project_vertex>\nvGW=(modelMatrix*vec4(transformed,1.0)).xyz;'+(det?'vWN=normalize(mat3(modelMatrix)*objectNormal);':''));
   if(det)sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWN;uniform sampler2D detT;').replace('#include <color_fragment>','#include <color_fragment>\n{vec3 tw=pow(abs(vWN),vec3(4.));tw/=tw.x+tw.y+tw.z+1e-4;float dd=texture2D(detT,vGW.zy*.25).r*tw.x+texture2D(detT,vGW.xz*.25).r*tw.y+texture2D(detT,vGW.xy*.25).r*tw.z;diffuseColor.rgb*=.42+dd*1.16;}');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGW;uniform float gAmt;\n'+GRAIN_FN).replace('#include <color_fragment>','#include <color_fragment>\n{float g1=gN(vGW*'+(k||1.6).toFixed(2)+'),g2=gN(vGW*7.1),g3=gN(vGW*.07);diffuseColor.rgb*=mix(1.0,(.83+.2*g1+.1*g2)*(.92+.16*g3),gAmt);}')};mat.needsUpdate=true}
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGW;uniform float gAmt;\n'+GRAIN_FN).replace('#include <color_fragment>','#include <color_fragment>\n{float g1=gN(vGW*'+(k||1.6).toFixed(2)+'),g2=gN(vGW*7.1),g3=gN(vGW*.07);'+(det?'':'float sn=smoothstep(.5,.74,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)));diffuseColor.rgb*=mix(vec3(1.0),vec3(.71,.8,.94),sn);')+'diffuseColor.rgb*=mix(1.0,(.83+.2*g1+.1*g2)*(.92+.16*g3),gAmt);}').replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','{float wm=min(outgoingLight.r,min(outgoingLight.g,outgoingLight.b));if(wm>.72)outgoingLight*=(.72+(wm-.72)*.25)/wm;}\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );')};mat.needsUpdate=true}
 // reflexo do céu para materiais metálicos e para a personagem
 let ENVT=null;
 function buildEnv(){try{const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene(),g=new THREE.SphereGeometry(50,32,16),p=g.attributes.position,cols=[];
@@ -1134,6 +1146,19 @@ function roofAt(x,z,feet){let g=-99;for(const R of ROOFS){if(Math.abs(R.x-x)>R.r
   if(Math.abs(_rp.x)>.5||Math.abs(_rp.z)>.5)continue;_rp.y=1-2*Math.abs(_rp.z);_rp.applyMatrix4(R.m);if(_rp.y<=feet+.5&&_rp.y>g)g=_rp.y}return g}
 function inRoof(x,y,z,pad){for(const R of ROOFS){if(Math.abs(R.x-x)>R.r||Math.abs(R.z-z)>R.r)continue;_rp.set(x,y,z).applyMatrix4(R.inv);
   if(Math.abs(_rp.x)<.5+pad&&Math.abs(_rp.z)<.5+pad&&_rp.y>-pad*2&&_rp.y<1-2*Math.abs(_rp.z)+pad*3)return true}return false}
+// ---------- galpões em arco: a casca desenhada (12 faces) vale para o corpo e para a câmera ----------
+const ARCHS=[],_arP=new V3();
+function archReg(m,hw,rs,len,th){const mk_=(a,b)=>{const L=[];for(let i=0;i<12;i++){const p=-PI/2+i*PI/12,q=p+PI/12,x0=Math.sin(p)*a,y0=Math.max(0,Math.cos(p))*b,x1=Math.sin(q)*a,y1=Math.max(0,Math.cos(q))*b,l=Math.hypot(x1-x0,y1-y0),nx=-(y1-y0)/l,ny=(x1-x0)/l;L.push(nx,ny,nx*x0+ny*y0)}return L},e=m.elements;ARCHS.push({inv:m.clone().invert(),x:e[12],y:e[13],z:e[14],r:Math.hypot(hw,len/2)+2,hw,rs,l:len/2,o:mk_(hw,rs),i:mk_(hw-th,rs-th)})}
+const arD=(L,x,y)=>{let d=-1e9;for(let k=0;k<L.length;k+=3){const v=L[k]*x+L[k+1]*y-L[k+2];if(v>d)d=v}return d};
+// distância do ponto até a casca (menor que zero = dentro da parede); 9 = longe
+function arC(A,q,dy){const y=q.y+dy;if(y<-.05||y>A.rs+3||Math.abs(q.z)>A.l+.1)return 9;return Math.max(arD(A.o,q.x,y),-arD(A.i,q.x,y))}
+function archHit(x,y,z,pad){for(const A of ARCHS){if(Math.abs(A.x-x)>A.r||Math.abs(A.z-z)>A.r||y<A.y-1||y>A.y+A.rs+1)continue;_arP.set(x,y,z).applyMatrix4(A.inv);if(Math.abs(_arP.z)>A.l+pad||_arP.y<-.3)continue;const yy=Math.max(0,_arP.y);if(Math.max(arD(A.o,_arP.x,yy),-arD(A.i,_arP.x,yy))<pad)return true}return false}
+// folga do corpo do jogador até a casca; 9 = longe ou em cima do telhado
+function archGap(A,x,y,z,h){_arP.set(x,y,z).applyMatrix4(A.inv);const q=_arP;if(Math.abs(q.x)<A.hw-.02&&arD(A.o,q.x,Math.max(0,q.y+.15))>0)return 9;return Math.min(arC(A,q,.12),arC(A,q,h*.35),arC(A,q,h*.7),arC(A,q,h))}
+const archR=()=>P.crouch?.56:.42;
+function archBlk(x,z,y,h){for(const A of ARCHS){if(Math.abs(A.x-x)>A.r||Math.abs(A.z-z)>A.r||y>A.y+A.rs+1||y+h<A.y-.5)continue;const c=archGap(A,x,y,z,h);if(c<archR()&&c<archGap(A,P.x,P.y,P.z,h)-1e-4)return true}return false}
+// agachou (ou caiu) encostado: afasta de leve até caber
+function archPush(dt,h){for(const A of ARCHS){if(Math.abs(A.x-P.x)>A.r||Math.abs(A.z-P.z)>A.r||P.y>A.y+A.rs+1||P.y+h<A.y-.5)continue;const c=archGap(A,P.x,P.y,P.z,h),r=archR();if(c>=r-.005)continue;const e=.05,gx=archGap(A,P.x+e,P.y,P.z,h)-archGap(A,P.x-e,P.y,P.z,h),gz=archGap(A,P.x,P.y,P.z+e,h)-archGap(A,P.x,P.y,P.z-e,h),l=Math.hypot(gx,gz);if(l<1e-4||l>2)continue;const q=Math.min(r-c+.01,2.2*dt),x=P.x+gx/l*q,z=P.z+gz/l*q;if(!blocked(x,z,P.y,h)){P.x=x;P.z=z}}}
 class Kit{
   constructor(x,y,z,ry=0,rx=0,rz=0){this.F=mk(x,y,z,rx,ry,rz,1,1,1);this.T=chunkOf(x,z)}
   add(geo,lx,ly,lz,sx,sy,sz,color,o){
@@ -1156,7 +1181,7 @@ class Kit{
   tris(P,c){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();put(g,this.F,c,this.T,false);return this}
   // teto em arco completo: forro por dentro, espessura nas pontas e colisão da casca (não atravessa por baixo nem pelo lado)
   arch(lx,ly,lz,hw,len,rise,ci,cr,th=.2){this.add(G.halfIn,lx,ly,lz,hw-th,len,rise-th,ci,{rx:-PI/2,solid:false,noRoof:true,vary:false});
-    const N=12,A=[];for(let i=0;i<=N;i++){const a=-PI/2+i*PI/N;A.push([Math.sin(a),Math.max(0,Math.cos(a))])}
+    archReg(this.F.clone().multiply(mk(lx,ly,lz,0,0,0,1,1,1)),hw,rise,len,th);const N=12,A=[];for(let i=0;i<=N;i++){const a=-PI/2+i*PI/N;A.push([Math.sin(a),Math.max(0,Math.cos(a))])}
     const P=[];for(const s of [1,-1]){const z=lz+s*len/2;for(let i=0;i<N;i++){const o=k=>[lx+A[k][0]*hw,ly+A[k][1]*rise,z],n=k=>[lx+A[k][0]*(hw-th),ly+A[k][1]*(rise-th),z],a=o(i),b=o(i+1),c=n(i+1),d=n(i);s>0?P.push(...a,...c,...b,...a,...d,...c):P.push(...a,...b,...c,...a,...c,...d)}}this.tris(P,cr);
     const nz=Math.max(1,Math.ceil(len/4)),dz=len/nz;for(let i=0;i<N;i++){const p=A[i],q=A[i+1],up=p[1]>q[1]?p:q,dn=up===p?q:p,sg=Math.sign(p[0]+q[0]),xi=up[0]*hw,xo=dn[0]*hw,y0=dn[1]*rise,y1=up[1]*rise;
       for(let k=0;k<nz;k++){const z=lz-len/2+dz*(k+.5);if(y1-.5-y0>.15)this.col(lx+xi-sg*.15,ly+(y0+y1-.5)/2,z,.3,y1-.5-y0,dz);if(y0>.7)this.col(lx+(xi+xo)/2,ly+y0-.45,z,Math.abs(xo-xi)+.3,.3,dz)}}
@@ -1247,7 +1272,7 @@ function fence(x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),ry=Math.atan2(x1-x0,
   K(x,z,ry).b(0,0,0,.18,1.1,.18,DWOOD,{solid:false}).b(0,.75,1.3,.1,.14,2.6,WOOD,{solid:false}).b(0,.35,1.3,.1,.14,2.6,WOOD,{solid:false})}}
 function bench(x,z,ry){K(x,z,ry).b(0,.45,0,1.8,.12,.5,WOOD,{solid:false}).b(0,.5,-.22,1.8,.5,.08,WOOD,{solid:false}).b(-.8,0,0,.1,.45,.4,IRON,{solid:false}).b(.8,0,0,.1,.45,.4,IRON,{solid:false})}
 // árvores 3D (modelo instanciado; o tronco tem colisão)
-const ITREE=[];function tree3d(x,z,sc,snow,dy=-.1){const y=H(x,z)+dy,ry=rnd()*6;ITREE.push({x,y,z,ry,sc,snow});K(x,z,0,dy).col(0,1.5*sc/7,0,.42*sc/7,3*sc/7,.42*sc/7)}
+const ITREE=[];function tree3d(x,z,sc,snow,dy=-.1){const y=H(x,z)+dy,ry=rnd()*6;if(WALLP.length&&wallD(x,z)<5)return;ITREE.push({x,y,z,ry,sc,snow});K(x,z,0,dy).col(0,1.5*sc/7,0,.42*sc/7,3*sc/7,.42*sc/7)}
 function tree(x,z,s){tree3d(x,z,6.2*s);rnd();rnd();rnd()}
 function cactus(x,z,s){const k=K(x,z,rnd()*6,-.1);k.c(0,0,0,.32*s,3*s,0x4f7a3a,{seg:7}).s(0,3*s,0,.32*s,.32*s,.32*s,0x4f7a3a,{solid:false});
   for(const sd of [-1,1])if(rnd()<.8){const y=(1+rnd()*.8)*s;k.bc(sd*.55*s,y,0,.8*s,.26*s,.26*s,0x4f7a3a,{solid:false}).c(sd*.9*s,y,0,.24*s,(.8+rnd()*.6)*s,0x5a8a42,{seg:6,solid:false})}}
@@ -1547,6 +1572,29 @@ function buildNexus(){const L=LOCS[4],y0=L.h,FH=5,{W1,W2,GR,GR2,FL,GLS,CY,MG,OR,
   X.done()}
 // ---------- ESTAÇÃO MAGLEV (trens de levitação no deserto) ----------
 const STRND=1947,FMRND=1544;
+// ---------- PAREDÃO: muralha de metal entre a Nova Aurora e a Cidade Nexus (só se passa dando a volta) ----------
+function buildWall(){const y0=-9,{W1,W2,GR,GR2,FL,CY,MG,OR,VI}=NXP,X=nxTools(y0),{N,GL,NK}=X,ST=0x5b6880,SD=0x414c61,AC=[CY,OR,MG,VI];let id=0;
+  for(let e=0;e<WALLP.length-1;e++){const [x0,z0]=WALLP[e],[x1,z1]=WALLP[e+1],LT=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(LT/14)),l=LT/n,ry=Math.atan2(-(z1-z0),x1-x0);
+    for(let i=0;i<n;i++,id++){const u=(i+.5)/n,cx=x0+(x1-x0)*u,cz=z0+(z1-z0)*u,sx=(x1-x0)/LT,sz=(z1-z0)/LT;let g=1e9,gm=-1e9;for(let a=-l/2;a<=l/2+.1;a+=l/4)for(const b of [-3,0,3]){const h=H(cx+sx*a-sz*b,cz+sz*a+sx*b);g=Math.min(g,h);gm=Math.max(gm,h)}
+      const k=NK(cx,0,cz,ry),b0=Math.max(y0+.2,g-2),T=WALLT,ht=T-b0,m=(T+b0)/2,G_=Math.max(gm,.2),c=AC[(id>>1)%4],W=l-2.2,sd=[-1,1];
+      // miolo que segura o corpo, os tiros e a visão
+      k.col(0,m,0,l+.3,ht,4);k.bc(0,m,0,l,ht,3.1,SD,N);
+      // base grossa que serve de proteção
+      k.bc(0,(G_+1.3+b0)/2,0,l,G_+1.3-b0,5.6,GR2,{vary:false,noRoof:true});for(const s of sd)k.bc(0,G_+1.05,s*2.82,l*.92,.12,.04,c,GL);
+      const y1=G_+1.3,h1=T-4-y1,ty=id%4;
+      for(const s of sd){const z=s*1.68;
+        if(ty===0||ty===2){for(let q=0;q<3;q++)k.bc((q-1)*W/3,y1+h1/2,s*(q===1?1.82:1.7),W/3-.45,h1-1,q===1?.5:.3,q===1?ST:W2,N);k.bc(0,y1+h1*.33,s*1.95,W-.4,1.5,.36,GR,N).bc(0,y1+h1*.33,s*2.14,W*.7,.22,.04,c,GL);k.bc(0,y1+h1*.72,s*1.95,W-.4,1.5,.36,GR,N)}
+        else if(ty===1){k.bc(0,y1+h1/2,z,W-.3,h1-1,.3,ST,N);const D=Math.hypot(W-1,h1*.42),a=Math.atan2(h1*.42,W-1);for(const f of [.26,.74])for(const r of sd)k.bc(0,y1+h1*f,s*(1.9+(r>0?.06:0)),D,.75,.22,r>0?GR2:GR,{...N,rz:r*a});k.bc(0,y1+h1/2,s*1.98,W-.4,1.1,.4,GR,N).bc(0,y1+h1/2,s*2.19,W*.8,.26,.04,c,GL)}
+        else{k.bc(0,y1+h1/2,z,W-.3,h1-1,.3,W2,N);for(let q=0;q<5;q++)k.bc(0,y1+h1*.12+q*1.7,s*1.95,W-2.6,.75,.34,GR,N);k.bc(0,y1+h1*.62,s*1.92,W-3,h1*.34,.3,GR,N).bc(0,y1+h1*.62,s*2.09,W-4.4,h1*.27,.05,SD,N);for(const f of [.5,.62,.74])k.bc(0,y1+h1*f,s*2.13,W-5.4,.24,.04,c,GL)}
+        // viga de cima
+        k.bc(0,T-2.6,s*1.75,l,2.4,.7,GR,N).bc(0,T-2.6,s*2.12,l*.8,.2,.04,CY,GL)}
+      // topo inclinado
+      for(const s of sd)k.bc(0,T+.35,s*1.05,l,.3,2.6,GR2,{...N,rx:s*.6});
+      // coluna na emenda, com luz de cima a baixo e farol
+      {const p=NK(cx-sx*l/2,0,cz-sz*l/2,ry);p.col(0,m,0,2,ht,5);p.bc(0,m+1,0,2,ht+2,5,W1,N);for(const s of sd)p.bc(0,(y1+T)/2,s*2.52,.34,T-y1-6,.05,id%2?CY:c,GL).bc(0,G_+2.4,s*2.58,2.4,4.6,.4,GR,N);p.bc(0,T+2.4,0,1.2,.7,1.2,GR,N).bc(0,T+2.95,0,.7,.4,.7,id%3?OR:0xff4a3a,GL)}
+      if(e===WALLP.length-2&&i===n-1){const p=NK(x1,0,z1,ry);p.col(0,m,0,3,ht,6);p.bc(0,m+1,0,3,ht+2,6,W1,N)}
+      if(!id){const p=NK(x0,0,z0,ry);p.col(0,m,0,3,ht,6);p.bc(0,m+1,0,3,ht+2.02,6,W1,N)}}}
+  X.done()}
 function buildMaglev(){const L=LOCS[3],cx=L.x,cz=L.z,y0=L.h,{W1,W2,GR,GR2,FL,CY,MG,OR,VI}=NXP,X=nxTools(y0),{S_,N,GL,NK,fut,oct,caps,bridge,car,bar,post,tree3,maglev,guide,crate_,ramp}=X;
   // cobertura em arco sobre as plataformas e dois trilhos por dentro
   {const k=NK(cx-5,y0,cz,0),len=66,hw=19,rs=13;k.arch(0,.05,0,hw,len,rs,W2,W1,.35).add(G.half,0,.05,0,hw,len,rs,W1,{rx:-PI/2,solid:false,vary:false});
@@ -1613,7 +1661,7 @@ if(NEXUS){const s0=seed;buildMaglev();seed=s0+STRND*0x6D2B79F5|0}else{const L=LO
 // ---------- CRATERA DO NÚCLEO (reator no meio da cratera) ----------
 const BEAM=(()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,260,14,1,true),new THREE.MeshBasicMaterial({color:0x7dff3a,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
   m.position.set(0,32+130,0);scene.add(m);return m})();
-if(NEXUS){const s0=seed;buildNexus();seed=s0+NEXRND*0x6D2B79F5|0}else{const L=LOC('CRATERA DO NÚCLEO'),y0=L.h,yf=H(0,0);
+if(NEXUS){const s0=seed;buildNexus();buildWall();seed=s0+NEXRND*0x6D2B79F5|0}else{const L=LOC('CRATERA DO NÚCLEO'),y0=L.h,yf=H(0,0);
   const k=new Kit(0,yf,0);k.c(0,0,0,14,6,DSTONE,{seg:18}).c(0,6,0,11,y0+4-yf,0x4a4540,{seg:16});
   for(let i=0;i<3;i++)k.c(0,6+i*3.6,0,11.3,1.4,0x7dff3a,{seg:16,glow:1});
   const tp=y0+2-yf;k.c(0,tp,0,13,1,IRON,{seg:18});k.c(0,tp+1,0,9,8,COP,{seg:16}).s(0,tp+9,0,9,5,9,COP,{solid:false});for(const y of [3,6])k.c(0,tp+1+y,0,9.25,.6,DCOP,{seg:16,solid:false});
@@ -3376,6 +3424,8 @@ function brTick(DT0){let dt=DT0;if(DROP.ship&&DROP.ship.visible&&!DROP.mode){shi
             if(out){b.goal=botDry(()=>{const a=Math.random()*PI*2,r=Math.random()*GAS.nr*.6;return [GAS.nx+Math.cos(a)*r,GAS.nz+Math.sin(a)*r]},8);b.goalIn=true}else{b.goal=b.sw&&botShore(b)||botDry(()=>{const a=Math.random()*PI*2,r=22+Math.random()*16;return [b.x+Math.cos(a)*r,b.z+Math.sin(a)*r]},8);b.goalIn=false}}
           b.gT-=dt;const dx=b.goal[0]-b.x,dz=b.goal[1]-b.z,d=Math.hypot(dx,dz)||1;mx=dx/d;mz=dz/d;spd=out?5.6:4.2;b.face=turnTo(b.face,Math.atan2(dx,dz),dt*5)}
         // movimento + jetpack para subir obstáculos
+        // destino do outro lado do paredão: dá a volta
+        if(!e&&spd>0&&WALLP.length){const T=hm?entPos(hm):fug?[GAS.nx,0,GAS.nz]:(OBR.on?fo:b.ally&&pIn)?[fo.x,0,fo.z]:b.goal?[b.goal[0],0,b.goal[1]]:null,w=T&&wallWay(b.x,b.z,T[0],T[2]);if(w){const dx=w[0]-b.x,dz=w[1]-b.z,d=Math.hypot(dx,dz)||1;mx=dx/d;mz=dz/d;b.face=turnTo(b.face,Math.atan2(dx,dz),dt*6)}}
         botMove(b,mx,mz,spd,dt,!!e);
         // gás
         if(Math.hypot(b.x-GAS.cx,b.z-GAS.cz)>GAS.r){b.dmgT-=dt;if(b.dmgT<=0){b.dmgT=1;b.hp-=GAS_ST[Math.min(GAS.i,GAS_ST.length-1)].d;if(b.hp<=0)brDie(b,null)}}}}
@@ -4366,12 +4416,13 @@ function step(dt){try{padTick(dt)}catch(e){}landTick(dt);
     if(P.slideCd>0)P.slideCd-=dt;
     {const rs=roofSurf(P.x,P.z);if(rs>P.y&&rs-P.y<.6&&inRoof(P.x,P.y+.15,P.z,0)){P.y=rs;if(P.vy<0)P.vy=0}}
     if(AB.dash>0){P.vx=AB.dx*19;P.vz=AB.dz*19}
-    const Hh=P.slide>0||P.crouch?1.0:1.6;let bl=false;const nx=P.x+P.vx*dt,nz=P.z+P.vz*dt,wayB=(ex,ez)=>{const n=Math.ceil(Math.hypot(ex-P.x,ez-P.z)/.45);for(let i=1;i<n;i++)if(blocked(P.x+(ex-P.x)*i/n,P.z+(ez-P.z)*i/n,P.y,Hh))return true;return blocked(ex,ez,P.y,Hh)};
+    const Hh=P.slide>0||P.crouch?1.0:1.6;let bl=false;const nx=P.x+P.vx*dt,nz=P.z+P.vz*dt,wayB=(ex,ez)=>{const n=Math.ceil(Math.hypot(ex-P.x,ez-P.z)/.45);for(let i=1;i<n;i++)if(blocked(P.x+(ex-P.x)*i/n,P.z+(ez-P.z)*i/n,P.y,Hh))return true;return blocked(ex,ez,P.y,Hh)||archBlk(ex,ez,P.y,Hh)};
     if(P.vx||P.vz){if(!wayB(nx,nz)){P.x=nx;P.z=nz}else{// encostou: procura a direção livre mais próxima e desliza por ela
       bl=true;const sv=Math.hypot(P.vx,P.vz),a0=Math.atan2(P.vx,P.vz),go=d=>{const l=sv*Math.cos(d);return !wayB(P.x+Math.sin(a0+d)*l*dt,P.z+Math.cos(a0+d)*l*dt)},ls=P.ls||1,C=[];
       const w=a=>((a-a0+PI)%(2*PI)+2*PI)%(2*PI)-PI;if(Math.abs(P.vx)>.02)C.push([w(P.vx>0?PI/2:-PI/2),1]);if(Math.abs(P.vz)>.02)C.push([w(P.vz>0?0:PI),1]);for(let d=.2;d<1.5;d+=.2){C.push([d*ls,0]);C.push([-d*ls,0])}
       C.sort((p,q)=>Math.abs(p[0])-Math.abs(q[0]));let f=null;for(const q of C)if(Math.abs(q[0])<1.52&&go(q[0])){f=q[0];if(!q[1]){let lo=f-Math.sign(f)*.2,hi=f;for(let k=0;k<3;k++){const md=(lo+hi)/2;if(go(md))hi=md;else lo=md}f=hi}break}
       if(f===null)P.vx=P.vz=0;else{P.ls=Math.sign(f)||1;const l=sv*Math.cos(f)*(P.slide>0?.6:1);P.vx=Math.sin(a0+f)*l;P.vz=Math.cos(a0+f)*l;P.x+=P.vx*dt;P.z+=P.vz*dt}}}
+    if(!P.climb&&!P.hop)archPush(dt,Hh);
     // corpo encostado demais na pedra: afasta de leve
     if(SHAPES.length){const hs=[(P.ground?.5:.15)+.06,1.1,1.6];if(shCount(P.x,P.y,P.z,hs,Hh+.01)){const l=Math.hypot(_bn.x,_bn.z);if(l>.01){const q=Math.min(.03,1.6*dt),qx=P.x+_bn.x/l*q,qz=P.z+_bn.z/l*q;if(!blocked(qx,qz,P.y,Hh)){P.x=qx;P.z=qz}}}}
     if(P.scr>0)P.scr-=dt;if(bl&&mag>.3&&P.ground&&!P.car){P.stuckT=(P.stuckT||0)+dt;if(P.stuckT>.7){P.scr=.8;P.stuckT=0}}else P.stuckT=0;
@@ -4386,6 +4437,7 @@ function step(dt){try{padTick(dt)}catch(e){}landTick(dt);
     if(cl&&((S.climbMode==='facil'&&bl&&mag>.3)||(P.wantClimb>0&&bl)||(!P.ground&&P.vy<2&&cl.h>.45&&(mag>.2||P.vy<-2)&&!JET.up))){startClimb(cl,cd)}
     if(P.wantClimb>0)P.wantClimb-=dt;
   }
+  if(WALLP.length&&!DROP.mode&&!P.climb&&P.y>WALLT-3&&P.y<WALLT+4&&P.z<-60&&P.z>-190&&wallD(P.x,P.z)<3.6){const e=.2,gx=wallD(P.x+e,P.z)-wallD(P.x-e,P.z),gz=wallD(P.x,P.z+e)-wallD(P.x,P.z-e),l=Math.hypot(gx,gz)||1;P.x+=(l>.01?gx/l:0)*7*dt;P.z+=(l>.01?gz/l:1)*7*dt}
   // trava final: o corpo nunca fica dentro de pedra/formação (volta para o último lugar livre)
   if(!DROP.mode&&!P.car&&!P.dead&&!P.climb&&!P.hop){const q=shapeHit(P.x,P.y+.5,P.z,0);if(q&&q.rk){if(P.lg&&Math.hypot(P.lg[0]-P.x,P.lg[2]-P.z)<4&&!shapeHit(P.lg[0],P.lg[1]+.5,P.lg[2],0)){P.x=P.lg[0];P.y=P.lg[1];P.z=P.lg[2]}else{const t=shTop(q,P.x,P.z);if(t>P.y)P.y=t+.02}P.vx*=.2;P.vz*=.2;if(P.vy<0)P.vy=0}else P.lg=[P.x,P.y,P.z]}
   prepClamp();vehUpdate(dt,ix,iy);rangeTick(dt);if(!LOBBY.on){arenaTick(dt);if(SPEC.on&&SPEC.t&&P.dead&&ARN.match){P.x=SPEC.t.x;P.z=SPEC.t.z}}
@@ -4408,16 +4460,15 @@ function step(dt){try{padTick(dt)}catch(e){}landTick(dt);
   // câmera
   const SHO=S.adsView==='ombro'&&S.optic<=2,FPV=S.adsView==='fp';camDist+=((SPEC.on&&SPEC.dist?SPEC.dist:DROP.mode==='ship'?58:DROP.mode==='fall'?12:DROP.mode?8:P.car?7.5:(aiming&&SHO&&!P.climb)?2.0:CAMS[camMode])*(1+.25*clamp((innerWidth/innerHeight-1.78)/.6,0,1))-camDist)*Math.min(1,dt*8);adsT+=((aiming&&!P.climb&&!P.car?1:0)-adsT)*Math.min(1,dt*(aiming?11:16));
   const fB=baseFov(),fovT=aiming?fB/(SHO?(S.optic===1?1.2:1+(S.optic-1)*.55):(S.optic===1?1.3:S.optic)):fB;if(Math.abs(camera.fov-fovT)>.05){camera.fov+=(fovT-camera.fov)*Math.min(1,dt*12);camera.updateProjectionMatrix()}
-  const ads=adsT>.5,adsL=adsT>.35&&!SHO;$('optic').classList.toggle('on',adsL);$('optic').style.opacity=FPV?clamp((adsT-(S.optic>4?.7:.45))/.25,0,1):1;$('cross').style.display=adsL?'none':'';$('cross').classList.toggle('adsc',ads&&SHO);vmGun.visible=adsL&&!!curW()&&(FPV||S.optic>=3)&&!(FPV&&S.optic>4&&adsT>.9);if(vmGun.visible)vmPlace(dt,FPV);if(adsL)optDistTick(dt);if(FPV!==updOptic.fp){updOptic.fp=FPV;updOptic()}if(EMB.ok){EMB.root.visible=!adsL}gun.visible=!adsL&&!P.down&&!DROP.mode&&!P.car&&(!P.climb||(EMB.hT||0)>.9);gun2.visible=!!gun2.userData.has&&!P.down&&!adsL&&!DROP.mode&&!P.car&&EMB.root.visible;if(EMB.ok)EMB.holder.visible=DROP.mode!=='ship'&&!P.dead;
+  const ads=adsT>.5,adsL=adsT>.35&&!SHO;$('optic').classList.toggle('on',adsL);$('optic').style.opacity=FPV?clamp((adsT-(S.optic>4?.7:.45))/.25,0,1):1;$('cross').style.display=adsL?'none':'';$('cross').classList.toggle('adsc',ads&&SHO);vmGun.visible=adsL&&!!curW()&&(FPV||S.optic>=3)&&!(FPV&&S.optic>4&&adsT>.9);if(vmGun.visible)vmPlace(dt,FPV);if(adsL)optDistTick(dt);if(FPV!==updOptic.fp){updOptic.fp=FPV;updOptic()}if(EMB.ok){EMB.root.visible=!adsL&&!CAMUP.near}gun.visible=!adsL&&!CAMUP.near&&!P.down&&!DROP.mode&&!P.car&&(!P.climb||(EMB.hT||0)>.9);gun2.visible=!!gun2.userData.has&&!P.down&&!adsL&&!DROP.mode&&!P.car&&EMB.root.visible;if(EMB.ok)EMB.holder.visible=DROP.mode!=='ship'&&!P.dead;
   const tH=(P.slide>0?.95:P.swim?1.85:1.5-.5*(EMB.crW||0))+.12*(SHO?adsT:0),tx=P.x,ty=P.y+tH,tz=P.z;
   if(adsT<.004&&!aiming)QA.ok=0;const qk=QA.ok?adsT:0,cY=camYaw+QA.dy*qk,cP=camPitch+QA.dp*qk,ld=new V3(Math.sin(cY)*Math.cos(cP),-Math.sin(cP),Math.cos(cY)*Math.cos(cP));
-  const sh=DROP.mode?0:aiming?(SHO?.78:.75):camMode===0?.55:.35;const base=new V3(tx+r.x*sh,ty,tz+r.z*sh);{let k=1;while(k>0&&(shapeHit(base.x,ty,base.z,.16)||shapeHit(tx+(base.x-tx)*.5,ty,tz+(base.z-tz)*.5,0))){k-=.25;base.x=tx+r.x*sh*k;base.z=tz+r.z*sh*k}}
+  const sh=DROP.mode?0:aiming?(SHO?.78:.75):camMode===0?.55:.35;const base=new V3(tx+r.x*sh,ty,tz+r.z*sh);{let k=1;while(k>0&&(shapeHit(base.x,ty,base.z,.16)||archHit(base.x,ty,base.z,.28)||shapeHit(tx+(base.x-tx)*.5,ty,tz+(base.z-tz)*.5,0))){k-=.25;base.x=tx+r.x*sh*k;base.z=tz+r.z*sh*k}}
   const cD=camDist+(adsT<.2&&!DROP.mode&&!P.car&&!P.climb?.85*(EMB.jz||0):0); // no jato o personagem dispara na frente da câmera
-  let dist=cD;
-  for(let t=.3;t<=cD;t+=cD>12?1:.25){const px=base.x-ld.x*t,py=base.y-ld.y*t,pz=base.z-ld.z*t;let hit=py<H(px,pz)+.35;
-    if(!hit)for(const i of near(px,pz,.3)){const b=boxes[i];if(hitXZ(b,px,pz,.2)&&py>b.min.y-.2&&py<b.max.y+.2){hit=true;break}}
-    if(!hit&&(inRoof(px,py,pz,.04)||shapeHit(px,py,pz,.12)))hit=true;
-    if(hit){dist=Math.max(.6,t-.3);break}}
+  // a câmera nunca passa para dentro da parede: sem espaço atrás, ela sobe por cima do ombro
+  const solve=up=>{const by=base.y+up;if(up>0)for(let u=.2;u<=up+.01;u+=.2)if(camWall(base.x,base.y+u,base.z,1))return -1;for(let t=.3;t<=cD;t+=cD>12?1:.25){if(!camWall(base.x-ld.x*t,by-ld.y*t,base.z-ld.z*t,0))continue;if(t>=.9)return t-.3;let d=0;for(let q=.05;q<=t;q+=.05){if(camWall(base.x-ld.x*q,by-ld.y*q,base.z-ld.z*q,0))break;d=q}return Math.max(0,d-.05)}return cD};
+  let dist=solve(0),upT=0;if(dist<1.1&&!DROP.mode&&!P.car&&adsT<.05&&cD>1.5){let bd=dist;for(const u of [.45,.9]){const d=solve(u);if(d>bd+.25){bd=d;upT=u}}}
+  CAMUP.v+=(upT-CAMUP.v)*Math.min(1,dt*9);if(CAMUP.v<.01)CAMUP.v=0;if(CAMUP.v>0){const d=solve(CAMUP.v);if(d>=0){base.y+=CAMUP.v;dist=d}else CAMUP.v=0}CAMUP.near=dist<.5&&adsT<.05&&!DROP.mode&&!P.car;
   camera.position.set(base.x-ld.x*dist,base.y-ld.y*dist,base.z-ld.z*dist);{const gy=H(camera.position.x,camera.position.z)+.45;if(camera.position.y<gy)camera.position.y=gy}
   if(adsT>.01&&!SHO){const e=new V3();if(EMB.ok&&EMB.B.Head){EMB.B.Head.getWorldPosition(e);e.y+=.07}else e.set(P.x,P.y+1.55,P.z);e.x+=f.x*.12;e.z+=f.z*.12;camera.position.lerp(e,adsT)}
   {const lp=camera.position.clone().addScaledVector(ld,10);if(adsT<.02||SHO)lp.set(base.x+ld.x*10,base.y+ld.y*10,base.z+ld.z*10);camera.lookAt(lp)}
@@ -4426,6 +4477,8 @@ function step(dt){try{padTick(dt)}catch(e){}landTick(dt);
   sun.position.set(P.x+SUN_DIR.x*40,P.y+SUN_DIR.y*40,P.z+SUN_DIR.z*40);sun.target.position.set(P.x,P.y,P.z);
   hud(dt);
 }
+const CAMUP={v:0,near:false};
+function camWall(x,y,z,nb){if(y<H(x,z)+(nb?.1:.35))return true;for(const i of near(x,z,.3)){const b=boxes[i];if(hitXZ(b,x,z,.2)&&y>b.min.y-.2&&y<b.max.y+.2)return true}return inRoof(x,y,z,.04)||!!shapeHit(x,y,z,.12)||archHit(x,y,z,.24)}
 function animate(dt){
   const t=now/1000;
   for(const k of POSE_KEYS)tgt[k]=0;tgt.hy=.92;
@@ -4473,6 +4526,7 @@ function drawMap(){
   g.lineWidth=1.5;g.strokeStyle='#3a2a1e';g.setLineDash([3,2]);g.beginPath();
   for(const Rr of RAILS)for(let k=0;k<Rr.length-1;k++){g.moveTo((Rr[k][0]/MAPW+.5)*N,(Rr[k][1]/MAPW+.5)*N);g.lineTo((Rr[k+1][0]/MAPW+.5)*N,(Rr[k+1][1]/MAPW+.5)*N)}
   g.stroke();g.setLineDash([]);
+  if(WALLP.length)for(const [w,c] of [[6,'#101722'],[3.4,'#c9d3e4'],[1.2,'#f59236']]){g.lineWidth=w*N/500;g.strokeStyle=c;g.lineJoin='round';g.beginPath();WALLP.forEach((p,i)=>g[i?'lineTo':'moveTo']((p[0]/MAPW+.5)*N,(p[1]/MAPW+.5)*N));g.stroke()}
   const mb=$('mapbox');
   for(const l of LOCS){const b=document.createElement('button');b.className='loc';b.textContent=l.n;b.style.left=(l.x/MAPW+.5)*100+'%';b.style.top=(l.z/MAPW+.5)*100+'%';
     b.addEventListener('click',e=>{e.stopPropagation();if(DROP.mode||GAS.on||BRB.on){setMark(l.x,l.z);closeMap();return}goLoc(l);closeMap()});mb.appendChild(b)}
@@ -6074,7 +6128,7 @@ function loop(t){requestAnimationFrame(loop);if(NETG.off||INI.on&&t-lastR<200)re
   for(const G2 of GEARS)G2.g.rotation.z+=G2.s*dt;for(const b of BLADES)b.rotateZ(dt*.6);for(const p of PUMPS)p.g.rotation.x=Math.sin(t/650+p.ph)*.32;
   for(const s of SHIPS){s.g.position.y=s.y+Math.sin(t/1400)*.7;s.g.rotation.z=Math.sin(t/1900)*.03;s.prop.rotation.x+=dt*6}
   glowMat.color.setScalar(.88+.12*Math.sin(t/90)*Math.sin(t/233));
-  if(!(CHUNKS.cT>0)){CHUNKS.cT=.4;const cp=camera.position,vd=(DROP.mode?1400:S.view+60);for(const m of CHUNKS){const sp=m.geometry.boundingSphere;m.visible=Math.hypot(sp.center.x-cp.x,sp.center.z-cp.z)-sp.radius<vd}}else CHUNKS.cT-=dt;
+  if(!(CHUNKS.cT>0)){CHUNKS.cT=.4;const cp=camera.position,vd=(DROP.mode?1400:S.view+60);for(const m of CHUNKS){const sp=m.geometry.boundingSphere;m.visible=Math.hypot(sp.center.x-cp.x,sp.center.z-cp.z)-sp.radius<vd;if(m.visible&&WALLP.length&&!DROP.mode){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();if(wallHides(cp,m.geometry.boundingBox))m.visible=false}}}else CHUNKS.cT-=dt;
   audioTick(dt);enfTick(dt);
   for(const e of EMIT){if(Math.abs(e.x-P.x)+Math.abs(e.z-P.z)>S.view*1.2&&!DROP.mode)continue;e.acc+=dt*e.rate*S.parts;while(e.acc>1){e.acc--;emit(e.type,e.x+(Math.random()-.5),e.y,e.z+(Math.random()-.5))}}
   for(const p of PT){if(p.life<=0)continue;p.life-=dt;if(p.life<=0){p.s.visible=false;continue}const k=1-p.life/p.max;
