@@ -1,3 +1,8 @@
+# 207
+Cidades novas: nada entra nas paredes e a câmera não enxerga por dentro
+Veículos de dirigir saíram do jogo
+Armas e miras do chão sempre com o modelo 3D
+
 # 206
 Paredão menor, só entre as duas cidades, com 4 portas automáticas
 Galpões: não dá mais para atravessar a parede pulando
