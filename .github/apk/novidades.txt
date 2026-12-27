@@ -1,5 +1,8 @@
-# 202
-Preparação de uma cidade nova, ainda em teste
+# 203
+Cidade Nexus: cidade futurista no centro do mapa
+Estação Maglev: trens futuristas no lugar dos trens a vapor
+Fazenda Solar no lugar da fazenda antiga
+Árvores com cores diferentes nas regiões novas
 
 # 201
 Jogo mais leve: usa bem menos memória e desenha as cidades com menos esforço
