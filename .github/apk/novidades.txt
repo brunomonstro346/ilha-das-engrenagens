@@ -1,3 +1,6 @@
+# 210
+Texturas da Cidade Nexus em teste (só pelo link de teste)
+
 # 209
 Jogo mais leve: menos esforço para o processador e para a placa de vídeo, com a mesma imagem
 Armas do chão, partículas, nuvens e sombras desenhadas de um jeito mais rápido
