@@ -535,7 +535,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 205</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 206</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -898,17 +898,25 @@ const ROADS=[
  [[60,70],[130,190],[236,316]],[[-55,72],[-150,195],[-262,292]],[[-125,-70],[-112,-20],[-92,10]],[[-220,-165],[-300,-168],[-372,-170]],[[-125,-260],[-150,-350]],[[-30,-165],[10,-130],[22,-150]]];
 const SEGS=[];for(const r of ROADS)for(let i=0;i<r.length-1;i++)SEGS.push([r[i][0],r[i][1],r[i+1][0],r[i+1][1]]);
 // paredão entre a Nova Aurora e a Cidade Nexus: linha marcada no mapa e altura do topo
-const WALLP=NEXUS?[[-292,-106],[-205,-98],[-178,-90],[-84,-90],[-46,-108],[24,-121],[147,-131],[220,-143],[293,-163]]:[],WALLT=56;
+const WALLP=NEXUS?[[-184.6,-90],[-88.7,-90],[-46,-108],[24,-121],[72,-125]]:[],WALLT=56;
+// portas do paredão: abrem sozinhas quando alguém chega perto e fecham depois (fechadas, ninguém vê nem atira para o outro lado)
+const DOORS=[],DRW=6.4,DRH=6,WDOOR={'0:4':1,'1:1':1,'2:3':1,'3:1':1};
+function doorTick(dt){for(const d of DOORS){let near_=false;const P_=(x,y,z,r)=>{const a=x-d.x,b=z-d.z;return a*a+b*b<r*r&&y<d.y+14};if(P_(P.x,P.y,P.z,P.car?20:11)&&!DROP.mode)near_=true;if(!near_&&BRB.on)for(const b of BRB.list)if(b.alive&&b.mode==='ground'&&P_(b.x,b.y,b.z,8)){near_=true;break}
+    if(!near_&&NET.world)for(const id in NET.wp){const b=NET.wp[id].b;if(b&&b.y!=null&&P_(b.x,b.y,b.z,11)){near_=true;break}}
+    const o=clamp(d.o+(near_?1:-1)*dt/.38,0,1);if(o===d.o)continue;if(d.o===0){CHUNKS.cT=0;if(Math.hypot(P.x-d.x,P.z-d.z)<45)play('steam',.35,1.5)}else if(o===0)CHUNKS.cT=0;d.o=o;const e=o*o*(3-2*o)*(DRW/2-.12);d.m[0].position.set(d.x+d.ux*(DRW/4+e),d.y,d.z+d.uz*(DRW/4+e));d.m[1].position.set(d.x-d.ux*(DRW/4+e),d.y,d.z-d.uz*(DRW/4+e));
+    const b=boxes[d.b],sh=o<.55;if(sh!==d.sh){d.sh=sh;b.min.y=sh?d.y0:-999;b.max.y=sh?d.y1:-998}}}
 function wallD(x,z){let m=1e9;for(let i=0;i<WALLP.length-1;i++)m=Math.min(m,segD(x,z,[...WALLP[i],...WALLP[i+1]]));return m}
 // onde o caminho a→b cruza o paredão (fração do caminho) ou -1
 function wallX(ax,az,bx,bz){for(let i=0;i<WALLP.length-1;i++){const [cx,cz]=WALLP[i],ex=WALLP[i+1][0]-cx,ez=WALLP[i+1][1]-cz,dx=bx-ax,dz=bz-az,D=dx*ez-dz*ex;if(Math.abs(D)<1e-9)continue;const t=((cx-ax)*ez-(cz-az)*ex)/D,u=((cx-ax)*dz-(cz-az)*dx)/D;if(t>=0&&t<=1&&u>=0&&u<=1)return t}return -1}
-// caminho dos bots: se o destino está do outro lado, devolve o próximo ponto para dar a volta pela ponta melhor
 const WALLO=[1,-1].map(s=>WALLP.map((p,i)=>{const a=WALLP[Math.max(0,i-1)],b=WALLP[Math.min(WALLP.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]),tx=(b[0]-a[0])/l,tz=(b[1]-a[1])/l,o=i===0?-11:i===WALLP.length-1?11:0,w=o?0:9;return [p[0]+tx*o-tz*s*w,p[1]+tz*o+tx*s*w]}));
-function wallWay(x,z,tx,tz){if(!WALLP.length||wallX(x,z,tx,tz)<0)return null;const n=WALLP.length-1,E=WALLO[0],c=i=>Math.hypot(E[i][0]-x,E[i][1]-z)+Math.hypot(E[i][0]-tx,E[i][1]-tz),e=c(0)<c(n)?0:n;if(wallX(x,z,E[e][0],E[e][1])<0)return E[e];
-  let bi=0,bd=1e9;for(let i=0;i<n;i++){const d=segD(x,z,[...WALLP[i],...WALLP[i+1]]);if(d<bd){bd=d;bi=i}}const p=WALLP[bi],q=WALLP[bi+1],s=(q[0]-p[0])*(z-p[1])-(q[1]-p[1])*(x-p[0])>0?0:1,L=WALLO[s];
-  for(let i=e;e?i>bi:i<=bi;i+=e?-1:1)if(wallX(x,z,L[i][0],L[i][1])<0)return L[i];return L[e?bi+1:bi]}
+// caminho dos bots: se o destino está do outro lado, vai pela porta (ou ponta) que dá o caminho mais curto e devolve o próximo ponto
+function wallWay(x,z,tx,tz){if(!WALLP.length||wallX(x,z,tx,tz)<0)return null;const n=WALLP.length-1,E=WALLO[0];let bi=0,bd=1e9;for(let i=0;i<n;i++){const d=segD(x,z,[...WALLP[i],...WALLP[i+1]]);if(d<bd){bd=d;bi=i}}
+  const p=WALLP[bi],q=WALLP[bi+1],lado=(q[0]-p[0])*(z-p[1])-(q[1]-p[1])*(x-p[0])>0?1:-1,L=WALLO[lado>0?0:1];let B=null,bc=1e9;
+  for(const d of DOORS){const c=Math.hypot(d.x-x,d.z-z)+Math.hypot(d.x-tx,d.z-tz);if(c<bc){bc=c;B=d}}for(const i of [0,n]){const c=Math.hypot(E[i][0]-x,E[i][1]-z)+Math.hypot(E[i][0]-tx,E[i][1]-tz);if(c<bc-6){bc=c;B=i}}
+  let g;if(typeof B==='object'){const s=(x-B.x)*B.nx+(z-B.z)*B.nz>0?1:-1,u=(x-B.x)*B.ux+(z-B.z)*B.uz,v=Math.abs((x-B.x)*B.nx+(z-B.z)*B.nz);if(Math.abs(u)<2.1&&v<9)return [B.x-B.nx*s*6.5,B.z-B.nz*s*6.5];g=[B.x+B.nx*s*6.5,B.z+B.nz*s*6.5]}else g=E[B];
+  if(wallX(x,z,g[0],g[1])<0)return g;const e=typeof B==='object'?(((B.x-x)*(WALLP[n][0]-WALLP[0][0])>0)?n:0):B;for(let i=e;e?i>bi:i<=bi;i+=e?-1:1)if(wallX(x,z,L[i][0],L[i][1])<0)return L[i];return L[e?bi+1:bi]}
 // caixa inteira escondida atrás do paredão para quem olha de c
-function wallHides(c,b){if(!WALLP.length)return false;for(let i=0;i<4;i++){const x=i&1?b.max.x+4:b.min.x-4,z=i&2?b.max.z+4:b.min.z-4,t=wallX(c.x,c.z,x,z);if(t<0||c.y+(b.max.y+2-c.y)*t>WALLT-7||c.y>WALLT-7)return false}return true}
+function wallHides(c,b){if(!WALLP.length||DOORS.some(d=>d.o>0&&Math.hypot(d.x-c.x,d.z-c.z)<160))return false;for(let i=0;i<4;i++){const x=i&1?b.max.x+4:b.min.x-4,z=i&2?b.max.z+4:b.min.z-4,t=wallX(c.x,c.z,x,z);if(t<0||c.y+(b.max.y+2-c.y)*t>WALLT-7||c.y>WALLT-7)return false}return true}
 function roadD(x,z){let m=1e9;for(const s of SEGS){if(Math.abs(x-(s[0]+s[2])/2)>Math.abs(s[2]-s[0])/2+12||Math.abs(z-(s[1]+s[3])/2)>Math.abs(s[3]-s[1])/2+12)continue;m=Math.min(m,segD(x,z,s))}return m}
 const RAILS=[[[-322,-262],[-350,-200],[-382,-140],[-408,-80],[-412,-30]]];
 // chão da Fronteira igual à malha desenhada (220 quadros de ~4 m), para os pés não afundarem nos morros
@@ -1155,6 +1163,18 @@ function arC(A,q,dy){const y=q.y+dy;if(y<-.05||y>A.rs+3||Math.abs(q.z)>A.l+.1)re
 function archHit(x,y,z,pad){for(const A of ARCHS){if(Math.abs(A.x-x)>A.r||Math.abs(A.z-z)>A.r||y<A.y-1||y>A.y+A.rs+1)continue;_arP.set(x,y,z).applyMatrix4(A.inv);if(Math.abs(_arP.z)>A.l+pad||_arP.y<-.3)continue;const yy=Math.max(0,_arP.y);if(Math.max(arD(A.o,_arP.x,yy),-arD(A.i,_arP.x,yy))<pad)return true}return false}
 // folga do corpo do jogador até a casca; 9 = longe ou em cima do telhado
 function archGap(A,x,y,z,h){_arP.set(x,y,z).applyMatrix4(A.inv);const q=_arP;if(Math.abs(q.x)<A.hw-.02&&arD(A.o,q.x,Math.max(0,q.y+.15))>0)return 9;return Math.min(arC(A,q,.12),arC(A,q,h*.35),arC(A,q,h*.7),arC(A,q,h))}
+// lado da casca em que um ponto está: 1 = fora, -1 = dentro, 0 = na espessura, perto das bocas ou longe
+function archSide(A,q){if(Math.abs(q.z)>A.l-.12||q.y<-.6||q.y>A.rs+2)return 0;const y=Math.max(0,q.y+.55);return arD(A.i,q.x,y)<0?-1:arD(A.o,q.x,y)>0?1:0}
+// subir/pular não pode levar para o outro lado da parede nem deixar o corpo dentro dela
+function archCut(tx,ty,tz){for(const A of ARCHS){if(Math.abs(A.x-P.x)>A.r+4||Math.abs(A.z-P.z)>A.r+4)continue;const a=archSide(A,_arP.set(P.x,P.y,P.z).applyMatrix4(A.inv)),b=archSide(A,_arP.set(tx,ty,tz).applyMatrix4(A.inv));if(Math.abs(_arP.z)<A.l+.1&&_arP.y>-.6&&_arP.y<A.rs+1&&Math.min(arC(A,_arP,.55),arC(A,_arP,1.1),arC(A,_arP,1.55))<.1)return true;if(a*b<0)return true}return false}
+// trava final dos galpões: quem estava de um lado da parede só aparece do outro passando pela boca
+const ARL={x:0,y:0,z:0,px:0,pz:0,n:0,s:new Map()};
+function archLock(){const jump=Math.hypot(P.x-ARL.px,P.z-ARL.pz)>5;let back=false,mid=false;ARL.px=P.x;ARL.pz=P.z;if(jump){ARL.s.clear();ARL.n=0}
+  for(const A of ARCHS){if(Math.abs(A.x-P.x)>A.r+6||Math.abs(A.z-P.z)>A.r+6){ARL.s.delete(A);continue}const q=_arP.set(P.x,P.y,P.z).applyMatrix4(A.inv);if(Math.abs(q.z)>A.l-.12||q.y>A.rs+2||q.y<-.6){ARL.s.delete(A);continue}const s=archSide(A,q),o=ARL.s.get(A)||0;if(!s)mid=mid||o!==0;else if(o&&s!==o)back=true;else ARL.s.set(A,s)}
+  // passou para o outro lado, ou ficou preso na espessura da parede: volta para o último lugar livre
+  if(mid&&!back){if(++ARL.n<10)return;back=true}ARL.n=0;
+  if(back){P.x=ARL.px=ARL.x;P.y=ARL.y;P.z=ARL.pz=ARL.z;P.vx=P.vz=0;if(P.vy>0)P.vy=0;if(P.climb)endClimb();P.hop=null;AB.dash=0;JET.dsh=0;return}
+  ARL.x=P.x;ARL.y=P.y;ARL.z=P.z}
 const archR=()=>P.crouch?.56:.42;
 function archBlk(x,z,y,h){for(const A of ARCHS){if(Math.abs(A.x-x)>A.r||Math.abs(A.z-z)>A.r||y>A.y+A.rs+1||y+h<A.y-.5)continue;const c=archGap(A,x,y,z,h);if(c<archR()&&c<archGap(A,P.x,P.y,P.z,h)-1e-4)return true}return false}
 // agachou (ou caiu) encostado: afasta de leve até caber
@@ -1184,6 +1204,8 @@ class Kit{
     archReg(this.F.clone().multiply(mk(lx,ly,lz,0,0,0,1,1,1)),hw,rise,len,th);const N=12,A=[];for(let i=0;i<=N;i++){const a=-PI/2+i*PI/N;A.push([Math.sin(a),Math.max(0,Math.cos(a))])}
     const P=[];for(const s of [1,-1]){const z=lz+s*len/2;for(let i=0;i<N;i++){const o=k=>[lx+A[k][0]*hw,ly+A[k][1]*rise,z],n=k=>[lx+A[k][0]*(hw-th),ly+A[k][1]*(rise-th),z],a=o(i),b=o(i+1),c=n(i+1),d=n(i);s>0?P.push(...a,...c,...b,...a,...d,...c):P.push(...a,...b,...c,...a,...c,...d)}}this.tris(P,cr);
     const nz=Math.max(1,Math.ceil(len/4)),dz=len/nz;for(let i=0;i<N;i++){const p=A[i],q=A[i+1],up=p[1]>q[1]?p:q,dn=up===p?q:p,sg=Math.sign(p[0]+q[0]),xi=up[0]*hw,xo=dn[0]*hw,y0=dn[1]*rise,y1=up[1]*rise;
+      // parte íngreme: fatias baixas que acompanham a curva, sem bolso para o corpo entrar
+      if(y1-y0>Math.abs(xo-xi)){const nr=Math.ceil((y1-y0)/.7),zz=Math.max(1,Math.ceil(len/8)),d8=len/zz;for(let r=0;r<nr;r++){const ya=y0+(y1-y0)*r/nr,yb=y0+(y1-y0)*(r+1)/nr,xb=xo+(xi-xo)*(r+1)/nr;for(let k=0;k<zz;k++)this.col(lx+xb-sg*th/2,ly+(ya+yb)/2,lz-len/2+d8*(k+.5),th,yb-ya,d8)}continue}
       for(let k=0;k<nz;k++){const z=lz-len/2+dz*(k+.5);if(y1-.5-y0>.15)this.col(lx+xi-sg*.15,ly+(y0+y1-.5)/2,z,.3,y1-.5-y0,dz);if(y0>.7)this.col(lx+(xi+xo)/2,ly+y0-.45,z,Math.abs(xo-xi)+.3,.3,dz)}}
     return this}
   // parede da ponta do arco (com vão aberto opcional open=[largura,altura])
@@ -1272,7 +1294,7 @@ function fence(x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),ry=Math.atan2(x1-x0,
   K(x,z,ry).b(0,0,0,.18,1.1,.18,DWOOD,{solid:false}).b(0,.75,1.3,.1,.14,2.6,WOOD,{solid:false}).b(0,.35,1.3,.1,.14,2.6,WOOD,{solid:false})}}
 function bench(x,z,ry){K(x,z,ry).b(0,.45,0,1.8,.12,.5,WOOD,{solid:false}).b(0,.5,-.22,1.8,.5,.08,WOOD,{solid:false}).b(-.8,0,0,.1,.45,.4,IRON,{solid:false}).b(.8,0,0,.1,.45,.4,IRON,{solid:false})}
 // árvores 3D (modelo instanciado; o tronco tem colisão)
-const ITREE=[];function tree3d(x,z,sc,snow,dy=-.1){const y=H(x,z)+dy,ry=rnd()*6;if(WALLP.length&&wallD(x,z)<5)return;ITREE.push({x,y,z,ry,sc,snow});K(x,z,0,dy).col(0,1.5*sc/7,0,.42*sc/7,3*sc/7,.42*sc/7)}
+const ITREE=[];function tree3d(x,z,sc,snow,dy=-.1){const y=H(x,z)+dy,ry=rnd()*6;if(WALLP.length&&(wallD(x,z)<5||DOORS.some(d=>Math.hypot(d.x-x,d.z-z)<11)))return;ITREE.push({x,y,z,ry,sc,snow});K(x,z,0,dy).col(0,1.5*sc/7,0,.42*sc/7,3*sc/7,.42*sc/7)}
 function tree(x,z,s){tree3d(x,z,6.2*s);rnd();rnd();rnd()}
 function cactus(x,z,s){const k=K(x,z,rnd()*6,-.1);k.c(0,0,0,.32*s,3*s,0x4f7a3a,{seg:7}).s(0,3*s,0,.32*s,.32*s,.32*s,0x4f7a3a,{solid:false});
   for(const sd of [-1,1])if(rnd()<.8){const y=(1+rnd()*.8)*s;k.bc(sd*.55*s,y,0,.8*s,.26*s,.26*s,0x4f7a3a,{solid:false}).c(sd*.9*s,y,0,.24*s,(.8+rnd()*.6)*s,0x5a8a42,{seg:6,solid:false})}}
@@ -1572,16 +1594,18 @@ function buildNexus(){const L=LOCS[4],y0=L.h,FH=5,{W1,W2,GR,GR2,FL,GLS,CY,MG,OR,
   X.done()}
 // ---------- ESTAÇÃO MAGLEV (trens de levitação no deserto) ----------
 const STRND=1947,FMRND=1544;
-// ---------- PAREDÃO: muralha de metal entre a Nova Aurora e a Cidade Nexus (só se passa dando a volta) ----------
+// ---------- PAREDÃO: muralha de metal entre a Nova Aurora e a Cidade Nexus (só se passa pelas portas ou dando a volta) ----------
 function buildWall(){const y0=-9,{W1,W2,GR,GR2,FL,CY,MG,OR,VI}=NXP,X=nxTools(y0),{N,GL,NK}=X,ST=0x5b6880,SD=0x414c61,AC=[CY,OR,MG,VI];let id=0;
   for(let e=0;e<WALLP.length-1;e++){const [x0,z0]=WALLP[e],[x1,z1]=WALLP[e+1],LT=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(LT/14)),l=LT/n,ry=Math.atan2(-(z1-z0),x1-x0);
     for(let i=0;i<n;i++,id++){const u=(i+.5)/n,cx=x0+(x1-x0)*u,cz=z0+(z1-z0)*u,sx=(x1-x0)/LT,sz=(z1-z0)/LT;let g=1e9,gm=-1e9;for(let a=-l/2;a<=l/2+.1;a+=l/4)for(const b of [-3,0,3]){const h=H(cx+sx*a-sz*b,cz+sz*a+sx*b);g=Math.min(g,h);gm=Math.max(gm,h)}
-      const k=NK(cx,0,cz,ry),b0=Math.max(y0+.2,g-2),T=WALLT,ht=T-b0,m=(T+b0)/2,G_=Math.max(gm,.2),c=AC[(id>>1)%4],W=l-2.2,sd=[-1,1];
+      const k=NK(cx,0,cz,ry),b0=Math.max(y0+.2,g-2),T=WALLT,ht=T-b0,m=(T+b0)/2,G_=Math.max(gm,.2),c=AC[(id>>1)%4],W=l-2.2,sd=[-1,1],dr=WDOOR[e+':'+i];
       // miolo que segura o corpo, os tiros e a visão
-      k.col(0,m,0,l+.3,ht,4);k.bc(0,m,0,l,ht,3.1,SD,N);
+      if(dr){const Y=G_+DRH,sw=(l-DRW)/2;for(const s of sd){k.col(s*(DRW/2+(sw+.15)/2),m,0,sw+.15,ht,4);k.bc(s*(DRW/2+sw/2),(b0+Y)/2,0,sw,Y-b0,3.1,SD,N)}k.col(0,(Y+T)/2,0,DRW+.1,T-Y,4);k.bc(0,(Y+T)/2,0,l,T-Y,3.1,SD,N);doorAdd(k,G_,ry)}else{k.col(0,m,0,l+.3,ht,4);k.bc(0,m,0,l,ht,3.1,SD,N)}
       // base grossa que serve de proteção
-      k.bc(0,(G_+1.3+b0)/2,0,l,G_+1.3-b0,5.6,GR2,{vary:false,noRoof:true});for(const s of sd)k.bc(0,G_+1.05,s*2.82,l*.92,.12,.04,c,GL);
-      const y1=G_+1.3,h1=T-4-y1,ty=id%4;
+      if(dr){const w=(l-DRW)/2-.7;for(const q of sd){k.bc(q*(l/2-w/2),(G_+1.3+b0)/2,0,w,G_+1.3-b0,5.6,GR2,{vary:false,noRoof:true})}}else{k.bc(0,(G_+1.3+b0)/2,0,l,G_+1.3-b0,5.6,GR2,{vary:false,noRoof:true});for(const s of sd)k.bc(0,G_+1.05,s*2.82,l*.92,.12,.04,c,GL)}
+      const y1=G_+(dr?DRH+2.6:1.3),h1=T-4-y1,ty=dr?0:id%4;
+      // portal: moldura grossa, luzes e placa em cima da porta
+      if(dr)for(const s of sd){for(const q of sd)k.bc(q*(DRW/2+.55),G_+DRH/2,s*2,1.1,DRH,1.6,GR,{vary:false,noRoof:true}).bc(q*(DRW/2+.28),G_+DRH/2,s*2.82,.22,DRH-.3,.05,CY,GL).bc(q*(DRW/2+(l-DRW)/4+.4),G_+DRH/2+.8,s*1.75,(l-DRW)/2-1.6,DRH-1.8,.4,ST,N);k.bc(0,G_+DRH+.75,s*2,DRW+3.4,1.5,1.7,GR,N).bc(0,G_+DRH+.14,s*2.88,DRW,.2,.05,CY,GL);for(let q=-2;q<=2;q++)k.bc(q*1.5,G_+DRH+.95,s*2.88,.95,.5,.05,q?OR:CY,GL)}
       for(const s of sd){const z=s*1.68;
         if(ty===0||ty===2){for(let q=0;q<3;q++)k.bc((q-1)*W/3,y1+h1/2,s*(q===1?1.82:1.7),W/3-.45,h1-1,q===1?.5:.3,q===1?ST:W2,N);k.bc(0,y1+h1*.33,s*1.95,W-.4,1.5,.36,GR,N).bc(0,y1+h1*.33,s*2.14,W*.7,.22,.04,c,GL);k.bc(0,y1+h1*.72,s*1.95,W-.4,1.5,.36,GR,N)}
         else if(ty===1){k.bc(0,y1+h1/2,z,W-.3,h1-1,.3,ST,N);const D=Math.hypot(W-1,h1*.42),a=Math.atan2(h1*.42,W-1);for(const f of [.26,.74])for(const r of sd)k.bc(0,y1+h1*f,s*(1.9+(r>0?.06:0)),D,.75,.22,r>0?GR2:GR,{...N,rz:r*a});k.bc(0,y1+h1/2,s*1.98,W-.4,1.1,.4,GR,N).bc(0,y1+h1/2,s*2.19,W*.8,.26,.04,c,GL)}
@@ -1595,6 +1619,12 @@ function buildWall(){const y0=-9,{W1,W2,GR,GR2,FL,CY,MG,OR,VI}=NXP,X=nxTools(y0)
       if(e===WALLP.length-2&&i===n-1){const p=NK(x1,0,z1,ry);p.col(0,m,0,3,ht,6);p.bc(0,m+1,0,3,ht+2,6,W1,N)}
       if(!id){const p=NK(x0,0,z0,ry);p.col(0,m,0,3,ht,6);p.bc(0,m+1,0,3,ht+2.02,6,W1,N)}}}
   X.done()}
+
+// uma porta: duas folhas que correm para dentro da parede e uma caixa de colisão que some quando abre
+function doorAdd(k,G_,ry){const {GR,GR2,CY,OR}=NXP,A={pos:[],nor:[],col:[]},B=(x,y,z,w,h,d,c)=>put(G.box,mk(x,y,z,0,0,0,w,h,d),c,A,false),w=DRW/2+.06;B(0,DRH/2,0,w,DRH,.5,0x55627a);for(const s of [-1,1]){B(0,DRH*.5,s*.27,w-.5,DRH-.7,.06,0x3d485c);B(0,DRH*.3,s*.31,w-.9,.5,.05,GR);B(0,DRH*.72,s*.31,w-.9,.9,.05,GR);B(0,DRH*.72,s*.345,w-1.4,.14,.03,CY);B(0,DRH*.5,s*.33,.9,.9,.05,GR2);B(0,DRH*.5,s*.365,.5,.5,.03,OR)}
+  const ge=mesh_(A),ma=doorAdd.m||(doorAdd.m=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x222a38})),e=k.F.elements,x=e[12],z=e[14],ux=Math.cos(ry),uz=-Math.sin(ry),m=[0,1].map(q=>{const o=new THREE.Mesh(ge,ma);o.rotation.y=ry+(q?PI:0);o.position.set(x+(q?-1:1)*ux*DRW/4,G_,z+(q?-1:1)*uz*DRW/4);o.receiveShadow=true;scene.add(o);return o});
+  k.col(0,G_+DRH/2-.2,0,DRW+.1,DRH+.4,.5);const b=boxes.length-1;DOORS.push({x,z,y:G_,ux,uz,nx:-uz,nz:ux,o:0,sh:true,b,y0:boxes[b].min.y,y1:boxes[b].max.y,m})}
+function mesh_(a){const g=new THREE.BufferGeometry();for(const [n,v] of [['position',a.pos],['normal',a.nor],['color',a.col]])g.setAttribute(n,new THREE.Float32BufferAttribute(v,3));return g}
 function buildMaglev(){const L=LOCS[3],cx=L.x,cz=L.z,y0=L.h,{W1,W2,GR,GR2,FL,CY,MG,OR,VI}=NXP,X=nxTools(y0),{S_,N,GL,NK,fut,oct,caps,bridge,car,bar,post,tree3,maglev,guide,crate_,ramp}=X;
   // cobertura em arco sobre as plataformas e dois trilhos por dentro
   {const k=NK(cx-5,y0,cz,0),len=66,hw=19,rs=13;k.arch(0,.05,0,hw,len,rs,W2,W1,.35).add(G.half,0,.05,0,hw,len,rs,W1,{rx:-PI/2,solid:false,vary:false});
@@ -1808,7 +1838,7 @@ if(NEXUS){const s0=seed;buildFarm();seed=s0+FMRND*0x6D2B79F5|0}else{const L=LOC(
   fence(-20,-74,20,1);fence(20,-74,24,1);fence(-74,24,20,0);fence(74,-22,22,0);fence(-20,74,22,1);fence(24,74,18,1);
   for(const [x,z,ry,c] of [[-72,-40,0,0x2e6fd8],[-72,-36.8,0,0x2f8a5a],[50,-72,PI/2,0x2e6fd8],[68,40,.2,0xc0392b],[-46,72,PI/2,0x2f8a5a]]){const k=at(x,z,ry);k.b(0,0,0,6,2.6,2.5,c).b(0,2.6,0,6.1,.1,2.6,0x222222,{solid:false})}
   {const k=at(-20,-96,PI/2);k.b(0,0,0,7,3.2,2.6,0xe8e8e2).b(-4.6,0,0,2.4,2.6,2.5,0xc0392b).b(-4.6,1.6,1.26,1.8,.9,.05,GLS,{solid:false});for(const x of [-4.6,-1.5,2.4])for(const z of [-1.2,1.2])k.cc(x,.45,z,.45,.3,0x1a1a1a,{rx:PI/2,seg:10,solid:false})}
-  {const k=at(6,82,0);k.b(0,0,0,2.4,2.8,2.4,0xd8d8d0).b(0,2.8,0,2.8,.3,2.8,0x2e6fd8,{solid:false}).b(-4.5,1,0,7,.18,.18,0xc0392b,{solid:false})}
+  {const k=at(6,82,0);k.b(0,0,0,2.4,2.8,2.4,0xd8d8d0).b(0,2.8,0,2.8,.3,2.8,0x2e6fd8,{solid:false}).b(...(NEXUS?[-1.35,1,0,.18,7,.18]:[-4.5,1,0,7,.18,.18]),0xc0392b,{solid:false})}
   // palmeiras e árvores
   const palm=(x,z,s=1)=>{const k=at(x,z,rnd()*6),e=k.F.elements,sc=6.8*s;ITREE.push({x:e[12],y:e[13]-.05,z:e[14],ry:rnd()*6,sc,snow:false});k.col(0,1.5*sc/7,0,.42*sc/7,3*sc/7,.42*sc/7);for(let i=0;i<12;i++)rnd()};
   for(const [x,z] of [[-10,-28],[10,-28],[-10,28],[10,28],[-28,-10],[-28,10],[28,10],[28,-10],[-48,-26],[48,26],[-16,-70],[16,-70],[-16,70],[16,70],[-70,-16],[70,16],[40,50],[-50,46]])palm(x,z,.9+rnd()*.3);
@@ -1855,7 +1885,7 @@ for(let i=0,t=0;i<260&&t<6000;t++){const a=rnd()*PI*2,coast=rnd()<.45,r=coast?(.
   dx=s[2]-s[0],dz=s[3]-s[1],l=Math.hypot(dx,dz),side=rnd()<.5?-1:1,off=6+rnd()*4,x=x0-dz/l*off*side,z=z0+dx/l*off*side;
   if(H(x,z)<1.5||rivK(x,z)>0||!flatOk(x,z,H(x,z),2,1))continue;let ok=true;for(const i of near(x,z,4)){const b=boxes[i];if(x>b.min.x-3&&x<b.max.x+3&&z>b.min.z-3&&z<b.max.z+3){ok=false;break}}
   if(!ok)continue;if(!NEXUS)car(x,z,rnd()*6,n);else{const ry=Math.atan2(dx,dz)+(n%2?PI:0)+((n*37%11)-5)*.03,fx=Math.sin(ry),fz=Math.cos(ry),hf=H(x+fx*3,z+fz*3),hb=H(x-fx*3,z-fz*3),hr=H(x-fz*1.2,z+fx*1.2),hl=H(x+fz*1.2,z-fx*1.2);
-    if(Math.abs(hf-hb)<.8&&Math.abs(hr-hl)<.4){let fr=true;for(const i of near(x,z,6)){const q=boxes[i];if(q.max.y<H(x,z)+.3||q.min.y>H(x,z)+4)continue;for(let a=-4.2;a<=4.3&&fr;a+=1.05)for(let b=-1.6;b<=1.7&&fr;b+=.8)if(hitXZ(q,x+fx*a+fz*b,z+fz*a-fx*b,.4))fr=false}if(fr){const N_=new V3(fx*6,hf-hb,fz*6).cross(new V3(fz*2.4,hl-hr,-fx*2.4)).normalize();if(N_.y<0)N_.negate();truck(x,(hf+hb+hr+hl)/4,z,ry,CARC[n%CARC.length],new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),N_))}}}n++}if(NEXUS)seed=4263350065|0/* mesmo sorteio de antes daqui para a frente: o resto do mapa não muda */}
+    if(Math.abs(hf-hb)<.8&&Math.abs(hr-hl)<.4&&!DOORS.some(d=>Math.hypot(d.x-x,d.z-z)<14)){let fr=true;for(const i of near(x,z,6)){const q=boxes[i];if(q.max.y<H(x,z)+.3||q.min.y>H(x,z)+4)continue;for(let a=-4.2;a<=4.3&&fr;a+=1.05)for(let b=-1.6;b<=1.7&&fr;b+=.8)if(hitXZ(q,x+fx*a+fz*b,z+fz*a-fx*b,.4))fr=false}if(fr){const N_=new V3(fx*6,hf-hb,fz*6).cross(new V3(fz*2.4,hl-hr,-fx*2.4)).normalize();if(N_.y<0)N_.negate();truck(x,(hf+hb+hr+hl)/4,z,ry,CARC[n%CARC.length],new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),N_))}}}n++}if(NEXUS)seed=4263350065|0/* mesmo sorteio de antes daqui para a frente: o resto do mapa não muda */}
 // ruínas e postos pelo caminho
 for(const [x,z] of [[-150,-200],[150,-160],[-250,-100],[300,-120],[-120,120],[130,110],[-80,-180],[100,250],[-160,260],[250,200],[-450,-160],[460,180]]){
   if(H(x,z)<1.5||rivK(x,z)>0)continue;const k=K(x,z,rnd()*3);for(let i=0;i<4;i++)k.b(i*2.2-3.3,0,0,2,1+rnd()*3.5,.9,STONE);k.b(0,0,3,1.2,1.2,1.2,DSTONE);crates(x+4,z+4,2)}
@@ -4055,7 +4085,8 @@ function bodyTurn(mv,k){let t=0;if(mv!=null){const d=wrapA(mv-camYaw),a=Math.abs
   let f=wrapA(P.face-camYaw);if(P.btIn&&now-(P.btT||0)<120)f=clamp(f,-BODY_MAX,BODY_MAX);f+=(t-f)*Math.min(1,k);P.btT=now;P.btIn=Math.abs(f)<=BODY_MAX+.01;P.face=camYaw+f}
 function moveDir(){const {ix,iy,mag}=input();if(mag>.08){const f=camFwd(),r=camRight(),dx=r.x*ix+f.x*iy,dz=r.z*ix+f.z*iy,l=Math.hypot(dx,dz)||1;return {x:dx/l,z:dz/l}}
   const sp=Math.hypot(P.vx,P.vz);if(sp>1)return {x:P.vx/sp,z:P.vz/sp};return {x:Math.sin(P.face),z:Math.cos(P.face)}}
-function climbCheck(dx,dz){{const w=winCheck(dx,dz);if(w)return w.wait?null:w}const feet=P.y;let best=-1e9,wallD=-1;
+function climbCheck(dx,dz){const c=climbFind(dx,dz);if(c&&c.type!=='win'&&ARCHS.length&&archCut(c.tx,c.onTop?c.top:groundAt(c.tx,c.tz,c.top+.2),c.tz))return null;return c}
+function climbFind(dx,dz){{const w=winCheck(dx,dz);if(w)return w.wait?null:w}const feet=P.y;let best=-1e9,wallD=-1;
   const reach=P.ground?1.9:2.5,topAt=(px,pz)=>{let top=Math.max(H(px,pz),shapeTop(px,pz,feet+reach-.5,true));for(const i of near(px,pz,.3)){const b=boxes[i];if(!b.nw&&hitXZ(b,px,pz,.2)&&b.min.y<feet+reach&&b.max.y>top)top=b.max.y}return top};
   for(let d=.1;d<=.9;d+=.05){const t=topAt(P.x+dx*d,P.z+dz*d);if(t-feet>.6&&wallD<0)wallD=d;if(d>=.45&&t>best)best=t}
   const h=best-feet;if(wallD<0||h<.7||h>5.5)return null;
@@ -4438,6 +4469,7 @@ function step(dt){try{padTick(dt)}catch(e){}landTick(dt);
     if(P.wantClimb>0)P.wantClimb-=dt;
   }
   if(WALLP.length&&!DROP.mode&&!P.climb&&P.y>WALLT-3&&P.y<WALLT+4&&P.z<-60&&P.z>-190&&wallD(P.x,P.z)<3.6){const e=.2,gx=wallD(P.x+e,P.z)-wallD(P.x-e,P.z),gz=wallD(P.x,P.z+e)-wallD(P.x,P.z-e),l=Math.hypot(gx,gz)||1;P.x+=(l>.01?gx/l:0)*7*dt;P.z+=(l>.01?gz/l:1)*7*dt}
+  if(DROP.mode!=='ship'&&!P.car)archLock();
   // trava final: o corpo nunca fica dentro de pedra/formação (volta para o último lugar livre)
   if(!DROP.mode&&!P.car&&!P.dead&&!P.climb&&!P.hop){const q=shapeHit(P.x,P.y+.5,P.z,0);if(q&&q.rk){if(P.lg&&Math.hypot(P.lg[0]-P.x,P.lg[2]-P.z)<4&&!shapeHit(P.lg[0],P.lg[1]+.5,P.lg[2],0)){P.x=P.lg[0];P.y=P.lg[1];P.z=P.lg[2]}else{const t=shTop(q,P.x,P.z);if(t>P.y)P.y=t+.02}P.vx*=.2;P.vz*=.2;if(P.vy<0)P.vy=0}else P.lg=[P.x,P.y,P.z]}
   prepClamp();vehUpdate(dt,ix,iy);rangeTick(dt);if(!LOBBY.on){arenaTick(dt);if(SPEC.on&&SPEC.t&&P.dead&&ARN.match){P.x=SPEC.t.x;P.z=SPEC.t.z}}
@@ -4527,6 +4559,7 @@ function drawMap(){
   for(const Rr of RAILS)for(let k=0;k<Rr.length-1;k++){g.moveTo((Rr[k][0]/MAPW+.5)*N,(Rr[k][1]/MAPW+.5)*N);g.lineTo((Rr[k+1][0]/MAPW+.5)*N,(Rr[k+1][1]/MAPW+.5)*N)}
   g.stroke();g.setLineDash([]);
   if(WALLP.length)for(const [w,c] of [[6,'#101722'],[3.4,'#c9d3e4'],[1.2,'#f59236']]){g.lineWidth=w*N/500;g.strokeStyle=c;g.lineJoin='round';g.beginPath();WALLP.forEach((p,i)=>g[i?'lineTo':'moveTo']((p[0]/MAPW+.5)*N,(p[1]/MAPW+.5)*N));g.stroke()}
+  for(const d of DOORS){const x=(d.x/MAPW+.5)*N,y=(d.z/MAPW+.5)*N,r=N/500*3.4;g.fillStyle='#101722';g.beginPath();g.arc(x,y,r*1.35,0,PI*2);g.fill();g.fillStyle='#2fd8f0';g.beginPath();g.arc(x,y,r*.85,0,PI*2);g.fill()}
   const mb=$('mapbox');
   for(const l of LOCS){const b=document.createElement('button');b.className='loc';b.textContent=l.n;b.style.left=(l.x/MAPW+.5)*100+'%';b.style.top=(l.z/MAPW+.5)*100+'%';
     b.addEventListener('click',e=>{e.stopPropagation();if(DROP.mode||GAS.on||BRB.on){setMark(l.x,l.z);closeMap();return}goLoc(l);closeMap()});mb.appendChild(b)}
@@ -6129,7 +6162,7 @@ function loop(t){requestAnimationFrame(loop);if(NETG.off||INI.on&&t-lastR<200)re
   for(const s of SHIPS){s.g.position.y=s.y+Math.sin(t/1400)*.7;s.g.rotation.z=Math.sin(t/1900)*.03;s.prop.rotation.x+=dt*6}
   glowMat.color.setScalar(.88+.12*Math.sin(t/90)*Math.sin(t/233));
   if(!(CHUNKS.cT>0)){CHUNKS.cT=.4;const cp=camera.position,vd=(DROP.mode?1400:S.view+60);for(const m of CHUNKS){const sp=m.geometry.boundingSphere;m.visible=Math.hypot(sp.center.x-cp.x,sp.center.z-cp.z)-sp.radius<vd;if(m.visible&&WALLP.length&&!DROP.mode){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();if(wallHides(cp,m.geometry.boundingBox))m.visible=false}}}else CHUNKS.cT-=dt;
-  audioTick(dt);enfTick(dt);
+  audioTick(dt);enfTick(dt);if(DOORS.length)doorTick(dt);
   for(const e of EMIT){if(Math.abs(e.x-P.x)+Math.abs(e.z-P.z)>S.view*1.2&&!DROP.mode)continue;e.acc+=dt*e.rate*S.parts;while(e.acc>1){e.acc--;emit(e.type,e.x+(Math.random()-.5),e.y,e.z+(Math.random()-.5))}}
   for(const p of PT){if(p.life<=0)continue;p.life-=dt;if(p.life<=0){p.s.visible=false;continue}const k=1-p.life/p.max;
     p.s.position.x+=(p.vx+(p.s0>2?1.2:0))*dt;p.s.position.y+=p.vy*dt;p.s.position.z+=p.vz*dt;const sz=p.s0+(p.s1-p.s0)*k;p.s.scale.set(sz,sz,1);p.s.material.opacity=p.a*(k<.15?k/.15:1-(k-.15)/.85)}

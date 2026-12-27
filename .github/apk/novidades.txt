@@ -1,5 +1,9 @@
+# 206
+Paredão menor, só entre as duas cidades, com 4 portas automáticas
+Galpões: não dá mais para atravessar a parede pulando
+
 # 205
-Paredão futurista entre a Nova Aurora e a Cidade Nexus: só passa dando a volta
+Paredão futurista entre a Nova Aurora e a Cidade Nexus: separa as duas cidades
 Galpões: o personagem não afunda mais e a câmera não atravessa a parede
 Neve com branco mais suave
 
