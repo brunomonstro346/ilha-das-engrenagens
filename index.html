@@ -545,7 +545,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 224</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 225</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -5124,6 +5124,41 @@ function netPingTick(){const t=performance.now();if(NPING.busy||t-NPING.t<4000)r
       try{await fetch(u,{mode:'no-cors',cache:'no-store',credentials:'omit'});let v=performance.now()-t0;const e=performance.getEntriesByName(u).pop();
         if(e){v=e.responseStart>0&&e.requestStart>0?e.responseStart-e.requestStart:e.duration||v}best=Math.min(best,v)}catch(e){}}
     if(best<1e9)NPING.add(best)})().finally(()=>{NPING.busy=false})}
+// ================= SERVIDOR DAS PARTIDAS (São Paulo): repassa na hora as mensagens de cada sala. Usa-se igual a um canal do Supabase, que fica de reserva =================
+const GS={url:'',ws:null,ok:false,p:null,ch:new Map(),nc:1,tv:0,tr:0,lt:0,bt:0,oc:0,rtt:null,aq:0,
+  seg:(()=>{let v=null;try{v=localStorage.getItem('cc_seg')}catch(e){}if(!v||v.length<12){v='';for(let i=0;i<24;i++)v+='abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)];try{localStorage.setItem('cc_seg',v)}catch(e){}}return v})(),
+  // liga (uma conexão só por celular). Responde se conseguiu
+  abre(){if(!this.url||typeof WebSocket==='undefined')return Promise.resolve(false);if(this.ok)return Promise.resolve(true);if(this.p)return this.p;clearTimeout(this.tr);this.tr=0;
+    return this.p=new Promise(res=>{let w=null,f=0;const fim=v=>{if(f)return;f=1;clearTimeout(to);this.p=null;res(v)},to=setTimeout(()=>{fim(false);this.caiu(w)},8000);
+      try{w=this.ws=new WebSocket(this.url)}catch(e){fim(false);return}
+      w.onopen=()=>{if(this.ws!==w)return;this.ok=true;this.tv=0;this.oc=0;this.lt=performance.now();fim(true);for(const c of this.ch.values())c.entra();this.bate()};
+      w.onmessage=e=>{if(this.ws!==w)return;this.lt=performance.now();try{this.msg(e.data)}catch(x){console.warn('rede',x)}};
+      w.onclose=()=>{fim(false);this.caiu(w)}})},
+  caiu(w){if(!w||this.ws!==w)return;this.ws=null;this.ok=false;try{w.close()}catch(e){}for(const c of this.ch.values())if(c.state==='joined')c.state='errored';this.volta()},
+  volta(já){if(já){clearTimeout(this.tr);this.tr=0}if(this.tr||this.p||this.ok||!this.ch.size)return;this.tr=setTimeout(()=>{this.tr=0;if(this.ch.size&&!this.ok)this.abre()},já?30:[200,500,1000,2000,3000][Math.min(4,this.tv++)]+Math.random()*200)},
+  // a cada 3 s confere se a conexão está viva; sem sala por 25 s, desliga
+  bate(){if(this.bt)return;let u=performance.now();this.bt=setInterval(()=>{const t=performance.now(),g=t-u;u=t;if(!this.ws&&!this.ch.size){clearInterval(this.bt);this.bt=0;return}if(!this.ok)return;
+      if(!this.ch.size){if(!this.oc)this.oc=t;else if(t-this.oc>25000){const w=this.ws;this.ws=null;this.ok=false;w.close()}return}this.oc=0;
+      if(g>6000)this.lt=t;else if(t-this.lt>9000){this.caiu(this.ws);return}this.ws.send('p'+Math.round(t))},3000)},
+  msg(d){const k=d[0];if(k==='o'){this.rtt=Math.round(performance.now()-d.slice(1));return}
+    if(k==='J'){const [i,n,p]=JSON.parse(d.slice(1)),c=this.ch.get(i);if(c)c.entrou(n,p);else this.ws.send('l'+n);return}if(k==='X'){const [i,q]=JSON.parse(d.slice(1)),c=this.ch.get(i);if(c)c.nao(q);return}
+    const i=d.indexOf('|'),n=+d.slice(1,i);for(const c of this.ch.values())if(c.n===n&&c.state==='joined'){if(k==='b'){const j=d.indexOf('|',i+1),L=c.hs[d.slice(i+1,j)];if(L){const payload=JSON.parse(d.slice(j+1));for(const f of L)f({payload})}}
+      else if(k==='P'){const [id,v]=JSON.parse(d.slice(i+1));c.p[id]=v;if(id===c.key&&c.ak){c.ak('ok');c.ak=null}if(c.sy)c.sy()}else if(k==='L'){delete c.p[JSON.parse(d.slice(i+1))];if(c.sy)c.sy()}return}},
+  channel(name,key){const G=this,c={gs:1,cid:G.nc++,name,key,n:0,state:'closed',hs:{},p:{},d:null,sy:null,cb:null,ak:null,pw:null,fila:[],foi:0,
+    on(t,f,cb){if(t==='broadcast')(c.hs[f.event]=c.hs[f.event]||[]).push(cb);else c.sy=cb;return c},
+    subscribe(cb){c.cb=cb;c.state='joining';G.ch.set(c.cid,c);G.abre().then(v=>{if(v){if(G.ch.has(c.cid))c.entra()}else if(!c.foi&&G.ch.delete(c.cid)){c.state='closed';cb('CHANNEL_ERROR')}});return c},
+    entra(){if(!G.ws||c.pw===G.ws)return;c.pw=G.ws;G.ws.send('j'+JSON.stringify([c.cid,name,key,G.seg,c.d]))},
+    entrou(n,p){c.n=n;c.p=p;c.state='joined';c.foi=1;const F=c.fila;c.fila=[];for(const [e,t] of F)G.ws.send('b'+n+'|'+e+'|'+t);c.cb('SUBSCRIBED');setTimeout(()=>{if(c.state==='joined'&&c.sy)c.sy()},0)},
+    nao(){G.ch.delete(c.cid);c.state='closed';c.cb('CHANNEL_ERROR')},
+    track(d){c.d=d;if(c.state!=='joined')return Promise.resolve('timed out');G.ws.send('t'+c.n+'|'+JSON.stringify(d));return new Promise(ok=>{c.ak=ok;setTimeout(()=>ok('timed out'),4000)})},
+    // rede entupida: joga fora a posição velha em vez de atrasar a nova. Sem rede: o que é importante espera a volta
+    send(o){const e=o.event,rep=NRP.has(e);if(c.state!=='joined'){if(!rep&&c.foi&&c.fila.length<30)c.fila.push([e,JSON.stringify(o.payload)]);return Promise.resolve('ok')}if(!(rep&&G.ws.bufferedAmount>6000))G.ws.send('b'+c.n+'|'+e+'|'+JSON.stringify(o.payload));return Promise.resolve('ok')},
+    presenceState(){const o={};for(const k in c.p)o[k]=[c.p[k]];return o},
+    sai(){if(!G.ch.delete(c.cid))return;if(c.state==='joined'&&G.ok)G.ws.send('l'+c.n);c.state='closed'}};return c},
+  // acorda o servidor enquanto o jogador ainda está no lobby, para a primeira partida entrar rápido
+  acorda(){const t=Date.now();if(!this.url||this.ok||t-this.aq<6e5||!navigator.onLine)return;this.aq=t;fetch(this.url.replace(/^ws/,'http').replace(/\/ws$/,'/saude'),{mode:'no-cors',cache:'no-store',credentials:'omit'}).catch(()=>{this.aq=0})}};
+addEventListener('online',()=>GS.volta(1));document.addEventListener('visibilitychange',()=>{if(!document.hidden)GS.volta(1)});
+setInterval(()=>{if(LOBBY.on&&!document.hidden&&PROF.friends&&GATE.ok)GS.acorda()},4000);
 const NET={cfg:{url:'https://geohyuzjsqrmedajtvvu.supabase.co',key:'sb_publishable_w_uf0bQRbhoZxlhmxTEljg__ynq1wTu'},sb:null,ch:null,on:false,
   id:(()=>{let v=null;try{v=localStorage.getItem('ilha_nid')}catch(e){}if(!v){v=Math.random().toString(36).slice(2,10);try{localStorage.setItem('ilha_nid',v)}catch(e){}}return v})(),
   peers:{},host:false,hostId:null,myTeam:'A',sendT:0,bsT:0,fc:0,lastHost:0,world:null,wp:{},wT:0,wLast:null,
@@ -5131,21 +5166,24 @@ const NET={cfg:{url:'https://geohyuzjsqrmedajtvvu.supabase.co',key:'sb_publishab
   async lib(){if(this.sb)return this.sb;if(!window.supabase)await new Promise((ok,er)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=ok;s.onerror=()=>er('sem internet');document.head.appendChild(s)});
     this.sb=window.supabase.createClient(this.cfg.url,this.cfg.key,{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:40},heartbeatIntervalMs:12000,heartbeatCallback:st=>{}}});return this.sb},
   // abre um canal; se a rede cair e voltar avisa a presença de novo, e se o servidor fechar o canal abre outro no lugar
-  async mk(name,on,pv){const ch=this.sb.channel(name,{config:{broadcast:{self:false},presence:{key:this.id}}});let foi=false;
+  solta(c){if(c.gs)c.sai();else this.sb.removeChannel(c)},
+  async mk(name,on,pv,gs){const ch=gs?GS.channel(name,this.id):this.sb.channel(name,{config:{broadcast:{self:false},presence:{key:this.id}}});let foi=false;
     for(const ev in on)if(ev!=='sync')ch.on('broadcast',{event:ev},({payload})=>{try{on[ev](payload)}catch(e){console.warn('rede',ev,e)}});
     ch.on('presence',{event:'sync'},()=>{if(this.ch&&this.ch!==ch)return;this.peers=ch.presenceState();if(on.sync)try{on.sync()}catch(e){console.warn(e)}});
     try{await new Promise((ok,er)=>{const to=setTimeout(()=>er('tempo esgotado'),12000);ch.subscribe(st=>{if(st==='SUBSCRIBED'){clearTimeout(to);TRK.go(ch,pv,1);if(foi&&this.ch===ch)HST.back();foi=true;ok()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){clearTimeout(to);er(st==='TIMED_OUT'?'tempo esgotado':'erro no canal')}else if(st==='CLOSED'&&foi&&this.ch===ch)this.again(name,on,pv)})})}
-    catch(e){try{this.sb.removeChannel(ch)}catch(_){}throw e}return ch},
-  again(name,on,pv){if(this.ag)return;this.ag=1;const old=this.ch;setTimeout(async()=>{this.ag=0;if(this.ch!==old)return;try{const c=await this.mk(name,on,pv);if(this.ch!==old){this.sb.removeChannel(c);return}this.ch=c;this.peers=c.presenceState();HST.back()}catch(e){if(this.ch===old)this.again(name,on,pv)}},1500+Math.random()*1500)},
-  async join(name,on,pres){await this.lib();this.leave();const k=this.jk={},pv=this.pv=typeof pres==='function'?pres:()=>pres||{name:PROF.name,t:Date.now()},ch=await this.mk(name,on,pv);
-    if(this.jk!==k){try{this.sb.removeChannel(ch)}catch(e){}throw 'cancelado'}this.ch=ch;this.on=true;return ch},
+    catch(e){try{this.solta(ch)}catch(_){}throw e}return ch},
+  again(name,on,pv){if(this.ag)return;this.ag=1;const old=this.ch;setTimeout(async()=>{this.ag=0;if(this.ch!==old)return;try{const c=await this.mk(name,on,pv,old.gs);if(this.ch!==old){this.solta(c);return}this.ch=c;this.peers=c.presenceState();HST.back()}catch(e){if(this.ch===old)this.again(name,on,pv)}},1500+Math.random()*1500)},
+  get srv(){return this.ch&&this.ch.gs?'g':'s'},
+  // sv: em qual servidor a sala está ('g' = o das partidas, 's' = Supabase). Sem dizer, tenta o das partidas e, se ele não responder, usa a reserva
+  async join(name,on,pres,sv){this.leave();const k=this.jk={},gs=sv!=='s'&&await GS.abre();if(sv==='g'&&!gs)throw 'o servidor não respondeu';if(!gs)await this.lib();if(this.jk!==k)throw 'cancelado';const pv=this.pv=typeof pres==='function'?pres:()=>pres||{name:PROF.name,t:Date.now()},ch=await this.mk(name,on,pv,gs);
+    if(this.jk!==k){try{this.solta(ch)}catch(e){}throw 'cancelado'}this.ch=ch;this.on=true;return ch},
   list(){return Object.entries(this.peers).map(([k,v])=>Object.assign({},v&&v[0]||{},{id:k}))},
   // posição e contagem se repetem o tempo todo: enquanto a rede volta, essas não ficam na fila
   send(ev,p){const c=this.ch;if(!this.on||!c||c.state&&c.state!=='joined'&&NRP.has(ev))return;c.send({type:'broadcast',event:ev,payload:p}).catch(()=>{})},
-  leave(){const c=this.ch;this.jk=null;this.ch=null;this.on=false;this.peers={};this.host=false;try{if(c&&this.sb)this.sb.removeChannel(c)}catch(e){}}};
+  leave(){const c=this.ch;this.jk=null;this.ch=null;this.on=false;this.peers={};this.host=false;try{if(c)this.solta(c)}catch(e){}}};
 const NRP=new Set(['st','bs','os','ob','gs','ws','cs']);
 // o servidor aceita 5 avisos de presença por jogador a cada 30 s e fecha o canal de quem passa: o que não tem pressa espera a vez e vai junto
-const TRK={L:[],q:new Map(),tm:0,go(ch,get,já){const t=Date.now();this.L=this.L.filter(x=>t-x<30000);if(!já&&this.L.length>=3){this.q.set(ch,get);if(!this.tm)this.tm=setTimeout(()=>{this.tm=0;const Q=[...this.q];this.q.clear();for(const [c,g] of Q)this.go(c,g)},2000);return false}
+const TRK={L:[],q:new Map(),tm:0,go(ch,get,já){if(ch.gs){const v=get();return v?ch.track(v):false}const t=Date.now();this.L=this.L.filter(x=>t-x<30000);if(!já&&this.L.length>=3){this.q.set(ch,get);if(!this.tm)this.tm=setTimeout(()=>{this.tm=0;const Q=[...this.q];this.q.clear();for(const [c,g] of Q)this.go(c,g)},2000);return false}
   this.q.delete(ch);const v=get();if(!v)return false;this.L.push(t);try{const p=ch.track(v);if(p&&p.catch)p.catch(()=>{});return p||true}catch(e){return false}}};
 // ---------- dono da sala: quando ele some (saiu, atendeu ligação, ficou sem rede) o próximo jogador assume e a partida continua; quem volta segue o dono novo ----------
 const HST={ep:0,bz:0,nx:0,lt:0,sy:0,
@@ -5311,10 +5349,10 @@ function onlTick(quiet){if(!NET.on||ONL.starting||$('onl').dataset.v!=='wait')re
   else $('onlSt').textContent=NET.host?'Mande o código '+ONL.code+' para os amigos. Bots completam as vagas.':ONL.sp?'Você vai assistir. Esperando começar…':'Esperando o dono da sala começar…'}
 function onlStart(){if(!NET.host||ONL.starting||Date.now()-(ONL.go||0)<2000)return;ONL.go=Date.now();const f=ONL.cfg.f,F=FMT[f],br=ONL.cfg.map==='ilha',weak=br&&F.K>2&&S.fewBots&&effKey()==='baixo',N=weak?(F.T===3?21:20):F.T*F.K,L=onlPlayers().slice(0,N),seats=[];
   for(let i=0;i<N;i++){const p=L[i],sq=F.K===2?i%2:(i/F.T)|0;seats.push({sid:i,team:i%2?'B':'A',sq,id:p?p.id:null,name:p?(p.name||'JOGADOR').slice(0,12):br?BR_N[i%BR_N.length]:null,ch:p&&BOT_CH.includes(p.ch)?p.ch:BOT_CH[i%4]})}
-  const g={room:ONL.quick?Math.random().toString(36).slice(2,10):'s'+ONL.code,mode:f,f,seats,host:NET.id,mp:ARMP};if(br){g.br=1;g.p=obrPlan(seats,F)}else if(L.some(p=>p.id!==NET.id&&p.mp!==ARMP)){toastMsg('Alguém da sala está com a versão antiga do jogo. Peça para atualizar.');return}NET.send('go',g);setTimeout(()=>onlGo(g),300)}
+  const g={sv:NET.srv,room:ONL.quick?Math.random().toString(36).slice(2,10):'s'+ONL.code,mode:f,f,seats,host:NET.id,mp:ARMP};if(br){g.br=1;g.p=obrPlan(seats,F)}else if(L.some(p=>p.id!==NET.id&&p.mp!==ARMP)){toastMsg('Alguém da sala está com a versão antiga do jogo. Peça para atualizar.');return}NET.send('go',g);setTimeout(()=>onlGo(g),300)}
 async function onlGo(g){if(ONL.starting||!g||!Array.isArray(g.seats)||!FMT[g.mode]||ONL.quick&&g.mode!==ONL.mode)return;if(!g.br&&g.mp!==ARMP){toastMsg('O dono da sala está com a versão antiga do jogo. Peça para ele atualizar.');return}const has=g.seats.some(s=>s.id===NET.id);if(!has&&ONL.quick){$('onlSt').textContent='A partida começou sem vaga para você. Tente outra.';return}
   ONL.starting=true;clearInterval(ONL.timer);$('onlSt').textContent='Entrando na partida…';
-  try{await NET.join('ilha-jogo-'+g.room,GAMEH(),{name:PROF.name,t:Date.now(),sp:has?0:1})}catch(e){$('onlSt').textContent='Falhou ao entrar ('+e+').';ONL.starting=false;return}
+  try{await NET.join('ilha-jogo-'+g.room,GAMEH(),{name:PROF.name,t:Date.now(),sp:has?0:1},g.sv||'s')}catch(e){$('onlSt').textContent='Falhou ao entrar ('+e+').';ONL.starting=false;return}
   NET.host=g.host===NET.id;NET.hostId=g.host;NET.lastHost=performance.now();$('onl').classList.remove('on');ONL.starting=false;if(!has&&!ONL.sp)toastMsg('A sala encheu: você vai assistir');await onlEnter(g,!has)}
 $('onlSp').addEventListener('click',()=>{ONL.sp=!ONL.sp;onlTrack(1);setTimeout(onlSync,60)});
 $('onlW').addEventListener('click',()=>{const c=($('onlIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);if(c.length<4){$('onlIn').focus();toastMsg('Digite o código da sala para assistir');return}onlWatch(c)});
@@ -6122,7 +6160,7 @@ function lobbyPlay(){if(!GATE.ok){gateLock();return}if(FRONT_LOCK&&LOBBY.sel==='
   if(md==='front'){LOBBY.on=false;ARN_FX.stage.visible=false;enterFront();if(PROF.friends)netWorldJoin('front');return}
   LOBBY.on=false;ARN_FX.stage.visible=false;NEXUS?teleport(3,-84,0):teleport(4,-128,PI);if(md==='br')$('playDrop').click();else if(md==='treino')$('playRange').click();else $('play').click();if(PROF.friends&&md!=='treino')netWorldJoin('ilha')}
 // fila da Ilha: quem espera ao mesmo tempo cai na mesma partida. O primeiro a chegar conta o tempo e monta a partida (o que faltar vira bot); se ele sair, o próximo continua
-const BRQ={MAX:6,k:null,on:false,ok:false,go:null,f:'solo',pk:{},rd:{},bad:new Set(),gn:1,
+const BRQ={get MAX(){return NET.srv==='g'?15:6},k:null,on:false,ok:false,go:null,f:'solo',pk:{},rd:{},bad:new Set(),gn:1,
   pres(){return {name:PROF.name,ch:CHAR,q:1,n:this.n,t:this.t}},
   all(){return NET.list().filter(p=>p.q&&!this.bad.has(p.id)).sort((a,b)=>((a.n||0)-(b.n||0))||((a.t||0)-(b.t||0))||(a.id<b.id?-1:1))},
   grp(){if(!this.on||!this.ok)return [];const L=this.all(),i=L.findIndex(p=>p.id===NET.id);if(i<0)return [];const k=Math.floor(i/this.MAX)*this.MAX;return L.slice(k,k+this.MAX)},
@@ -6142,9 +6180,9 @@ const BRQ={MAX:6,k:null,on:false,ok:false,go:null,f:'solo',pk:{},rd:{},bad:new S
   monta(G){const f=this.f,F=FMT[f],N=S.fewBots&&effKey()==='baixo'?(F.T===3?21:20):F.T*F.K,seats=[];
     for(let i=0;i<N;i++){const sq=(i/F.T)|0,p=i%F.T?null:G[sq],id=p?p.id:null,eu=id===NET.id;seats.push({sid:i,team:i%2?'B':'A',sq,id,name:id?String((eu?PROF.name:p.name)||'JOGADOR').slice(0,12):BR_N[i%BR_N.length],ch:p?BOT_CH.includes(p.ch)?p.ch:'ash':BOT_CH[i%4],pk:p?(eu?CSL.me.pk:this.pk[id])||null:null})}
     const m=cslFinal(seats);for(const q of seats){if(CHARS[m[q.sid]])q.ch=m[q.sid];delete q.pk}
-    const g={room:'q'+Math.random().toString(36).slice(2,10),mode:f,f,br:1,q:1,seats,host:NET.id,mp:ARMP,p:obrPlan(seats,F)};NET.send('go',g);this.got(g)},
+    const g={sv:NET.srv,room:'q'+Math.random().toString(36).slice(2,10),mode:f,f,br:1,q:1,seats,host:NET.id,mp:ARMP,p:obrPlan(seats,F)};NET.send('go',g);this.got(g)},
   got(g){if(!this.on||this.go||!CSL.on||CSL.fin||!g||!g.q||!g.br||!FMT[g.f]||!Array.isArray(g.seats))return;const me=g.seats.find(q=>q.id===NET.id);if(!me)return;this.go=g;const h=g.host===NET.id;
-    this.j=(async()=>{if(h)await cslWait(350);await NET.join('ilha-jogo-'+g.room,GAMEH(),{name:PROF.name,t:Date.now(),sp:0});NET.host=h;NET.hostId=g.host;NET.lastHost=performance.now();return true})().catch(()=>false);
+    this.j=(async()=>{if(h)await cslWait(350);await NET.join('ilha-jogo-'+g.room,GAMEH(),{name:PROF.name,t:Date.now(),sp:0},g.sv||'s');NET.host=h;NET.hostId=g.host;NET.lastHost=performance.now();return true})().catch(()=>false);
     const L=[me].concat(g.seats.filter(q=>q.sq===me.sq&&q!==me)),map={};CSL.seats.forEach((q,i)=>{if(L[i])map[q.sid]=L[i].ch});cslEnd(map)}};
 // antes do salto da nave: 30 s para escolher o personagem, que já são a procura por jogadores reais; o que faltar vira bot
 async function brQueue(md){const map=md==='front'?'front':'ilha',on=PROF.friends&&NET.ready();document.body.classList.add('lobby');lobbySky(true);if(LBX.set)LBX.set.visible=true;if(CSL.on)return;if(!EMB.ok){toastMsg('A personagem ainda está carregando');return}
@@ -6317,7 +6355,7 @@ $('lbInv').addEventListener('click',()=>lbMod('convidar'));$('lbMail').addEventL
 // ---------- TRIO NO LOBBY: + para chamar amigos, personagens lado a lado, nick, coroa do líder e setinha de sair ----------
 const PTY_IC={c:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l1.5-11-6 4L12 4 7.500 11l-6-4z"/></svg>',o:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M14 4H5v16h9M10 12h11M17 7.500l4.500 4.500-4.500 4.500"/></svg>'};
 const PTY={nov:{},code:null,ch:null,busy:false,peers:{},cr:false,t0:0,sent:{},hs:'',warn:0,
-  me(){return {pid:MY_PID,name:PROF.name,lv:PROF.lv,ch:CHAR,sk:SKIN,t:this.t0,cr:this.cr?1:0,st:LOBBY.on&&!ONL.starting&&!CSL.on?'lobby':'jogo',m:LOBBY.sel,mp:ARMP}},
+  me(){return {pid:MY_PID,name:PROF.name,lv:PROF.lv,ch:CHAR,sk:SKIN,t:this.t0,cr:this.cr?1:0,st:LOBBY.on&&!ONL.starting&&!CSL.on?'lobby':'jogo',m:LOBBY.sel,mp:ARMP,sv:GS.url?1:0}},
   // todos do trio na mesma ordem em todos os celulares: quem criou primeiro
   all(){if(!this.ch)return [];const L=Object.entries(this.peers).map(([k,v])=>Object.assign({},v&&v[0]||{},this.nov[k]||{},{id:k})).filter(p=>p.id!==NET.id&&p.pid);L.push(Object.assign(this.me(),{id:NET.id}));return L.sort((a,b)=>((b.cr||0)-(a.cr||0))||((a.t||0)-(b.t||0))||(a.id<b.id?-1:1))},
   mates(){return this.all().filter(p=>p.id!==NET.id).slice(0,2)},
@@ -6353,7 +6391,8 @@ const PTY={nov:{},code:null,ch:null,busy:false,peers:{},cr:false,t0:0,sent:{},hs
     const off=M.filter(m=>m.st!=='lobby');if(off.length&&Date.now()-this.warn>6000){this.warn=Date.now();toastMsg(off.map(m=>m.name).join(' e ')+' ainda está jogando · toque de novo para ir sem esperar');return true}this.warn=0;
     const br=LOBBY.sel==='br',f=br?'trio':LOBBY.sel,F=FMT[f],weak=br&&S.fewBots&&effKey()==='baixo',N=weak?21:F.T*F.K,L=this.all().filter(p=>p.id===NET.id||p.st==='lobby').slice(0,3),seats=[];
     for(let i=0;i<N;i++){const p=F.K===2?(i%2?null:L[i/2]):L[i],sq=F.K===2?i%2:(i/F.T)|0;seats.push({sid:i,team:i%2?'B':'A',sq,id:p?p.id:null,name:p?String(p.name||'JOGADOR').slice(0,12):br?BR_N[i%BR_N.length]:null,ch:p&&BOT_CH.includes(p.ch)?p.ch:BOT_CH[i%4]})}
-    if(!br&&L.some(p=>p.id!==NET.id&&p.mp!==ARMP)){toastMsg('Alguém do trio está com a versão antiga do jogo. Peça para atualizar.');return true}const g={room:'t'+this.code+Math.random().toString(36).slice(2,6),mode:f,f,seats,host:NET.id,mp:ARMP};if(br){g.br=1;g.p=obrPlan(seats,F)}try{this.ch.send({type:'broadcast',event:'go',payload:g}).catch(()=>{})}catch(e){}toastMsg('Entrando com o trio…');setTimeout(()=>this.enter(g),300);return true},
+    if(!br&&L.some(p=>p.id!==NET.id&&p.mp!==ARMP)){toastMsg('Alguém do trio está com a versão antiga do jogo. Peça para atualizar.');return true}const g={room:'t'+this.code+Math.random().toString(36).slice(2,6),mode:f,f,seats,host:NET.id,mp:ARMP};if(br){g.br=1;g.p=obrPlan(seats,F)}toastMsg('Entrando com o trio…');const c=this.ch;if(this.ido)return true;this.ido=1;
+    /* quem está com a versão antiga só conhece a reserva */(async()=>{g.sv=L.every(p=>p.id===NET.id||p.sv)&&await GS.abre()?'g':'s';this.ido=0;if(this.ch!==c)return;try{c.send({type:'broadcast',event:'go',payload:g}).catch(()=>{})}catch(e){}setTimeout(()=>this.enter(g),300)})();return true},
   onGo(g){if(!LOBBY.on||running||CSL.on||!g||!Array.isArray(g.seats)||!FMT[g.mode]||!g.seats.some(s=>s.id===NET.id)||g.host!==this.lead()||!EMB.ok)return;toastMsg('O líder começou a partida…');this.enter(g)},
   async enter(g){lbModClose();$('lbPop').classList.remove('on');$('onl').classList.remove('on');if(NET.world)netWorldLeave();ONL.quick=false;ONL.sp=false;ONL.mode=g.mode;ONL.code=null;CSL.left=false;await onlGo(g);if(!running&&LOBBY.on&&!CSL.left)toastMsg('Não deu para entrar na partida. Tente de novo.')}};
 // girar os personagens do lobby: segure em cima de um deles e arraste para os lados; ele fica virado do jeito que você soltar
