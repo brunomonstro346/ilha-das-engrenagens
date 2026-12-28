@@ -1,0 +1,43 @@
+# Publica o servidor das partidas (pasta servidor/) na Fly.io, em São Paulo.
+# Roda sozinho quando a pasta muda, ou pela aba Actions > "Servidor das partidas" > Run workflow. Usa o segredo FLY_API_TOKEN.
+name: Servidor das partidas
+
+on:
+  push:
+    branches: [main]
+    paths: ['servidor/**', '.github/workflows/servidor.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: servidor
+  cancel-in-progress: false
+
+env:
+  APP: cyber-chase-salas
+  FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Criar o app (só na primeira vez)
+        run: |
+          if flyctl status --app "$APP" >/dev/null 2>&1; then echo "o app já existe"; else flyctl apps create "$APP" --org personal; fi
+      - name: Publicar
+        working-directory: servidor
+        run: flyctl deploy --app "$APP" --local-only --ha=false --yes
+      - name: Uma máquina só, em São Paulo
+        run: |
+          flyctl scale count 1 --region gru --app "$APP" --yes
+          flyctl machine list --app "$APP" --json | python3 -c "import json,sys;[print(m['region'],m['state'],m['config']['guest']) for m in json.load(sys.stdin)]"
+          flyctl ips list --app "$APP"
+      - name: Conferir por fora
+        run: |
+          for i in $(seq 1 20); do curl -fsS -m 5 "https://$APP.fly.dev/saude" && break; sleep 3; done
+          cd servidor && npm install --no-audit --no-fund >/dev/null && node teste.js "wss://$APP.fly.dev/ws"
