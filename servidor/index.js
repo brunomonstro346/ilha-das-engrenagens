@@ -70,7 +70,7 @@ function recebe(ws, txt) {
 const srv = http.createServer((q, r) => {
   const m = process.memoryUsage();
   r.writeHead(q.url === '/' || q.url === '/saude' ? 200 : 404, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' });
-  r.end(JSON.stringify({ ok: true, jogo: 'Cyber Chase', regiao: process.env.FLY_REGION || 'local', celulares: wss.clients.size, salas: salas.size, repassadas_s: porSeg, entregues_s: entSeg, memoria_mb: Math.round(m.rss / 1048576), ligado_min: Math.round(process.uptime() / 60) }));
+  r.end(JSON.stringify({ ok: true, jogo: 'Cyber Chase', regiao: process.env.REGIAO || process.env.FLY_REGION || 'local', celulares: wss.clients.size, salas: salas.size, repassadas_s: porSeg, entregues_s: entSeg, memoria_mb: Math.round(m.rss / 1048576), ligado_min: Math.round(process.uptime() / 60) }));
 });
 const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_TAMANHO, perMessageDeflate: false, clientTracking: true });
 srv.on('upgrade', (q, so, h) => {
