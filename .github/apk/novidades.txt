@@ -1,3 +1,6 @@
+# 220
+- Texturas novas na Cidade Nexus, Nova Aurora, Estação Maglev, Fazenda Solar e no paredão entre as cidades
+
 # 219
 - O som do lobby termina ao abrir a escolha do personagem, que agora tem a própria música até o pouso
 - Vita e Tork não acenam mais na escolha do personagem
@@ -36,12 +39,6 @@
 
 # 212
 - Lobby: segure em cima do personagem e arraste para os lados para girar; ele fica virado do jeito que você soltar (funciona também com os amigos do trio)
-
-# 211
-Texturas das cidades em teste (só pelo link de teste)
-
-# 210
-Texturas da Cidade Nexus em teste (só pelo link de teste)
 
 # 209
 Jogo mais leve: menos esforço para o processador e para a placa de vídeo, com a mesma imagem

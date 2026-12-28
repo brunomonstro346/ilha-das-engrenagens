@@ -541,7 +541,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 219</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 220</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -998,9 +998,9 @@ const DETT=(()=>{const N=512,c=document.createElement('canvas');c.width=c.height
   g.fillStyle='rgba(30,30,30,.6)';for(let x=0;x<N;x+=256)g.fillRect(x,0,3,N);for(let y=0;y<N;y+=128)g.fillRect(0,y,N,3);g.fillStyle='rgba(255,255,255,.2)';for(let x=0;x<N;x+=256)g.fillRect(x+3,0,2,N);for(let y=0;y<N;y+=128)g.fillRect(0,y+3,N,2);
   for(let i=0;i<40;i++){const x=r()*N,w=2+r()*5,h=20+r()*90;const gr=g.createLinearGradient(0,(i*53)%N,0,(i*53)%N+h);gr.addColorStop(0,'rgba(60,60,60,.25)');gr.addColorStop(1,'rgba(60,60,60,0)');g.fillStyle=gr;g.fillRect(x,(i*53)%N,w,h)}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t})(),DETU={value:DETT};
-// ================= TEXTURAS DAS CIDADES (teste: ?textura=1) =================
+// ================= TEXTURAS DAS CIDADES (o preset Baixo fica sem, para não pesar) =================
 // a cor continua sendo a da peça; a textura só dá placas, emendas e relevo. Sem desenho a mais: tudo sai no mesmo material
-const NXT=(()=>{const q=effKey(),o={on:/[?&]textura=1/.test(location.search)&&q!=='baixo'&&renderer.capabilities.isWebGL2&&NEXUS,r:135,v:{value:1},va:{value:1},u:{}};o.at=q!=='baixo'&&renderer.capabilities.isWebGL2;if(!o.on&&!o.at)return o;const L=new THREE.TextureLoader(),sm=q==='medio'?'_m':'';
+const NXT=(()=>{const q=effKey(),o={on:!/[?&]textura=0/.test(location.search)&&q!=='baixo'&&renderer.capabilities.isWebGL2&&NEXUS,r:135,v:{value:1},va:{value:1},u:{}};o.at=q!=='baixo'&&renderer.capabilities.isWebGL2;if(!o.on&&!o.at)return o;const L=new THREE.TextureLoader(),sm=q==='medio'?'_m':'';
   for(const n of ['parede','metal','piso',...(o.on?['asfalto','praca','concreto','tijolo','madeira']:[])]){const c=document.createElement('canvas');c.width=c.height=1;const g=c.getContext('2d');g.fillStyle='rgb(159,128,128)';g.fillRect(0,0,1,1);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;o.u[n]={value:t};
     L.load('tx/'+n+sm+'.webp',x=>{x.wrapS=x.wrapT=THREE.RepeatWrapping;x.anisotropy=q==='medio'?2:6;x.format=THREE.RGBFormat;o.u[n].value=x;t.dispose()},undefined,e=>console.warn('textura',n))}
   return o})();
