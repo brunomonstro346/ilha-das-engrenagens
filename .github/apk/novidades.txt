@@ -1,3 +1,8 @@
+# 221
+- Fundo novo também no lobby: base futurista no deserto
+- Jogo mais leve para a placa de vídeo, com a mesma imagem: fim de quadro, sombras e chão com menos trabalho
+- 4x4 com menos esforço para o processador
+
 # 220
 - Texturas novas na Cidade Nexus, Nova Aurora, Estação Maglev, Fazenda Solar e no paredão entre as cidades
 
