@@ -1,3 +1,9 @@
+# 217
+- Escolha do personagem antes da partida na Ilha (solo e trio): 30 segundos, que já são a procura da partida
+- No mesmo trio ninguém pode usar o mesmo personagem
+- Balas e nome da arma agora ficam dentro do ícone da arma
+- Botão MAPA saiu da tela: toque no mapa redondo para abrir o mapa grande
+
 # 216
 - A arma não atravessa mais paredes, pilares e caixas: perto de um objeto o personagem recolhe a arma junto ao peito
 - Objetos da arena que dava para atravessar agora são sólidos (blocos inclinados, corrimão das escadas e base do reator)
