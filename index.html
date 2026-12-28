@@ -541,7 +541,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 218</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 219</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -6044,7 +6044,7 @@ async function brQueue(md){const map=md==='front'?'front':'ilha',on=PROF.friends
 // ================= ESCOLHA DO PERSONAGEM (30 s antes da partida na Ilha; é também a contagem da procura) =================
 const CAB={ash:['Abate recarrega o jetpack','Evasiva Rápida','Sobrecarga do jetpack'],vita:['Regenera a vida fora de combate','Drone Médico: cura a área','Pulso Vital: cura todos e dá escudo'],tork:['15% menos dano e recarrega o escudo','Muralha de Energia','Cúpula Bastião'],kai:['Vê pegadas e marca quem acerta','Pulso de Varredura','Olho do Caçador']};
 const CSL={on:false,left:false,fin:false,o:null,me:null,seats:[],F:[],T:30,end:0,t0:0,tm:0,want:null,sw:null,see:null,_h:{}};
-const CSH={ash:[.3,.3],vita:[.34,.05],tork:[.34,.05],kai:[1.28,1.28]};
+const CSH={ash:[.3,.3],vita:[.34,.34],tork:[.34,.34],kai:[1.28,1.28]};
 const cslWait=ms=>new Promise(r=>setTimeout(r,ms));
 // quem fica com quem: ninguém da mesma equipe repete; quem não escolheu fica com o atual se estiver livre, e os bots com o que sobrar
 function cslFinal(L){const out={},G={},aq=s=>s.id&&cslHere(s);for(const s of L)(G[s.sq]=G[s.sq]||[]).push(s);for(const q in G){const g=G[q].slice().sort((a,b)=>a.sid-b.sid),us=new Set(),put=(s,c)=>{out[s.sid]=c;us.add(c)},livre=s=>[s.ch].concat(BOT_CH).find(c=>CHARS[c]&&!us.has(c))||s.ch;
@@ -6088,7 +6088,7 @@ async function cslFig(F){const c=F.c,sk=c==='ash'?SKIN:'ember';try{let root,an;i
     root.traverse(o=>{if(!o.isMesh||!o.material)return;const m=o.material.clone();m.userData={};charLook(m);o.material=m;o.castShadow=true;if(o.geometry.attributes.position.count>3000)lodSet(o,o.geometry,lw?.016:.007);const q={m,hd:null};F.mt.push(q);if(!lw&&o.isSkinnedMesh&&m.map)new THREE.TextureLoader().load(modelOf(c,sk).hd,t=>{if(F.x){t.dispose();return}t.flipY=false;t.encoding=THREE.LinearEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.wrapS=m.map.wrapS;t.wrapT=m.map.wrapT;q.hd=t;m.map=t;m.needsUpdate=true})});
     F.b={};for(const n of ['Spine','Neck','Head','LeftUpLeg','RightUpLeg','LeftFoot','RightFoot'])F.b[n]=root.getObjectByName('mixamorig'+n);if(F.b.Head){root.updateMatrixWorld(true);F.hq=F.b.Head.getWorldQuaternion(new THREE.Quaternion()).invert()}F.mx=new THREE.AnimationMixer(root);const fd=n=>an.find(a=>a.name===n),i0=an.length>1?pin(fd('CC_Lobby')||fd('Idle')||fd('Alert')):an[0];F.life=!fd('CC_Lobby')&&sk==='ember';F.A=F.mx.clipAction(i0);F.A.play();F.A.time=i0.duration*.2*F.i;const w=fd('Walking');if(w){F.W=F.mx.clipAction(pin(w));F.W.play();F.W.weight=0}
     // ao ser escolhido faz o gesto dele uma vez
-    {const e=c==='tork'?null:fd('CC_Emote'),go=q=>{F.E=F.mx.clipAction(q);F.E.setLoop(THREE.LoopOnce);F.E.clampWhenFinished=true;F.E.weight=0;F.ed=q.duration};if(e)go(pin(e));else if(sk==='ember')fetch('wave.json?v=75').then(r=>r.json()).then(D=>{if(F.x)return;const N=5,T=[],us=new Set(D.r.map(q=>q[0]));for(let k=0;k<N;k++)D.t.forEach((t,j)=>{if(!k||j)T.push(t+k*D.d)});const tr=D.r.filter(([n])=>root.getObjectByName(n)).map(([n,v])=>{let V=v.slice();for(let k=1;k<N;k++)V=V.concat(v.slice(4));return new THREE.QuaternionKeyframeTrack(n+'.quaternion',T,V)});go(new THREE.AnimationClip('CSLW',D.d*N,tr.concat(i0.tracks.filter(t=>!us.has(t.name.split('.')[0])))))}).catch(()=>{})}
+    {const e=c==='tork'?null:fd('CC_Emote'),go=q=>{F.E=F.mx.clipAction(q);F.E.setLoop(THREE.LoopOnce);F.E.clampWhenFinished=true;F.E.weight=0;F.ed=q.duration};if(e)go(pin(e))}
     F.rg=new THREE.Mesh(new THREE.RingGeometry(.36,.43,40),new THREE.MeshBasicMaterial({color:new THREE.Color(CHARS[c].c),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));F.rg.rotation.x=-PI/2;F.rg.position.y=.03;F.sh=cslShade();const h=new THREE.Group();h.add(root,F.rg,F.sh);h.visible=false;scene.add(h);F.h=h;F.sn=lw?20:60}catch(e){console.warn('escolha',c,e)}}
 // fundo da escolha: a imagem do posto no deserto, com os personagens pisando no chão dela
 const CBG={t:null,on:false,W:1672,H:941,hz:640};
@@ -6112,14 +6112,13 @@ function cslTick(dt,t){P.x=LBS.x;P.y=LBS.y;P.z=LBS.z;P.vx=P.vy=P.vz=0;EMB.holder
 // sala ou trio: escolhem juntos e só depois entram na partida
 async function cslNet(g,spec){const me=spec?null:g.seats.find(s=>s.id===NET.id);if(!EMB.ok){obrGo(g,spec);return}const c=NET.ch,r=await cslRun({net:1,seats:g.seats,me});if(!r){if(NET.ch===c)NET.leave();return}lbWarm();obrGo(g,spec)}
 function lbWarm(){setTimeout(()=>{if(running)try{warmLods();gpwFreeLobby()}catch(e){}},1200)}
-// trilha do jogo: começa no lobby, ganha a batida na escolha do personagem, segue na nave e na queda e só termina quando ele pousa.
-// São duas camadas do mesmo tamanho tocando juntas: base (calma) e ação (batida e tema)
-const MUS={b:{},n:null,on:false,ld:0,v:[0,0]};
-function musLoad(){if(MUS.ld||!ac)return;MUS.ld=1;for(const k of ['base','acao'])fetch('sfx/mus_'+k+'.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(d=>{MUS.b[k]=d}).catch(()=>{setTimeout(()=>{MUS.ld=0},8000)})}
-function musStop(f){const n=MUS.n;MUS.n=null;MUS.on=false;MUS.v=[0,0];if(!n)return;for(const q of [n.a,n.c])try{q.g.gain.cancelScheduledValues(ac.currentTime);q.g.gain.setTargetAtTime(0,ac.currentTime,f/3);q.s.stop(ac.currentTime+f*1.6)}catch(e){}/* celular fraco: solta a memória da trilha durante a partida */if(WEAK){MUS.b={};MUS.ld=0}}
-function musTick(){if(!ac||ac.state!=='running')return;const lob=LOBBY.on&&!running&&!INI.on,cs=CSL.on,air=running&&MUS.on&&!!DROP.mode;if(!lob&&!cs&&!air){if(MUS.n)musStop(running&&!P.dead?1.1:.7);MUS.on=false;return}
-  if(!MUS.n){if(air)return;musLoad();if(!MUS.b.base||!MUS.b.acao)return;const t=ac.currentTime+.05,mk=b=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=32.3;g.gain.value=0;s.connect(g);g.connect(SND.amb||master);s.start(t,.3);return {s,g}};MUS.n={a:mk(MUS.b.base),c:mk(MUS.b.acao)};MUS.v=[0,0]}
-  MUS.on=true;const v=cs?[.5,.5]:air?(DROP.mode==='ship'?[.4,.5]:[.45,.62]):[.55,0];['a','c'].forEach((k,i)=>{if(MUS.v[i]!==v[i]){MUS.v[i]=v[i];MUS.n[k].g.gain.setTargetAtTime(v[i],ac.currentTime,cs||air?.35:.9)}})}
+// duas músicas: a do lobby termina quando abre a escolha do personagem; a da escolha segue na nave e na queda e só termina quando ele pousa
+const MUS={b:{},n:null,on:false,ld:{}};
+function musLoad(k){if(MUS.ld[k]||!ac)return;MUS.ld[k]=1;fetch('sfx/mus_'+k+'.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(d=>{MUS.b[k]=d}).catch(()=>{setTimeout(()=>{MUS.ld[k]=0},8000)})}
+function musStop(f){const n=MUS.n;MUS.n=null;if(!n)return;try{n.g.gain.cancelScheduledValues(ac.currentTime);n.g.gain.setTargetAtTime(0,ac.currentTime,f/3);n.s.stop(ac.currentTime+f*1.6)}catch(e){}/* celular fraco: solta a memória da música que acabou */if(WEAK){delete MUS.b[n.k];MUS.ld[n.k]=0}}
+function musTick(){if(!ac||ac.state!=='running')return;const cs=CSL.on,lob=!cs&&LOBBY.on&&!running&&!INI.on,air=running&&MUS.on&&!!DROP.mode,k=cs||air?'escolha':lob?'base':null;if(MUS.n&&MUS.n.k!==k)musStop(k?.45:running&&!P.dead?1.1:.7);MUS.on=cs||air;if(!k)return;musLoad(k);if(lob)musLoad('escolha');
+  if(!MUS.n){const b=MUS.b[k];if(!b)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=32.3;g.gain.value=0;s.connect(g);g.connect(SND.amb||master);s.start(ac.currentTime+.03,.3);MUS.n={k,s,g,v:0}}
+  const v=k==='base'?.55:cs?.62:DROP.mode==='ship'?.58:.7,n=MUS.n;if(n.v!==v){n.g.gain.setTargetAtTime(v,ac.currentTime,k==='base'&&!n.v?.9:n.v?.35:.06);n.v=v}}
 setInterval(musTick,120);
 document.addEventListener('click',e=>{if(e.target.closest('#lbNav button,#lbPanel .mc,#lbPanel button,#lbPlay,#lbMenu button,.lgTabs button,.lgGo,.lgAlt')){initAudio();if(ac&&ac.state!=='running')try{ac.resume()}catch(_){}play('click',.6,1.1)}},true);
 function showLobby(){LOBBY.on=true;ptyVis(true);try{playerLod()}catch(e){}$('menu').style.display='';renderLobby()}

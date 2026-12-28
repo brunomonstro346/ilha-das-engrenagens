@@ -1,3 +1,7 @@
+# 219
+- O som do lobby termina ao abrir a escolha do personagem, que agora tem a própria música até o pouso
+- Vita e Tork não acenam mais na escolha do personagem
+
 # 218
 - Fundo novo na escolha do personagem: base futurista no deserto
 - Trilha no lobby que ganha batida na escolha do personagem, segue na nave e na queda e termina quando você pousa
