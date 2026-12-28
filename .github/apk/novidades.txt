@@ -1,3 +1,7 @@
+# 223
+- Celular fraco: imagem bem mais nítida, com bordas retas e detalhes das roupas, das armas e das paredes
+- Celular fraco: a resolução agora se ajusta sozinha para segurar o FPS, sem precisar mexer nas opções
+
 # 222
 - Celular fraco: botões, analógico e placar não repintam mais a tela inteira (era a maior causa das travadas, principalmente no 4x4)
 - Celular fraco: mudar a resolução não trava mais, e a imagem ficou mais nítida, com menos serrilhado
