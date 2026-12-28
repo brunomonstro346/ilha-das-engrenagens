@@ -1,3 +1,7 @@
+# 216
+- A arma não atravessa mais paredes, pilares e caixas: perto de um objeto o personagem recolhe a arma junto ao peito
+- Objetos da arena que dava para atravessar agora são sólidos (blocos inclinados, corrimão das escadas e base do reator)
+
 # 215
 - Escadas: a câmera e as pernas não tremem mais ao subir e descer
 - Arena do Reator: texturas novas e cores mais vivas
