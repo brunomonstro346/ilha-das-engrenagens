@@ -1,3 +1,6 @@
+# 214
+- Os modos de explorar o mapa saíram do jogo
+
 # 213
 - Mapa novo do 4x4 e do 1x1: Arena do Reator, futurista, com base azul e base laranja, reator no meio, pontes, terraços e prédios para entrar
 - A arena antiga saiu do jogo

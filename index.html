@@ -530,7 +530,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 213</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 214</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -4765,7 +4765,7 @@ function updMe(){const me=$('me'),q=w2m(P.x,P.z);me.style.left=q[0]+'%';me.style
   me.style.transform='translate(-7px,-11px) rotate('+(Math.atan2(Math.sin(camYaw),-Math.cos(camYaw))*180/PI)+'deg)'}
 function goLoc(l){const s=SPAWNS[l.n];teleport(s[0],s[1],Math.atan2(l.x-s[0],l.z-s[1]))}
 function closeMap(){$('mapv').classList.remove('on')}
-$('mapClose').addEventListener('click',closeMap);{const mo=e=>{if(editing||(ARN.match&&ARN.match.state)||!running)return;e.preventDefault();e.stopPropagation();openMap()};$('mmap').addEventListener('touchstart',mo,{passive:false});$('mmap').addEventListener('click',mo)}const rgPop=$('rgPop'),rgClose=()=>rgPop.classList.remove('on');$('rgClose').addEventListener('click',rgClose);$('rgHide').addEventListener('click',()=>{S.rgHud='off';saveS();rgClose();toastMsg('Placar escondido · volte em Ajustes → Básico')});
+$('mapClose').addEventListener('click',closeMap);{const mo=e=>{if(editing||ARN.on||!running)return;e.preventDefault();e.stopPropagation();openMap()};$('mmap').addEventListener('touchstart',mo,{passive:false});$('mmap').addEventListener('click',mo)}const rgPop=$('rgPop'),rgClose=()=>rgPop.classList.remove('on');$('rgClose').addEventListener('click',rgClose);$('rgHide').addEventListener('click',()=>{S.rgHud='off';saveS();rgClose();toastMsg('Placar escondido · volte em Ajustes → Básico')});
 $('rgExit').addEventListener('click',e=>{e.stopPropagation();rgClose();toLobby()});$('rgReset').addEventListener('click',e=>{e.stopPropagation();rgClose();RG.dmg=0;RG.hits=0;RG.shots=0});$('bagClose').addEventListener('click',e=>{e.stopPropagation();closeBag()});
 $('bagBody').addEventListener('click',e=>{const o=e.target.closest('[data-opt]'),h=e.target.closest('[data-heal]'),w=e.target.closest('[data-slot]');
   if(o){if(setOpt(+o.dataset.opt))play('cock',.5,1.2);renderBag();return}if(h){healWith(h.dataset.heal);return}if(w){switchSlot(+w.dataset.slot);renderBag()}});$('bMark').addEventListener('click',e=>{e.stopPropagation();openMap()});
@@ -4974,7 +4974,7 @@ const GOO_APP='com.brunomonstro346.cyberchase://login',b64u=b=>btoa(String.fromC
 async function gooGo(){iniMsg('Abrindo o Google…');let on=null;try{const q=await fetch(NET.cfg.url+'/auth/v1/settings',{headers:{apikey:NET.cfg.key},cache:'no-store'});on=!!(await q.json()).external.google}catch(e){}
   if(on===null){iniMsg('O servidor não respondeu. Tente de novo.',1);return}if(!on){iniMsg('Login com Google em breve. Por enquanto, entre como Convidado.',1);return}
   try{const v=b64u(crypto.getRandomValues(new Uint8Array(48))),c=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));localStorage.setItem('cc_pkce',JSON.stringify({v,t:Date.now()}));
-    const back=window.Capacitor?GOO_APP:location.origin+location.pathname;location.href=NET.cfg.url+'/auth/v1/authorize?provider=google&prompt=select_account&code_challenge_method=s256&code_challenge='+c+'&redirect_to='+encodeURIComponent(back);iniMsg('Escolha a sua conta do Google no navegador.')}catch(e){iniMsg('Não deu para abrir o Google neste navegador.',1)}}
+    const back=window.Capacitor?GOO_APP:location.origin+location.pathname;try{if(TESTE)sessionStorage.setItem('cc_teste','1')}catch(e){}location.href=NET.cfg.url+'/auth/v1/authorize?provider=google&prompt=select_account&code_challenge_method=s256&code_challenge='+c+'&redirect_to='+encodeURIComponent(back);iniMsg('Escolha a sua conta do Google no navegador.')}catch(e){iniMsg('Não deu para abrir o Google neste navegador.',1)}}
 window.__ccVolta=url=>{if(window.__ccUlt===url)return true;window.__ccUlt=url;gooBack(url);return true};
 async function gooBack(url){let q;try{const i=url.indexOf('?');q=new URLSearchParams(i<0?'':url.slice(i+1).split('#')[0])}catch(e){return}const code=q.get('code');let pk=null;try{pk=JSON.parse(localStorage.getItem('cc_pkce')||'null');localStorage.removeItem('cc_pkce')}catch(e){}
   if(!code){iniMsg(q.get('error')?'O login com Google foi cancelado.':'',1);return}if(!pk||Date.now()-pk.t>15*60000){iniMsg('O login com Google expirou. Toque de novo em Entrar com Google.',1);return}
@@ -5467,7 +5467,7 @@ function botTick(b,dt){const m=ARN.match;let Y=b.y0??ARN.y;
   b.box.min.set(b.x-.45,b.y0,b.z-.45);b.box.max.set(b.x+.45,b.y0+1.85,b.z+.45);
   b.tag.position.set(b.x,Y+2.15,b.z);const dP=Math.hypot(b.x-P.x,b.z-P.z);b.vis=b.team==='blue'||(b.alive&&dP<60&&arLos(P.x-ARN.x,P.y+1.5,P.z-ARN.z,b.x-ARN.x,Y+1.5,b.z-ARN.z,true));b.tag.visible=b.alive&&b.vis&&b.holder.visible;
   b.disc.position.set(b.x,Y+.04,b.z);b.disc.visible=b.alive&&b.holder.visible}
-function arenaTick(dt){const m=ARN.match;if(!m)return;{const t=performance.now()*.001;for(let i=0;i<3;i++){const g=ARN_FX.rg[i],f=(t*.22+i/3)%1;g.position.y=ARN.y+5+f*4;g.material.opacity=Math.sin(f*PI)*.85}}
+function arenaTick(dt){const m=ARN.match;if(!ARN.on)return;{const t=performance.now()*.001;for(let i=0;i<3;i++){const g=ARN_FX.rg[i],f=(t*.22+i/3)%1;g.position.y=ARN.y+5+f*4;g.material.opacity=Math.sin(f*PI)*.85}}if(!m)return;
   if(m.state==='prep'){m.t-=dt;if(m.t<=3&&Math.ceil(m.t)!==Math.ceil(m.t+dt))play('click',.6,1.4);if(m.t<=0){m.state='fight';m.t=m.M.time;ARN_FX.bars.forEach(o=>o.visible=false);banner('LUTEM!','',1.1);play('cock',.8,1.2)}}
   else if(m.state==='fight'){m.t-=dt;if(m.t<=0&&!(m.online&&!NET.host)){const a=aliveN('blue'),r=aliveN('red');{let hb=P.dead?0:INV.hp+INV.sh,hr=0;for(const b of m.bots)if(b.alive)(b.team==='blue'?hb+=b.hp+b.sh:hr+=b.hp+b.sh);endRound(a>r||(a===r&&hb>=hr)?'blue':'red','Tempo esgotado')}}}
   else if(m.state==='end'){m.t-=dt;if(m.t<=0){if(m.over)finishMatch();else nextRound()}}
@@ -5851,13 +5851,18 @@ info=!!S.info;$('dbg').style.display=info?'block':'none';
 if(S.preset==='auto')setPreset('auto');else applyGraphics();applyLayout();syncUI();updOptic();
 
 // ================= LOBBY =================
+// link de teste do desenvolvedor: .../?teste=1 (no site normal e no APK os modos de explorar não existem)
+const TESTE=(()=>{if(window.Capacitor)return false;if(/[?&]teste=1(&|$)/.test(location.search))return true;try{/* voltou do login do Google aberto pelo link de teste */if(sessionStorage.getItem('cc_teste')){sessionStorage.removeItem('cc_teste');history.replaceState(null,'',location.pathname+'?teste=1');return true}}catch(e){}return false})();
 const LBX={};const LOBBY={on:true,sel:PROF.mode==='front'?'br':PROF.mode==='5x5'?'4x4':PROF.mode,panel:'modos',av:null,frames:0};
 const LB_MODES=[{id:'4x4',n:'MATA-MATA 4x4',d:'Rodadas · o esquadrão eliminado primeiro perde · vence quem fizer 4',tag:'NOVO',c:'#ff8a1a',ic:'sq'},
   {id:'1x1',n:'DUELO 1x1',d:'Você contra uma Ash · vence quem fizer 3',c:'#c03aff',ic:'one'},
   {id:'br',n:'ILHA · SALTAR DA NAVE',d:'Escolha onde pousar e explore as 8 cidades',c:'#2fb56a',ic:'ship'},
-  {id:'exp',n:'EXPLORAR A ILHA',d:'Comece direto no chão, sem a nave',c:'#8a6a3a',ic:'map'},
+  ...(TESTE?[{id:'exp',n:'EXPLORAR A ILHA',d:'Comece direto no chão, sem a nave',tag:'TESTE',c:'#8a6a3a',ic:'map'},{id:'expa',n:'EXPLORAR A ARENA',d:'Ande livre pelo mapa do 4x4 e 1x1, sem partida',tag:'TESTE',c:'#2a7f9a',ic:'map'}]:[]),
   {id:'front',n:'FRONTEIRA SOLAR',d:'Mapa novo futurista · em breve',c:'#6b6f78',ic:'map',soon:1},
   {id:'treino',n:'TREINO',d:'Campo de tiro com todas as armas e miras',c:'#5a6270',ic:'tgt'}];
+if(!LB_MODES.some(m=>m.id===LOBBY.sel))LOBBY.sel=PROF.mode='4x4';
+// explorar a arena: sem adversários, sem tempo e sem barreiras, com as armas escolhidas
+function arenaFree(){if(!EMB.ok){toastMsg('A personagem ainda está carregando');return false}if(NET.world)netWorldLeave();if(!INV_BKP)INV_BKP=snapInv();LOBBY.on=false;ARN_FX.stage.visible=false;enterGame.drop=false;enterGame();ARN.on=true;document.body.classList.add('inarena');loadout();ARN_FX.bars.forEach(o=>o.visible=false);abReset();const p=ARN.sp.A[0];teleport(ARN.x+p[0],ARN.z+p[1],PI);P.vx=P.vz=P.vy=0;P.hol=false;$('bHolster').textContent='GUARDAR';return true}
 const LB_IC={sq:'<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="8" r="3.2"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6zM10 20c0-4 3-6 6-6s6 2 6 6z"/></svg>',
   one:'<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 4-8 8-8s8 3 8 8z"/></svg>',
   ship:'<svg viewBox="0 0 24 24"><ellipse cx="12" cy="9" rx="9" ry="4"/><path d="M8 13h8l-1 4H9z"/></svg>',
@@ -5955,6 +5960,7 @@ function gpwFreeLobby(){if(!WEAK||!LBX.set)return;const K=['map','normalMap','em
 function prewarmGPU(){if(prewarmGPU.t&&performance.now()-prewarmGPU.t<20000)return;prewarmGPU.t=performance.now();try{const tx=new Set();scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>{for(const k of ['map','normalMap','emissiveMap','roughnessMap','metalnessMap','alphaMap'])if(m[k]&&m[k].isTexture)tx.add(m[k])})});for(const t of tx)try{renderer.initTexture(t)}catch(e){}const g=new THREE.Group(),v0=scene.visible;g.position.y=-500;for(const id in WPN){try{const w=new THREE.Group();buildWeapon(id,w);g.add(w)}catch(e){}}try{const I=(G_,m,c)=>{const q=new THREE.InstancedMesh(G_,m,1);if(c)q.setColorAt(0,new THREE.Color(1,1,1));g.add(q)},S_=new Set();for(const D of [MDL,SMDL])for(const k in D)D[k].traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)&&!S_.has(o.material)){S_.add(o.material);I(o.geometry,LBT.mat(o.material))}});for(const k in ITX)I(_ltPl,LBT.mat(ITX[k]));I(_ringG,_ltRing,1);I(_beamG,_ltBeam,1);for(const B of PTB.g)g.add(new THREE.Mesh(B.g,B.o.material))}catch(e){console.warn('lote',e)}const ls=LBX.set&&LBX.set.visible;if(LBX.set)LBX.set.visible=false;scene.add(g);renderer.compile(scene,camera);scene.remove(g);try{vmScene.add(g);renderer.compile(vmScene,vmCam);vmScene.remove(g)}catch(e){}if(LBX.set)LBX.set.visible=ls}catch(e){}}
 const FRONT_LOCK=true;
 function lobbyPlay(){if(!GATE.ok){gateLock();return}if(FRONT_LOCK&&LOBBY.sel==='front'){toastMsg('FRONTEIRA SOLAR · em breve');return}if(PTY.play())return;ptyVis(false);DR.dropped=0;DR.lowN=0;DR.hiN=0;try{mergeMovers()}catch(e){}setTimeout(prewarmGPU,400);setTimeout(()=>{if(running)try{warmLods();gpwFreeLobby()}catch(e){}},1200);GPW.col=0;GPW.rs=null;if(AQ.up&&S.preset==='auto'){AQ.up=0;const o=['baixo','medio','alto','ultra'],i=o.indexOf(effQ);if(i<3){effQ=o[i+1];setPreset('auto')}}document.body.classList.remove('lobby');lobbySky(false);if(LBX.set)LBX.set.visible=false;if($('play').disabled){toastMsg('Ainda carregando…');return}const md=LOBBY.sel;
+  if(md==='expa'){if(!arenaFree()){document.body.classList.add('lobby');lobbySky(true);if(LBX.set)LBX.set.visible=true}return}
   if(MODES[md]&&PROF.friends&&NET.ready()){if(!EMB.ok){toastMsg('A personagem ainda está carregando');return}document.body.classList.add('lobby');lobbySky(true);if(LBX.set)LBX.set.visible=true;onlOpen(md);return}
   if(MODES[md]){if(!EMB.ok){toastMsg('A personagem ainda está carregando');return}LOBBY.on=false;ARN_FX.stage.visible=false;enterGame.drop=false;enterGame();startMatch(md);return}
   if((md==='front'||md==='br')&&PROF.friends&&NET.ready()){brQueue(md);return}
@@ -6194,8 +6200,8 @@ function snapThumb(p,t,fov,hide,OW,OH){const W=renderer.domElement.width,Hh=rend
   const ow=OW||400,oh=OH||150,cv=document.createElement('canvas');cv.width=ow;cv.height=oh;const sh=Math.min(Hh,W*oh/ow),sw=sh*ow/oh;cv.getContext('2d').drawImage(renderer.domElement,(W-sw)/2,(Hh-sh)/2,sw,sh,0,0,ow,oh);
   scene.fog.far=ff;scene.fog.near=fn;EMB.holder.visible=hv;ARN_FX.stage.visible=true;CHUNKS.cT=0;if(OW)return cv;try{return cv.toDataURL('image/jpeg',.8)}catch(e){return ''}}
 function lobbyThumbs(){const X=ARN.x,Y=ARN.y,Z=ARN.z,A=LOC('NOVA AURORA'),T={};lobbySky(false);
-  T['4x4']=snapThumb([X+50,Y+36,Z],[X+3,Y,Z],50,1);T['1x1']=snapThumb([X+25,Y+3.2,Z],[X,Y+3.6,Z],55,1);
-  T['br']=snapThumb([60,420,620],[0,0,-40],50,1);T['exp']=snapThumb([A.x+70,A.h+55,A.z+95],[A.x,A.h+4,A.z],50,1);T['treino']=snapThumb([RG.x+20,RG.y+12,RG.z+96],[RG.x,RG.y+2,RG.z+30],52,1);
+  T['4x4']=snapThumb([X+50,Y+36,Z],[X+3,Y,Z],50,1);T['1x1']=snapThumb([X+25,Y+3.2,Z],[X,Y+3.6,Z],55,1);if(TESTE)T['expa']=snapThumb([X+5,Y+5.6,Z+32],[X,Y+4,Z],60,1);
+  T['br']=snapThumb([60,420,620],[0,0,-40],50,1);if(TESTE)T['exp']=snapThumb([A.x+70,A.h+55,A.z+95],[A.x,A.h+4,A.z],50,1);T['treino']=snapThumb([RG.x+20,RG.y+12,RG.z+96],[RG.x,RG.y+2,RG.z+30],52,1);
   // fundo do lobby: a cidade Nova Aurora vista de cima da avenida (mesma proporção da tela, sem esticar)
   try{const W=renderer.domElement.width,Hh=renderer.domElement.height,k=Math.min(1,1280/W),cv=snapThumb([A.x,A.h+30,A.z+80],[A.x,A.h+6,A.z],50,1,Math.round(W*k),Math.round(Hh*k));
     const tx=new THREE.CanvasTexture(cv);tx.encoding=LBX.bg.encoding;tx.minFilter=THREE.LinearFilter;tx.generateMipmaps=false;LBX.city=tx}catch(e){console.warn('fundo lobby',e)}
