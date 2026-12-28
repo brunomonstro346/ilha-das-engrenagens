@@ -1,3 +1,6 @@
+# 225
+- O modo Mata-Mata 4x4 saiu do jogo: agora são Duelo 1x1, Ilha solo, Ilha trio e Treino
+
 # 224
 - Ilha solo e trio agora são partidas de verdade: quem procura ao mesmo tempo cai na mesma partida e pode se enfrentar
 - Se o dono da sala sair ou atender uma ligação, a partida continua com outro jogador

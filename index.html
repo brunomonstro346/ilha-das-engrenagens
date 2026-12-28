@@ -545,7 +545,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 224</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 225</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -718,7 +718,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
   <label id="lbFr"><input type="checkbox" id="lbFrT"><i></i></label>
   <button id="lbChatB"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v12H8l-5 4z"/></svg>CHAT<em>EM BREVE</em></button>
   <div id="lbNav"><button data-p="modos"><svg viewBox="0 0 24 24"><path d="M6 8h12a4 4 0 0 1 3.9 4.9l-1 4.3a2.5 2.5 0 0 1-4.3 1.1L14.5 16h-5l-2.1 2.3a2.5 2.5 0 0 1-4.3-1.1l-1-4.3A4 4 0 0 1 6 8z" fill="currentColor"/><path d="M7.5 10.5v3M6 12h3" stroke="#0b1424" stroke-width="1.6"/><circle cx="16" cy="11" r="1" fill="#0b1424"/><circle cx="17.6" cy="13" r="1" fill="#0b1424"/></svg>MODOS</button><button data-p="pers"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.5" fill="currentColor"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z" fill="currentColor"/></svg>PERSONAGENS</button><button data-p="armas"><svg viewBox="0 0 24 24"><path d="M3 3l7 7-2 2 2 2 2-2 9 9 2-2-9-9 2-2-2-2-2 2-7-7zM21 3l-7 7 2 2 6-6V3z" fill="currentColor"/></svg>ARMAS</button><button data-p="inv"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="13" rx="2" fill="currentColor"/><path d="M8 16h3l-1 5zM13 16h3l-1 5z" fill="currentColor"/></svg>EQUIPAMENTOS</button><button data-p="loja" class="soon"><svg viewBox="0 0 24 24"><path d="M2 3h3l3 12h11l2-8H7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="20" r="1.8" fill="currentColor"/><circle cx="18" cy="20" r="1.8" fill="currentColor"/></svg>LOJA</button></div>
-  <button id="lbPlay" disabled><b>JOGAR</b><small id="lbPlayM">MATA-MATA 4x4</small></button>
+  <button id="lbPlay" disabled><b>JOGAR</b><small id="lbPlayM">DUELO 1x1</small></button>
   <p id="load">Montando a ilha…</p>
   <div style="display:none"><button id="playDrop" disabled></button><button id="play" disabled></button><button id="playRange" disabled></button><button id="menuSet" disabled></button><p id="msg"></p><p id="tip"></p></div>
 </div>
@@ -1971,7 +1971,7 @@ const inRange=(x,z)=>Math.abs(x-RG.x)<80&&Math.abs(z-RG.z)<105;
   // placas de distância
   for(const d of [15,30,50,80,120]){const z=48-d;for(const sx of [-1,1])k.b(sx*69,Y,z,.3,3,.3,0x2a2d32,{solid:false}).b(sx*69,Y+3,z,2.6,1.1,.2,0xf2c21b,{solid:false})}
 }
-// ================= ARENA "REATOR" (4x4 · 1x1) =================
+// ================= ARENA "REATOR" (1x1) =================
 // planta: u = de uma base até a outra (azul em u<0, laranja em u>0), v = de um lado ao outro; no mundo x=v e z=-u
 const ARN={x:0,z:-1300,y:10,on:false,bars:[],sp:{},match:null,b0:0,b1:0,sh:[]},ARB={pos:[],nor:[],col:[]};
 const inArena=(x,z)=>Math.abs(x-ARN.x)<125&&Math.abs(z-ARN.z)<125;
@@ -4953,7 +4953,7 @@ function retSVG(st,c,px){const g=e=>'<g stroke="rgba(0,0,0,.55)" stroke-width="4
   else if(st==='circp')b=g('<circle cx="32" cy="32" r="13"/>')+dot(2);else if(st==='holo')b=g('<circle cx="32" cy="32" r="15"/><path d="M32 12V19M32 45V52M12 32H19M45 32H52"/>')+dot(2);
   else if(st==='chev')b=g('<path d="M23 41L32 31L41 41"/>')+dot(1.6);else b=g('<path d="M17 32H27M37 32H47M32 37V47"/>')+dot(1.8);
   return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 64 64" aria-hidden="true">'+b+'</svg>'}
-// ================= ARENA: PARTIDAS COM BOTS (4x4 · 1x1) =================
+// ================= ARENA: PARTIDAS COM BOTS (1x1) =================
 // enfeites que não entram no lote: letras no chão, relógios, barreiras de energia, palco do lobby
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
 const ARN_FX={bars:[],stage:null};
@@ -4968,7 +4968,7 @@ const ARN_FX={bars:[],stage:null};
   const r3=new THREE.Mesh(new THREE.CircleGeometry(1.1,48),new THREE.MeshBasicMaterial({color:0x0a3550,transparent:true,opacity:.55,depthWrite:false}));r3.rotation.x=-PI/2;r3.position.y=-.01;st.add(r3)}
 
 // ---------- perfil do jogador (fica salvo no aparelho) ----------
-const PROF=(()=>{let p={};try{p=JSON.parse(localStorage.getItem('ilha_prof')||'{}')}catch(e){}return Object.assign({name:'ASH',lv:1,xp:0,coins:0,gems:0,wins:0,matches:0,kills:0,wpn:'furia',mode:'4x4',dif:'normal',friends:false},p,p.name==='EMBER'?{name:'ASH'}:{})})();
+const PROF=(()=>{let p={};try{p=JSON.parse(localStorage.getItem('ilha_prof')||'{}')}catch(e){}return Object.assign({name:'ASH',lv:1,xp:0,coins:0,gems:0,wins:0,matches:0,kills:0,wpn:'furia',mode:'1x1',dif:'normal',friends:false},p,p.name==='EMBER'?{name:'ASH'}:{})})();
 // quem usava um jetpack antigo passa para o novo da cor mais parecida
 if(PROF.jpv!==2){PROF.jp=[1,2,1,2,3,1,2,0,1][PROF.jp|0]||0;PROF.jpv=2;saveProf()}
 // ---------- levar progresso entre apps (site instalado -> APK) por um código ----------
@@ -5200,7 +5200,7 @@ function specTick(dt){P.vx=P.vz=P.vy=0;P.speed=0;P.ground=true;if(!SPEC.on){if((
 for(const [i,f] of [['spP',()=>specNext(-1)],['spN',()=>specNext(1)],['spX',()=>toLobby()]]){$(i).addEventListener('click',e=>{e.stopPropagation();f()});$(i).addEventListener('touchstart',e=>e.stopPropagation(),{passive:true})}
 
 // ================= SALAS NOS MAPAS GRANDES: cada celular manda o próprio jogador; o dono da sala controla os bots =================
-const FMT={solo:{n:'SOLO',T:1,K:30},trio:{n:'TRIO',T:3,K:10},'1x1':{n:'1x1',T:1,K:2},'4x4':{n:'4x4',T:4,K:2},'5x5':{n:'5x5',T:5,K:2}};
+const FMT={solo:{n:'SOLO',T:1,K:30},trio:{n:'TRIO',T:3,K:10},'1x1':{n:'1x1',T:1,K:2}};
 const OBR={on:false,g:null,me:null,sq:-1,T:1,host:false,ready:false,ap:false,by:{},oth:[],lead:[],ships:[],sepd:{},sT:0,bT:0,gT:0,eT:0,q:0,hT:0,t0:0};
 const obE=s=>s==null?null:s===OBR.me?PENT:OBR.by[s]||null,obBy=s=>s==null?null:s===OBR.me?'P':OBR.by[s]||null,obSid=e=>!e?null:e==='P'||e.isP?OBR.me:e.sid??null;
 const obT=()=>performance.now();
@@ -5281,7 +5281,7 @@ function onlEnter(g,spec,st){if(g.br&&!st)return cslNet(g,spec);if(g.br){obrGo(g
   if(st){const m=ARN.match;nextRound({n:st.n,sA:st.sA,sc:st.sc});m.state=st.s==='over'?'end':st.s;m.t=st.t;if(st.s!=='prep')ARN_FX.bars.forEach(o=>o.visible=false)}}
 
 // ---------- sala de espera (partida rápida ou sala com código) ----------
-const ONL={mode:null,code:null,quick:false,t0:0,timer:null,starting:false,cfg:{map:'arena',f:'4x4'},sp:false,cr:false,gi:null};
+const ONL={mode:null,code:null,quick:false,t0:0,timer:null,starting:false,cfg:{map:'arena',f:'1x1'},sp:false,cr:false,gi:null};
 const ONMAP={arena:'ARENA',ilha:'ILHA'};
 function onlOpen(mode){if(SEC.blockOnline()){toastMsg('Online indisponível nesta cópia do jogo');return}ONL.mode=mode;const br=mode==='br';ONL.cfg=br?{map:'ilha',f:PROF.sq==='trio'?'trio':'solo'}:{map:'arena',f:mode};$('onlM').textContent=br?'SALAS · ILHA':MODES[mode].n;$('onl').classList.toggle('br',br);$('onl').classList.add('on');onlView('menu')}
 function onlView(v){$('onl').dataset.v=v}
@@ -5296,8 +5296,8 @@ async function onlJoin(code,quick,spec,cr){ONL.cb=null;ONL.code=code;ONL.quick=q
 function onlAll(){return NET.list().filter(p=>!ONL.quick||!p.m||p.m===ONL.mode).sort((a,b)=>((b.cr||0)-(a.cr||0))||((a.t||0)-(b.t||0))||(a.id<b.id?-1:1))}
 function onlPlayers(){return onlAll().filter(p=>!p.sp)}
 const onlN=()=>FMT[ONL.cfg.f].T*FMT[ONL.cfg.f].K;
-function onlCfgUi(){const e=$('onlCfg');e.innerHTML='';if(ONL.quick)return;const row=(t,L,k)=>{const d=document.createElement('div'),h=document.createElement('span');h.textContent=t;d.append(h);for(const [v,n,off] of L){const b=document.createElement('button');b.textContent=n;b.className=ONL.cfg[k]===v?'on':'';b.disabled=!NET.host||!!off;b.onclick=()=>{ONL.cfg=Object.assign({},ONL.cfg,{[k]:v});if(ONL.cfg.map==='arena'&&!MODES[ONL.cfg.f])ONL.cfg.f='4x4';onlTrack();onlSync();play('click',.5,1.1)};d.append(b)}e.append(d)};
-  row('MAPA',[['arena','ARENA'],['ilha','ILHA'],['front','FRONTEIRA · em breve',1]],'map');row('MODO',(ONL.cfg.map==='ilha'?['solo','trio','1x1','4x4','5x5']:['1x1','4x4']).map(k=>[k,FMT[k].n]),'f')}
+function onlCfgUi(){const e=$('onlCfg');e.innerHTML='';if(ONL.quick)return;const row=(t,L,k)=>{const d=document.createElement('div'),h=document.createElement('span');h.textContent=t;d.append(h);for(const [v,n,off] of L){const b=document.createElement('button');b.textContent=n;b.className=ONL.cfg[k]===v?'on':'';b.disabled=!NET.host||!!off;b.onclick=()=>{ONL.cfg=Object.assign({},ONL.cfg,{[k]:v});if(ONL.cfg.map==='arena'&&!MODES[ONL.cfg.f])ONL.cfg.f='1x1';onlTrack();onlSync();play('click',.5,1.1)};d.append(b)}e.append(d)};
+  row('MAPA',[['arena','ARENA'],['ilha','ILHA'],['front','FRONTEIRA · em breve',1]],'map');row('MODO',(ONL.cfg.map==='ilha'?['solo','trio','1x1']:['1x1']).map(k=>[k,FMT[k].n]),'f')}
 function onlSync(){if(!$('onl').classList.contains('on')||$('onl').dataset.v!=='wait'||!NET.on)return;const A=onlAll(),h=A[0];NET.hostId=h&&h.id;NET.host=NET.hostId===NET.id;
   if(!ONL.quick&&h){if(NET.host){if(!ONL.cr){ONL.cr=true;onlTrack()}}else{const c=ONL.cb&&ONL.cb.h===h.id?ONL.cb.cfg:h.cfg;if(c&&FMT[c.f]&&ONMAP[c.map])ONL.cfg=c}}
   const L=onlPlayers(),F=FMT[ONL.cfg.f],N=onlN(),ul=$('onlL');ul.innerHTML='';onlCfgUi();$('onlM').textContent=ONL.quick?MODES[ONL.mode].n:ONMAP[ONL.cfg.map]+' · '+F.n;const add=(c,t)=>{const d=document.createElement('div');d.className='p '+c;d.textContent=t;ul.append(d)};
@@ -5476,7 +5476,7 @@ function botArm(b,id){if(b.wid===id)return;for(const c of [...b.gG.children])if(
 function botShow(b,v){b.holder.visible=v;b.tag.visible=v;b.disc.visible=v}
 
 // ---------- partida ----------
-const MODES={'4x4':{n:'MATA-MATA 4x4',team:4,win:4,time:90},'1x1':{n:'DUELO 1x1',team:1,win:3,time:75}};
+const MODES={'1x1':{n:'DUELO 1x1',team:1,win:3,time:75}};
 let INV_BKP=null;
 function snapInv(){return JSON.stringify(Object.assign({},INV,{optics:[...INV.optics],optBag:{...INV.optBag}}))}
 function restoreInv(j){const o=JSON.parse(j);Object.assign(INV,o);INV.optics=new Set(o.optics);INV.optBag=o.optBag||{};equipVisual();updInvHud()}
@@ -6007,14 +6007,13 @@ if(S.preset==='auto')setPreset('auto');else applyGraphics();applyLayout();syncUI
 // ================= LOBBY =================
 // link de teste do desenvolvedor: .../?teste=1 (no site normal e no APK os modos de explorar não existem)
 const TESTE=(()=>{if(window.Capacitor)return false;if(/[?&]teste=1(&|$)/.test(location.search))return true;try{/* voltou do login do Google aberto pelo link de teste */if(sessionStorage.getItem('cc_teste')){sessionStorage.removeItem('cc_teste');history.replaceState(null,'',location.pathname+'?teste=1');return true}}catch(e){}return false})();
-const LBX={};const LOBBY={on:true,sel:PROF.mode==='front'?'br':PROF.mode==='5x5'?'4x4':PROF.mode,panel:'modos',av:null,frames:0};
-const LB_MODES=[{id:'4x4',n:'MATA-MATA 4x4',d:'Rodadas · o esquadrão eliminado primeiro perde · vence quem fizer 4',tag:'NOVO',c:'#ff8a1a',ic:'sq'},
-  {id:'1x1',n:'DUELO 1x1',d:'Você contra uma Ash · vence quem fizer 3',c:'#c03aff',ic:'one'},
+const LBX={};const LOBBY={on:true,sel:PROF.mode==='front'?'br':PROF.mode,panel:'modos',av:null,frames:0};
+const LB_MODES=[{id:'1x1',n:'DUELO 1x1',d:'Você contra uma Ash · vence quem fizer 3',c:'#c03aff',ic:'one'},
   {id:'br',n:'ILHA · SALTAR DA NAVE',d:'Escolha onde pousar e explore as 8 cidades',c:'#2fb56a',ic:'ship'},
-  ...(TESTE?[{id:'exp',n:'EXPLORAR A ILHA',d:'Comece direto no chão, sem a nave',tag:'TESTE',c:'#8a6a3a',ic:'map'},{id:'expa',n:'EXPLORAR A ARENA',d:'Ande livre pelo mapa do 4x4 e 1x1, sem partida',tag:'TESTE',c:'#2a7f9a',ic:'map'}]:[]),
+  ...(TESTE?[{id:'exp',n:'EXPLORAR A ILHA',d:'Comece direto no chão, sem a nave',tag:'TESTE',c:'#8a6a3a',ic:'map'},{id:'expa',n:'EXPLORAR A ARENA',d:'Ande livre pelo mapa do 1x1, sem partida',tag:'TESTE',c:'#2a7f9a',ic:'map'}]:[]),
   {id:'front',n:'FRONTEIRA SOLAR',d:'Mapa novo futurista · em breve',c:'#6b6f78',ic:'map',soon:1},
   {id:'treino',n:'TREINO',d:'Campo de tiro com todas as armas e miras',c:'#5a6270',ic:'tgt'}];
-if(!LB_MODES.some(m=>m.id===LOBBY.sel))LOBBY.sel=PROF.mode='4x4';
+if(!LB_MODES.some(m=>m.id===LOBBY.sel))LOBBY.sel=PROF.mode='1x1';
 // explorar a arena: sem adversários, sem tempo e sem barreiras, com as armas escolhidas
 function arenaFree(){if(!EMB.ok){toastMsg('A personagem ainda está carregando');return false}if(NET.world)netWorldLeave();if(!INV_BKP)INV_BKP=snapInv();LOBBY.on=false;ARN_FX.stage.visible=false;enterGame.drop=false;enterGame();ARN.on=true;document.body.classList.add('inarena');loadout();ARN_FX.bars.forEach(o=>o.visible=false);abReset();const p=ARN.sp.A[0];teleport(ARN.x+p[0],ARN.z+p[1],PI);P.vx=P.vz=P.vy=0;P.hol=false;$('bHolster').textContent='GUARDAR';return true}
 const LB_IC={sq:'<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="8" r="3.2"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6zM10 20c0-4 3-6 6-6s6 2 6 6z"/></svg>',
@@ -6239,7 +6238,7 @@ $('lbPlay').addEventListener('click',lobbyPlay);
 document.querySelectorAll('#lbNav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.p==='loja'){toastMsg('LOJA · em breve');return}LOBBY.panel=LOBBY.panel===b.dataset.p?'modos':b.dataset.p;renderLobby();if(LOBBY.panel==='modos')$('lbPanel').scrollTop=0}));
 $('lbSet').addEventListener('click',()=>$('menuSet').click());
 if(0)$('lbFrT').addEventListener('change',e=>{PROF.friends=e.target.checked;saveProf();$('lbMsg').textContent=PROF.friends?(NET.ready()?'Online ligado: nos modos de arena você escolhe partida rápida ou sala com código; na Ilha e na Fronteira você vê quem estiver no mapa.':'Servidor ainda não configurado. Por enquanto as partidas são com bots.'):'Bem-vindo ao Cyber Chase!'});
-$('mAgain').addEventListener('click',()=>{const md=ARN.match&&ARN.match.mode;if(ARN.match&&ARN.match.online){toLobby();setTimeout(()=>onlOpen(MODES[md]?md:'4x4'),200);return}leaveMatch();$('mEnd').classList.remove('on');$('ctl').classList.add('on');if(md)startMatch(md)});
+$('mAgain').addEventListener('click',()=>{const md=ARN.match&&ARN.match.mode;if(ARN.match&&ARN.match.online){toLobby();setTimeout(()=>onlOpen(MODES[md]?md:'1x1'),200);return}leaveMatch();$('mEnd').classList.remove('on');$('ctl').classList.add('on');if(md)startMatch(md)});
 $('mLob').addEventListener('click',()=>{toLobby()});
 // ---------- LOBBY v2: topo (ID, rede, amigos, correio), coluna da esquerda, salas, amigos por ID ou nome ----------
 function lbBack(P_){const b=document.createElement('button');b.className='back';b.textContent='‹ MODOS';P_.append(b)}
@@ -6347,7 +6346,7 @@ const PTY={nov:{},code:null,ch:null,busy:false,peers:{},cr:false,t0:0,sent:{},hs
     if(!this.ch){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];if(!await this.join(c,true))return}
     FRD.send('inv',{to:f.pid,from:PROF.name,fpid:MY_PID,pty:this.code});this.sent[f.pid]=Date.now();toastMsg('Convite enviado para '+f.name);if(LBM.v==='trio')lbModRender()},
   // JOGAR com o trio: o líder monta a partida com os três na mesma equipe; o que faltar vira bot
-  modeOk(m){return m==='br'||m==='4x4'},
+  modeOk(m){return m==='br'},
   playTxt(n){const L=this.lead();if(!L||L===NET.id)return n;const l=this.all()[0],m=LB_MODES.find(x=>x.id===l.m);return this.modeOk(LOBBY.sel)?'LÍDER · '+(m?m.n:n):n},
   play(){const M=this.mates();if(!this.ch||!M.length||!this.modeOk(LOBBY.sel))return false;if(this.lead()!==NET.id){toastMsg('Quem começa é o líder do trio: '+this.all()[0].name);return true}if(!EMB.ok){toastMsg('A personagem ainda está carregando');return true}if(ONL.starting)return true;
     const off=M.filter(m=>m.st!=='lobby');if(off.length&&Date.now()-this.warn>6000){this.warn=Date.now();toastMsg(off.map(m=>m.name).join(' e ')+' ainda está jogando · toque de novo para ir sem esperar');return true}this.warn=0;
@@ -6454,7 +6453,7 @@ function snapThumb(p,t,fov,hide,OW,OH){const W=renderer.domElement.width,Hh=rend
   const ow=OW||400,oh=OH||150,cv=document.createElement('canvas');cv.width=ow;cv.height=oh;const sh=Math.min(Hh,W*oh/ow),sw=sh*ow/oh;cv.getContext('2d').drawImage(renderer.domElement,(W-sw)/2,(Hh-sh)/2,sw,sh,0,0,ow,oh);
   scene.fog.far=ff;scene.fog.near=fn;EMB.holder.visible=hv;ARN_FX.stage.visible=true;CHUNKS.cT=0;if(OW)return cv;try{return cv.toDataURL('image/jpeg',.8)}catch(e){return ''}}
 function lobbyThumbs(){const X=ARN.x,Y=ARN.y,Z=ARN.z,A=LOC('NOVA AURORA'),T={};lobbySky(false);
-  T['4x4']=snapThumb([X+50,Y+36,Z],[X+3,Y,Z],50,1);T['1x1']=snapThumb([X+25,Y+3.2,Z],[X,Y+3.6,Z],55,1);if(TESTE)T['expa']=snapThumb([X+5,Y+5.6,Z+32],[X,Y+4,Z],60,1);
+  T['1x1']=snapThumb([X+25,Y+3.2,Z],[X,Y+3.6,Z],55,1);if(TESTE)T['expa']=snapThumb([X+5,Y+5.6,Z+32],[X,Y+4,Z],60,1);
   T['br']=snapThumb([60,420,620],[0,0,-40],50,1);if(TESTE)T['exp']=snapThumb([A.x+70,A.h+55,A.z+95],[A.x,A.h+4,A.z],50,1);T['treino']=snapThumb([RG.x+20,RG.y+12,RG.z+96],[RG.x,RG.y+2,RG.z+30],52,1);
   // fundo do lobby: a cidade Nova Aurora vista de cima da avenida (mesma proporção da tela, sem esticar)
   if(!CBG.t)try{const W=renderer.domElement.width,Hh=renderer.domElement.height,k=Math.min(1,1280/W),cv=snapThumb([A.x,A.h+30,A.z+80],[A.x,A.h+6,A.z],50,1,Math.round(W*k),Math.round(Hh*k));
