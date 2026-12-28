@@ -1,3 +1,10 @@
+# 218
+- Fundo novo na escolha do personagem: base futurista no deserto
+- Trilha no lobby que ganha batida na escolha do personagem, segue na nave e na queda e termina quando você pousa
+- Cada personagem tem o próprio som ao ser escolhido
+- Gestos com mãos, pulsos e dedos naturais
+- A mochila-jato não aparece mais solta no meio da tela de escolha
+
 # 217
 - Escolha do personagem antes da partida na Ilha (solo e trio): 30 segundos, que já são a procura da partida
 - No mesmo trio ninguém pode usar o mesmo personagem
