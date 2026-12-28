@@ -1,3 +1,9 @@
+# 224
+- Ilha solo e trio agora são partidas de verdade: quem procura ao mesmo tempo cai na mesma partida e pode se enfrentar
+- Se o dono da sala sair ou atender uma ligação, a partida continua com outro jogador
+- Quem perde a internet por alguns segundos volta para a mesma partida
+- Trio e amigos não somem mais ao trocar de Wi-Fi para 4G
+
 # 223
 - Celular fraco: imagem bem mais nítida, com bordas retas e detalhes das roupas, das armas e das paredes
 - Celular fraco: a resolução agora se ajusta sozinha para segurar o FPS, sem precisar mexer nas opções
