@@ -1,3 +1,9 @@
+# 215
+- Escadas: a câmera e as pernas não tremem mais ao subir e descer
+- Arena do Reator: texturas novas e cores mais vivas
+- Janelas maiores: dá para pular por elas
+- Bordas das pontes e passarelas mais altas para se proteger
+
 # 214
 - Os modos de explorar o mapa saíram do jogo
 
