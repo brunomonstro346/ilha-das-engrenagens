@@ -1,3 +1,8 @@
+# 222
+- Celular fraco: botões, analógico e placar não repintam mais a tela inteira (era a maior causa das travadas, principalmente no 4x4)
+- Celular fraco: mudar a resolução não trava mais, e a imagem ficou mais nítida, com menos serrilhado
+- Celular fraco: limite automático de 60 FPS firmes
+
 # 221
 - Fundo novo também no lobby: base futurista no deserto
 - Jogo mais leve para a placa de vídeo, com a mesma imagem: fim de quadro, sombras e chão com menos trabalho
