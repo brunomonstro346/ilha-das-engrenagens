@@ -1,3 +1,9 @@
+# 231
+- Cápsulas de lançamento no lugar da nave: uma para cada jogador, o trio voa lado a lado
+- Os personagens vão sentados dormindo e aparecem pelo vidro
+- No salto a cápsula vira para baixo, o vidro abre, o personagem acorda e cai
+- A câmera começa perto do vidro e se afasta para escolher o pouso
+
 # 230
 - Ping: volta a medir com 3 consultas seguidas e vale a menor (uma sozinha pegava o Wi-Fi cochilando e mostrava mais do que era)
 
