@@ -1,3 +1,8 @@
+# 237
+- No online, os outros jogadores veem quando você se abaixa, e os tiros passam por cima
+- Andando abaixado, a cabeça não entra mais na arma e a arma das costas não atravessa o corpo
+- O site abre sempre na versão mais nova
+
 # 236
 - Queda mais suave perto do chão depois de subir com o jetpack
 - Tork segura a arma igual ao Kai
