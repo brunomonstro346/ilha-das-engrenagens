@@ -1,3 +1,8 @@
+# 232
+- Menos travadas: o jogo termina de se preparar antes de você pousar
+- Quedas de FPS no começo da partida corrigidas
+- Correção: a escolha de personagem às vezes não valia na partida seguinte
+
 # 231
 - Cápsulas de lançamento no lugar da nave: uma para cada jogador, o trio voa lado a lado
 - Os personagens vão sentados dormindo e aparecem pelo vidro
