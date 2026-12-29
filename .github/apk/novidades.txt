@@ -1,7 +1,7 @@
 # 227
-Mapa: saiu o paredão entre a Nova Aurora e a Cidade Nexus, e a Nova Aurora ficou mais longe
-Montanhas vermelhas no meio das duas cidades, com um grande arco de pedra, passagens abertas e cachoeira
-Estradas de terra ligando uma cidade à outra
+- Mapa: saiu o paredão entre a Nova Aurora e a Cidade Nexus, e a Nova Aurora ficou mais longe
+- Montanhas vermelhas no meio das duas cidades, com um grande arco de pedra, passagens abertas e cachoeira
+- Estradas de terra ligando uma cidade à outra
 
 # 226
 - Partidas online com menos atraso: os celulares agora se ligam direto um no outro
