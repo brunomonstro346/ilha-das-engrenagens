@@ -1,3 +1,6 @@
+# 230
+- Ping: volta a medir com 3 consultas seguidas e vale a menor (uma sozinha pegava o Wi-Fi cochilando e mostrava mais do que era)
+
 # 229
 - Ping: os pedidos vão com a chave do projeto (antes o Supabase contava todos como erro) e são menos da metade
 - Aviso de sem internet confere na hora em que um ping falha
