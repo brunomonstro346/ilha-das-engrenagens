@@ -1,6 +1,12 @@
+# 228
+- Montanhas entre a Nova Aurora e a Cidade Nexus: é proibido ficar em cima. Contagem de 7 segundos para descer; no fim, morre
+- Saiu a cachoeira das montanhas
+- Mais leve perto das duas cidades (só desenha o que aparece na tela)
+- A tela de atualização não mostra mais a lista do que mudou
+
 # 227
 - Mapa: saiu o paredão entre a Nova Aurora e a Cidade Nexus, e a Nova Aurora ficou mais longe
-- Montanhas vermelhas no meio das duas cidades, com um grande arco de pedra, passagens abertas e cachoeira
+- Montanhas vermelhas no meio das duas cidades, com um grande arco de pedra, passagens abertas
 - Estradas de terra ligando uma cidade à outra
 
 # 226
