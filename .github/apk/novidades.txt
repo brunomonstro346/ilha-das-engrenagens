@@ -1,3 +1,7 @@
+# 235
+- Jeito novo de se abaixar, mais baixo e mais rápido, nos quatro personagens
+- A arma não levanta mais perto de paredes, objetos e escadas
+
 # 234
 - Caixas grandes: dá para agachar e se esconder atrás, e a tampa aberta também protege
 - Os itens ficam à mostra dentro da caixa e só saem quando alguém pega
