@@ -203,10 +203,10 @@ try{if(sessionStorage.getItem('cc_semini')){sessionStorage.removeItem('cc_semini
   if(INI.on){ini.classList.add('on');d.body.classList.add('ini');var pl=function(){if(INI.on&&v.paused){var p=v.play();if(p&&p.catch)p.catch(function(){})}};pl();ini.addEventListener('pointerdown',pl);d.addEventListener('visibilitychange',function(){if(!d.hidden)pl()})}else{v.removeAttribute('autoplay');v.removeAttribute('src');v.load()}
   d.querySelectorAll('.iniB').forEach(function(b){b.addEventListener('click',function(){if(INI.pick)INI.pick(b.dataset.i);else{INI.first=b.dataset.i;d.getElementById('iniM').textContent='Carregando o jogo…'}})});
   // ---- internet obrigatória: confere com um servidor de verdade (o "conectado" do celular não basta) ----
-  var U=['https://geohyuzjsqrmedajtvvu.supabase.co/auth/v1/health','https://brunomonstro346.github.io/ilha-das-engrenagens/manifest.json','https://www.gstatic.com/generate_204'];
+  var U=['https://geohyuzjsqrmedajtvvu.supabase.co/auth/v1/health?apikey=sb_publishable_w_uf0bQRbhoZxlhmxTEljg__ynq1wTu','https://brunomonstro346.github.io/ilha-das-engrenagens/manifest.json','https://www.gstatic.com/generate_204'];
   var N=window.NETG={off:false,ok:0,bad:0,busy:null,inGame:function(){return false},
     ping:function(){if(navigator.onLine===false)return Promise.resolve(false);if(N.busy)return N.busy;return N.busy=new Promise(function(res){var n=U.length,fz=false,fim=function(r){if(fz)return;fz=true;N.busy=null;clearTimeout(t);if(r)N.ok=Date.now();res(r)},t=setTimeout(function(){fim(false)},7000);
-      U.forEach(function(u){fetch(u+'?t='+Date.now(),{method:'HEAD',mode:'no-cors',cache:'no-store'}).then(function(){fim(true)},function(){if(--n<=0)fim(false)})})})},
+      U.forEach(function(u){var k=u.indexOf('?')>0;fetch(u+(k?'&t=':'?t=')+Date.now(),{method:k?'GET':'HEAD',mode:'no-cors',cache:'no-store'}).then(function(){fim(true)},function(){if(--n<=0)fim(false)})})})},
     show:function(){if(N.off)return;N.off=true;d.getElementById('semRede').classList.add('on');d.getElementById('srM').textContent=''},
     hide:function(){N.off=false;N.bad=0;d.getElementById('semRede').classList.remove('on')},
     retry:function(m){if(!N.off)return;var s=d.getElementById('srM');if(m)s.textContent='Procurando a rede…';N.ping().then(function(r){if(r)N.hide();else if(m)s.textContent='Ainda sem internet.'})},
@@ -546,7 +546,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 228</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 229</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -5175,18 +5175,18 @@ function addXp(v){PROF.xp+=v;while(PROF.xp>=PROF.lv*500){PROF.xp-=PROF.lv*500;PR
 // Para ligar: preencha url e key do seu projeto Supabase (Project Settings > API) e ative "Partidas com amigos" no lobby.
 // ================= ONLINE (Supabase Realtime: canais ao vivo, sem tabelas) =================
 // ping: tempo de ida e volta até o servidor do jogo (a cada 4 s, só com o FPS ligado)
-// ping: com o online ligado mede pela própria conexão da partida (pulso do Realtime);
-// sem online, faz 3 consultas seguidas e usa a menor (a 1ª abre a conexão e sempre demora mais). Mostra a mediana das últimas medidas.
-const NPING={ms:null,t:0,busy:false,S:[],hb:0,
-  add(v){this.S.push(v);if(this.S.length>6)this.S.shift();const a=[...this.S].sort((x,y)=>x-y);this.ms=Math.round(a[a.length>>1])}};
-function netPingTick(){const t=performance.now();if(NPING.busy||t-NPING.t<4000)return;NPING.t=t;if(!navigator.onLine){NPING.ms=null;NPING.S=[];return}NPING.busy=true;
+// ping: uma consulta a cada 5 s, com a chave pública do projeto (sem a chave o Supabase responde 401 e o painel conta como falha).
+// Quando a conexão está fria faz uma antes, que não conta (abrir a conexão sempre demora mais). Mostra a 2ª menor das últimas 4, para um soluço sozinho não mudar o número.
+const NPING={ms:null,t:-9e9,busy:false,S:[],
+  add(v){this.S.push(v);if(this.S.length>4)this.S.shift();const a=[...this.S].sort((x,y)=>x-y);this.ms=Math.round(a[(a.length-1)>>1])}};
+function netPingTick(){const t=performance.now();if(NPING.busy||t-NPING.t<5000||document.hidden)return;const fria=t-NPING.t>45000;NPING.t=t;if(!navigator.onLine){NPING.ms=null;NPING.S=[];return}NPING.busy=true;
   // mede só o tempo de rede (pedido → primeira resposta) pelo navegador, sem contar o tempo que o jogo leva para desenhar o quadro;
-  // pedido simples, sem cabeçalho extra, para não ter a "pré-consulta" do navegador (que dobrava o tempo)
-  (async()=>{let best=1e9;try{if(performance.getEntriesByType('resource').length>200)performance.clearResourceTimings()}catch(e){}
-    for(let k=0;k<3;k++){const u=NET.cfg.url+'/auth/v1/health?p='+Math.random().toString(36).slice(2),t0=performance.now();
+  // pedido simples, com a chave no endereço e sem cabeçalho extra, para não ter a "pré-consulta" do navegador (que dobrava o tempo)
+  (async()=>{let ult=null;try{if(performance.getEntriesByType('resource').length>200)performance.clearResourceTimings()}catch(e){}
+    for(let k=fria?0:1;k<2;k++){const u=NET.cfg.url+'/auth/v1/health?apikey='+NET.cfg.key+'&p='+Math.random().toString(36).slice(2),t0=performance.now();
       try{await fetch(u,{mode:'no-cors',cache:'no-store',credentials:'omit'});let v=performance.now()-t0;const e=performance.getEntriesByName(u).pop();
-        if(e){v=e.responseStart>0&&e.requestStart>0?e.responseStart-e.requestStart:e.duration||v}best=Math.min(best,v)}catch(e){}}
-    if(best<1e9)NPING.add(best)})().finally(()=>{NPING.busy=false})}
+        if(e){v=e.responseStart>0&&e.requestStart>0?e.responseStart-e.requestStart:e.duration||v}ult=v;NETG.ok=Date.now()/* respondeu: a conferência de internet não precisa perguntar de novo */}catch(e){ult=null;NETG.ok=0/* falhou: confere a internet já */}}
+    if(ult!=null)NPING.add(ult)})().finally(()=>{NPING.busy=false})}
 const NET={cfg:{url:'https://geohyuzjsqrmedajtvvu.supabase.co',key:'sb_publishable_w_uf0bQRbhoZxlhmxTEljg__ynq1wTu'},sb:null,ch:null,on:false,
   id:(()=>{let v=null;try{v=localStorage.getItem('ilha_nid')}catch(e){}if(!v){v=Math.random().toString(36).slice(2,10);try{localStorage.setItem('ilha_nid',v)}catch(e){}}return v})(),
   peers:{},host:false,hostId:null,myTeam:'A',sendT:0,bsT:0,fc:0,lastHost:0,world:null,wp:{},wT:0,wLast:null,

@@ -1,3 +1,7 @@
+# 229
+- Ping: os pedidos vão com a chave do projeto (antes o Supabase contava todos como erro) e são menos da metade
+- Aviso de sem internet confere na hora em que um ping falha
+
 # 228
 - Montanhas entre a Nova Aurora e a Cidade Nexus: é proibido ficar em cima. Contagem de 7 segundos para descer; no fim, morre
 - Saiu a cachoeira das montanhas
