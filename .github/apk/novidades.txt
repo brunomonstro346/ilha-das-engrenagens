@@ -1,3 +1,7 @@
+# 233
+- Caixas de itens: armas, munição, curas, escudos e miras agora saem de caixas encostadas em cantos, paredes, veículos e pedras, em cada andar e nas lajes
+- Ajustes, Básico: Abrir caixas Automático ou Botão
+
 # 232
 - Menos travadas: o jogo termina de se preparar antes de você pousar
 - Quedas de FPS no começo da partida corrigidas
