@@ -546,7 +546,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 235</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 236</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2627,12 +2627,14 @@ function magTick(dt){for(const o of MAGF.L){if(o.t<=0)continue;o.t-=dt;if(o.t<=0
 // ---------- corrida com a arma na mão, cada personagem do seu jeito (vídeos de referência) ----------
 // Ash: arma só na mão direita, pendurada ao lado do corpo, cano para baixo e para trás; braço esquerdo solto, corpo bem inclinado.
 // Vita: as duas mãos, arma atravessada na cintura, cano para a esquerda; corpo mais em pé, cotovelo direito aberto.
-// Kai: as duas mãos, arma baixa na frente do quadril, cano para baixo e para a esquerda; braço esquerdo quase reto.
+// Kai e Tork: as duas mãos, arma baixa na frente do quadril, cano para baixo e para a esquerda; braço esquerdo quase reto.
 // [frente, esquerda, cima] = d: para onde aponta o cano, y: parte de cima da arma ; g: punho [direita, frente, cima] ; pr/pl: cotovelos [direita, cima, frente]
 const RNS={
   ash:{one:1,cad:1.14,lean:.36,yaw:.3,roll:.08,tw:0,d:[-.5,-.5,-.8],ds:[.12,0,0],y:[1,-.25,.1],arm:.95,g:[.5,-.1,-1],gs:[0,.09,0],pr:[.6,.1,-1],pl:[-1,-.4,-.3]},
   vita:{one:0,lean:.14,yaw:.4,roll:.12,tw:0,d:[.2,.93,-.27],ds:[.05,0,.04],y:[.55,0,.8],g:[.1,.19,-.28],pi:[.02,.03,.04],gs:[.02,0,0],pr:[1,-.2,-.6],pl:[-1,-.6,-.2]},
   kai:{one:0,cad:1.05,lean:.3,yaw:.3,roll:.1,tw:0,d:[.06,.78,-.68],ds:[.1,0,.03],y:[.8,0,.55],g:[.03,.24,-.355],pi:[.03,.05,.12],gs:[.02,0,0],pr:[1,-.2,-.5],pl:[-.5,-.2,-1]}};
+// Tork: a mesma pegada do Kai, com a arma um pouco mais afastada por causa do corpo largo
+RNS.tork={...RNS.kai,g:[.03,.265,-.35]};
 function runStyle(hg){return RNS[CHAR]||null}
 const _r0=[0,0,0],_rh=[new V3(),new V3(),new V3()];
 function runHold(T,sw,bob,F,Lf,R,U,b){const mk=(o,a,s)=>{const q=T.ds;o.set(0,0,0).addScaledVector(F,a[0]+(s?q[0]*sw:0)).addScaledVector(Lf,a[1]+(s?q[1]*sw:0)).addScaledVector(U,a[2]+(s?q[2]*sw:0));return o.normalize()};
@@ -3939,7 +3941,7 @@ function jetEm(t,x,y,z){const S_=jpStyle(),F=S_.f,q=emit(S_.stars?(t==='jetw'?'s
 function jpStyle(){const i=(PROF&&PROF.jp)|0;return JPS[i]||JPS[0]}
 function jetPress(){if(P.down||!running||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead)return;const bj=$('bJet');bj.classList.add('down');setTimeout(()=>bj.classList.remove('down'),160);
   if(P.fuelU<99.5){sfx(160,.08,.15);toastMsg('Subida recarregando');return}
-  if(P.crouch)setCrouch(false);if(P.ground){P.ground=false;P.y+=.05}P.vy=Math.max(P.vy,0)*.35+JET_UP;{const i=input();let dx=Math.sin(P.face),dz=Math.cos(P.face),jf=JET_FWD0;if(i.mag>.2){jf=JET_FWD;const f=camFwd(),r=camRight();dx=r.x*i.ix+f.x*i.iy;dz=r.z*i.ix+f.z*i.iy;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}JET.fx=dx*jf;JET.fz=dz*jf;P.vx=JET.fx;P.vz=JET.fz;JET.dx=dx;JET.dz=dz}P.fuelU=0;JET.up=.5;JET.fw=true;JET.dsh=0;JET.fq=1;JET.burst=.45;P.jetIdle=0;EMB.kick=1;EMB.jT=0;EMB.jOn=true;
+  if(P.crouch)setCrouch(false);if(P.ground){P.ground=false;P.y+=.05}P.vy=Math.max(P.vy,0)*.35+JET_UP;{const i=input();let dx=Math.sin(P.face),dz=Math.cos(P.face),jf=JET_FWD0;if(i.mag>.2){jf=JET_FWD;const f=camFwd(),r=camRight();dx=r.x*i.ix+f.x*i.iy;dz=r.z*i.ix+f.z*i.iy;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}JET.fx=dx*jf;JET.fz=dz*jf;P.vx=JET.fx;P.vz=JET.fz;JET.dx=dx;JET.dz=dz}P.fuelU=0;JET.up=.5;JET.br=1;JET.fw=true;JET.dsh=0;JET.fq=1;JET.burst=.45;P.jetIdle=0;EMB.kick=1;EMB.jT=0;EMB.jOn=true;
   if(!SND.buf.jet)sfx(900,.18,.22);for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<10;i++)jetEm('jet',_v1.x,_v1.y,_v1.z)}}
 // ================= HABILIDADES DA ASH =================
 // Passiva  Carga Instantânea: abate recarrega todo o jetpack.
@@ -4856,9 +4858,9 @@ function step(dt){if(STP.o){P.y-=STP.o;STP.o=0}try{padTick(dt)}catch(e){}landTic
     // corpo encostado demais na pedra: afasta de leve
     if(SHAPES.length){const hs=[(P.ground?.5:.15)+.06,1.1,1.6];if(shCount(P.x,P.y,P.z,hs,Hh+.01)){const l=Math.hypot(_bn.x,_bn.z);if(l>.01){const q=Math.min(.03,1.6*dt),qx=P.x+_bn.x/l*q,qz=P.z+_bn.z/l*q;if(!blocked(qx,qz,P.y,Hh)){P.x=qx;P.z=qz}}}}
     if(P.scr>0)P.scr-=dt;if(bl&&mag>.3&&P.ground&&!P.car){P.stuckT=(P.stuckT||0)+dt;if(P.stuckT>.7){P.scr=.8;P.stuckT=0}}else P.stuckT=0;
-    P.vy-=(JET.up>0?JET_G:JET.fq&&!(JET.dsh>0)?(P.vy>-26?JET_FALL:12):P.jetAir&&P.vy<1?(JET.dsh>0?13:23):20)*dt;jetPhys(dt);if(P.vy>0){const hh=Hh+.12,c=ceilAt(P.x,P.z,P.y+hh,P.y+hh+P.vy*dt+.02);if(c<1e8){P.y=Math.max(P.y-.02,Math.min(P.y,c-hh-.01));P.vy=0;JET.burst=0}}const py0=P.y;P.y+=P.vy*dt;
+    P.vy-=(JET.up>0?JET_G:JET.fq&&!(JET.dsh>0)?(P.vy>-26?JET_FALL:12):P.jetAir&&P.vy<1?(JET.dsh>0?13:23):20)*dt;jetPhys(dt);/* depois de subir com o jetpack, os últimos metros da queda são mais suaves: chega ao chão a uns 8 m/s em vez de 25 */if(JET.br&&P.vy<0&&!(JET.dsh>0)&&!P.climb&&!P.hop){const h=P.y-groundAt(P.x,P.z,P.y-.35,1);if(h<6){const m=-Math.sqrt(56+42*Math.max(0,h));if(P.vy<m)P.vy=Math.min(m,P.vy+(JET.fq?JET_FALL:23)*dt+(m-P.vy)*Math.min(1,14*dt))}}if(P.vy>0){const hh=Hh+.12,c=ceilAt(P.x,P.z,P.y+hh,P.y+hh+P.vy*dt+.02);if(c<1e8){P.y=Math.max(P.y-.02,Math.min(P.y,c-hh-.01));P.vy=0;JET.burst=0}}const py0=P.y;P.y+=P.vy*dt;
     const wg=P.ground,g=groundAt(P.x,P.z,Math.max(P.y,py0)-(wg?0:.35),!wg),gS=shapeTop.S;
-    if(P.y<=g||(P.ground&&P.vy<=0&&P.y-g<.6)){if(!P.ground&&P.vy<-6)emit('dust',P.x,g+.1,P.z);P.y=g;P.vy=0;P.ground=true;P.onS=gS&&shTop(gS,P.x,P.z)>g-.02&&(!wg||P.onS||g>H(P.x,P.z)+.06)?gS:null;P.gy0=g;P.jetAir=false}else P.ground=false;if(JET.up>0||JET.burst>0)P.jetAir=true;
+    if(P.y<=g||(P.ground&&P.vy<=0&&P.y-g<.6)){if(!P.ground&&P.vy<-6)emit('dust',P.x,g+.1,P.z);P.y=g;P.vy=0;P.ground=true;P.onS=gS&&shTop(gS,P.x,P.z)>g-.02&&(!wg||P.onS||g>H(P.x,P.z)+.06)?gS:null;P.gy0=g;P.jetAir=false}else P.ground=false;if(P.ground)JET.br=0;if(JET.up>0||JET.burst>0)P.jetAir=true;
     // caindo rente a uma parede: afasta o corpo até encostar por fora, sem entrar nela
     if(!P.ground)for(const i of [...near(P.x,P.z,PR)]){const b=boxes[i];if(b.nw||b.max.y<P.y+.15||b.min.y>P.y+1.5||!hitXZ(b,P.x,P.z,PR))continue;const pn=boxPen(b,P.x,P.z);if(pn<=0||pn>.4)continue;const e=.04,gx=(boxPen(b,P.x+e,P.z)-boxPen(b,P.x-e,P.z))/(2*e),gz=(boxPen(b,P.x,P.z+e)-boxPen(b,P.x,P.z-e))/(2*e),q=Math.min(pn,3*dt),qx=P.x-gx*q,qz=P.z-gz*q;if(!blocked(qx,qz,P.y,Hh)){P.x=qx;P.z=qz}}
     {const sw=P.ground&&P.y<-.9&&H(P.x,P.z)<-1.35&&!inRange(P.x,P.z);if(sw&&!P.swim)play('land',.5,.6);P.swim=sw}

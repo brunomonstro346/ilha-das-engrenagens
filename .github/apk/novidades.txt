@@ -1,3 +1,7 @@
+# 236
+- Queda mais suave perto do chão depois de subir com o jetpack
+- Tork segura a arma igual ao Kai
+
 # 235
 - Jeito novo de se abaixar, mais baixo e mais rápido, nos quatro personagens
 - A arma não levanta mais perto de paredes, objetos e escadas
