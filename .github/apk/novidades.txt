@@ -1,3 +1,7 @@
+# 248
+- Levar tiro de vários inimigos ao mesmo tempo não trava mais: setas, vida, números de dano e vermelho das bordas ficaram leves
+- Celular fraco: menos trabalho para a placa de vídeo no tiroteio
+
 # 247
 - Tiroteio com muita gente junta mais leve: menos travadas ao atirar com vários inimigos perto
 - Som de tiros e passos com limite quando muitos atiram ao mesmo tempo
