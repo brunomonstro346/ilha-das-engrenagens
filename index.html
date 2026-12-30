@@ -546,7 +546,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 238</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 239</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2636,6 +2636,7 @@ const RNS={
 // Tork: a mesma pegada do Kai, com a arma um pouco mais afastada por causa do corpo largo
 RNS.tork={...RNS.kai,g:[.03,.265,-.35]};
 function runStyle(hg){return RNS[CHAR]||null}
+const JHT={arm:.94,d:[-.3,-.1,-.95],ds:[0,0,0],y:[1,-.25,.1],g:[.42,-.1,-1],gs:[0,0,0]},JHX=[new V3(),new V3(),new V3(),new V3()];
 const _r0=[0,0,0],_rh=[new V3(),new V3(),new V3()];
 function runHold(T,sw,bob,F,Lf,R,U,b){const mk=(o,a,s)=>{const q=T.ds;o.set(0,0,0).addScaledVector(F,a[0]+(s?q[0]*sw:0)).addScaledVector(Lf,a[1]+(s?q[1]*sw:0)).addScaledVector(U,a[2]+(s?q[2]*sw:0));return o.normalize()};
   const D=mk(_rh[0],T.d,1),y=mk(_rh[1],T.y),g=_rh[2],G=T.g,S=T.gs;
@@ -2684,6 +2685,8 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
         // a arma acompanha o giro do tronco, um pouco mais aberta que ele
         const q=new THREE.Quaternion().setFromAxisAngle(U,.5*EMB.swg*EMB.swK),q2=new THREE.Quaternion().setFromAxisAngle(F,.13*EMB.swg*EMB.swK);q.premultiply(q2);Dn.applyQuaternion(q);yN.applyQuaternion(q);gN.sub(_hp).applyQuaternion(q).add(_hp)}
       gunPose(Dn,yN,gN,GP.o4,GP.q4);const k=sp*(1-(ST?EMB.rlS||0:EMB.rl||0));GP.o2.lerp(GP.o4,k);GP.q2.slerp(GP.q4,k)}
+    // impulso do jetpack: a arma vai na mão direita, esticada ao lado do corpo (braços para trás, como na referência)
+    if(JW.jh>.01){if(!GP.o4){GP.o4=new V3();GP.q4=new THREE.Quaternion()}const Q=h.quaternion,Fb=JHX[0].set(0,0,1).applyQuaternion(Q),Lb=JHX[1].set(1,0,0).applyQuaternion(Q),Rb=JHX[2].copy(Lb).negate(),Ub=JHX[3].set(0,1,0).applyQuaternion(Q),a=runHold(JHT,0,0,Fb,Lb,Rb,Ub,b);gunPose(a[0],a[1],a[2],GP.o4,GP.q4);GP.o2.lerp(GP.o4,JW.jh);GP.q2.slerp(GP.q4,JW.jh)}
     GP.o.lerp(GP.o2,rw);GP.q.slerp(GP.q2,rw)}
   // guardar na mochila: a arma sobe até as costas e some
   const up=Math.min(1,hT*1.6);if(up>.01){sling(gun,INV.cur===0?0:1,GP.o2,GP.q2);const k=up*up*(3-2*up);GP.o.lerp(GP.o2,k);GP.q.slerp(GP.q2,k)}
@@ -2692,7 +2695,7 @@ function holdGun(dt,cw){const b=EMB.B,h=EMB.holder;if(!b.RightArm||!b.LeftArm)re
   // recarga: inclina a arma
   EMB.rl=(EMB.rl||0)+((reload>0?1:0)-(EMB.rl||0))*Math.min(1,dt*10);
   EMB.rlS=(EMB.rlS||0)+((reload>0?1:0)-(EMB.rlS||0))*Math.min(1,dt*5.5);
-  const runL=(ST?ST.one:hg.pistol)?sp*rw*(1-up)*(1-Math.max(EMB.rl||0,ST?EMB.rlS:0)):0;EMB.runL=ST?runL:0;
+  const runL=Math.max((ST?ST.one:hg.pistol)?sp*rw*(1-up)*(1-Math.max(EMB.rl||0,ST?EMB.rlS:0)):0,JW.jh*rw*(1-up));EMB.runL=ST?runL:0;
   if(EMB.rl>.01){// vídeo: a arma sobe com o cano para cima do lado direito enquanto a mão esquerda troca o pente
     const rp=reloadT0>0&&reload>0?clamp(1-reload/reloadT0,0,1):1,kk=EMB.rl*(rp<.82?1:1-(rp-.82)/.18*.7),tp=rp>.74&&rp<.82?Math.sin((rp-.74)/.08*PI):0;b.RightArm.getWorldPosition(_hp);if(!GP.o5){GP.o5=new V3();GP.q5=new THREE.Quaternion()}
     const Dl=_hz.copy(F).multiplyScalar(.8).addScaledVector(U,hg.pistol?.45:.5).addScaledVector(R,.22).normalize().clone(),yl=_he.copy(U).multiplyScalar(.8).addScaledVector(F,-.45).addScaledVector(Lf,-.2).normalize().clone(),gl=_ht.copy(_hp).addScaledVector(Lf,.03).addScaledVector(F,hg.pistol?.3:.24).addScaledVector(U,-.17+.025*tp);
@@ -3126,10 +3129,10 @@ function updEmber(dt){
   {const f=P.face,vf=P.vx*Math.sin(f)+P.vz*Math.cos(f),vs=P.vx*Math.cos(f)-P.vz*Math.sin(f),air=(P.ground||P.climb||P.car||P.swim||DROP.mode)?0:1,jb=JET.burst>0?1:0,up=JET.up>0?1:0;
     jetW(dt,air,jb||up);const jB=EMB.jB||0,arm=EMB.free?1:(aiming||firing||P.aimT>0)?.6:.95; // jato ligado: o corpo deita NA DIREÇÃO do voo; quadril e pernas viram para lá
     const hs=Math.hypot(vf,vs),rel=hs>1?Math.atan2(vs,vf):0,bk=Math.abs(rel)>2,rl2=bk?rel-Math.sign(rel)*PI:rel,L=arm*clamp(Math.atan2(hs,Math.max(P.vy,0)+6)*.92,0,.84)*(.67+.15*Math.abs(Math.sin(rel)));const sdw=Math.abs(VJ.sd);
-    if(jb||up)EMB.jr=rl2;const yT=(jb||up)&&air?clamp(rl2,-1.15,1.15)*.22*(1-sdw)-Math.sign(VJ.sd)*sdw*.62*(arm>.9?1:.6):0;EMB.jy=(EMB.jy||0)+(yT-(EMB.jy||0))*Math.min(1,dt*(yT?24:9));if(Math.abs(EMB.jy)<.002)EMB.jy=0;const rm=rl2-EMB.jy;
+    if(jb||up)EMB.jr=rl2;const jp=jetPulse(dt,air,bk,sdw,hs);/* para a frente e na diagonal o corpo aponta para onde voa */const yT=(jb||up)&&air?clamp(rl2,-1.57,1.57)*(.22+.73*JW.fw*(1-JW.am))*(1-sdw)-Math.sign(VJ.sd)*sdw*.62*(arm>.9?1:.6):0;EMB.jy=(EMB.jy||0)+(yT-(EMB.jy||0))*Math.min(1,dt*(yT?24:9));if(Math.abs(EMB.jy)<.002)EMB.jy=0;const rm=rl2-EMB.jy;
     const tp=air*clamp(vf*.013*(1+.4*jb)+up*.035,-.18,.24)*(1-jB)+jB*(bk?-.42*L*Math.cos(rm):Math.max(L,up*.44*arm)*Math.cos(rm))*(1-.35*sdw),tr=air*clamp(-vs*.015*(1+.4*jb),-.2,.2)*(1-jB)*(EMB.jA>.02?.3:1)-jB*L*(.45+.2*sdw)*Math.sin(rm);EMB.kick=Math.max(0,(EMB.kick||0)-dt*2.2);
-    const kS=70+190*jB,kD=15+14*jB;EMB.lpv=(EMB.lpv||0)+((tp-(EMB.lp||0))*kS-(EMB.lpv||0)*kD)*dt;EMB.lp=(EMB.lp||0)+EMB.lpv*dt;EMB.lrv=(EMB.lrv||0)+((tr-(EMB.lr||0))*kS-(EMB.lrv||0)*kD)*dt;EMB.lr=(EMB.lr||0)+EMB.lrv*dt;
-    if(Math.abs(EMB.lp)+Math.abs(EMB.lr)+Math.abs(EMB.jy)>.002){h.rotation.set(EMB.lp,f+EMB.jy,EMB.lr,'YXZ');const hk=.95,o=new V3(0,hk,0).applyEuler(h.rotation);h.position.x+=-o.x;h.position.y+=hk-o.y;h.position.z+=-o.z}}
+    const kS=P.ground?260:70+190*jB,kD=P.ground?29:15+14*jB,lp0=EMB.lp||0;EMB.lpv=(EMB.lpv||0)+((tp-(EMB.lp||0))*kS-(EMB.lpv||0)*kD)*dt;EMB.lp=(EMB.lp||0)+EMB.lpv*dt;if(jp>0){const q=lp0+(jp*JW.fp+tp*(1-JW.fp)-lp0)*(1-Math.exp(-dt*42));EMB.lpv=(q-lp0)/Math.max(dt,.004)*JW.fw*.3+EMB.lpv*(1-JW.fw);EMB.lp+=(q-EMB.lp)*JW.fw}EMB.lrv=(EMB.lrv||0)+((tr-(EMB.lr||0))*kS-(EMB.lrv||0)*kD)*dt;EMB.lr=(EMB.lr||0)+EMB.lrv*dt;
+    if(Math.abs(EMB.lp)+Math.abs(EMB.lr)+Math.abs(EMB.jy)>.002){h.rotation.set(EMB.lp,f+EMB.jy,EMB.lr,'YXZ');const hk=.95+.27*JW.fw,o=new V3(0,hk,0).applyEuler(h.rotation);/* gira na altura do peito: cabeça quase parada, quadril e pernas sobem atrás */h.position.x+=-o.x;h.position.y+=hk-o.y;h.position.z+=-o.z}}
   h.updateMatrixWorld(true);
   for(const [bn,q] of EMB.saved)bn.quaternion.copy(q);EMB.saved.clear();if(EMB.gunL){gun.position.copy(EMB.gunL.p);gun.quaternion.copy(EMB.gunL.q)}
   if(POD.me&&DROP.mode){podMe(dt);return}
@@ -4159,40 +4162,50 @@ const JPO={
   U:[[.12,-.98,-.1],[.07,-.93,-.36],[-.13,-.98,.02],[-.07,-.86,-.5],[.34,-.92,-.2],[.2,-.96,.14],[-.4,-.89,-.2],[-.34,-.92,.14]],   // cima: corpo inclinado para a frente, pernas para trás
   T:[[.12,-.94,.32],[.06,-.93,.02],[-.12,-.9,.42],[-.06,-.95,-.05],[.42,-.88,.12],[.26,-.86,.42],[-.42,-.88,.12],[-.26,-.86,.42]],  // para trás: pernas na frente
   L:[[-.13,-.93,.35],[-.16,-.97,.16],[-.62,-.3,.72],[.16,-.96,-.24],[.44,-.88,.1],[.2,-.8,.55],[-.5,-.8,.3],[-.2,-.66,.72]],          // lado: a perna de baixo esticada na diagonal; a de cima com a coxa quase deitada, o joelho dobrado e a canela para baixo
-  G:[[.15,-.97,.17],[.09,-.92,-.38],[-.36,-.66,.66],[-.12,-.97,-.24],[.56,-.8,-.08],[.44,-.72,.52],[-.86,-.48,.06],[-.84,-.18,.5]],
+  G:[[.07,-.98,.1],[.03,-.95,-.3],[-.4,-.68,.62],[.06,-.92,-.4],[.56,-.8,-.08],[.44,-.72,.52],[-.86,-.48,.06],[-.84,-.18,.5]],
   S:[[.2,-.74,.64],[.12,-.97,-.22],[-.3,-.44,.85],[-.16,-.97,-.16],[.78,-.6,.06],[.74,-.2,.62],[-.96,-.22,.08],[-.93,.1,.34]],  // caindo: joelhos na frente (sentado no ar) e braços abertos
   C:[[.3,-.5,.81],[.1,-.76,-.64],[-.26,-.6,.76],[-.12,-.72,-.68]]};  // pouso: agacha e levanta  // acabou o jato: braço direito abre e o joelho direito sobe
-// chicote da barriga para baixo (vídeo de referência): no arranque o quadril e os joelhos vão para a frente, voltam rápido para trás com os pés no alto e balançam até parar
-// [tempo, giro das pernas (+ na direção do voo, - para trás), joelho dobrado, giro do quadril]
-const JWK=[[0,0,0,0],[.055,1.2,1.35,.5],[.125,.15,.4,.08],[.2,-.74,.25,-.4],[.275,-.76,.42,-.42],[.355,-.25,.5,-.14],[.45,.42,.55,.18],[.6,-.2,.2,-.1],[.77,.16,.18,.07],[.95,-.05,0,-.02],[1.12,0,0,0]];
-const JWU=[[0,0,0,0],[.06,1.2,1.35,.5],[.15,.15,.4,.08],[.24,-.74,.25,-.4],[.335,-.76,.42,-.42],[.435,-.25,.5,-.14],[.555,.8,.85,.3],[.74,-.32,.25,-.15],[.94,.32,.3,.12],[1.14,-.12,.08,-.05],[1.35,0,0,0]];/* subindo: mais tempo no ar, balança mais */
-function jetWk(K,t,o){const n=K.length;if(!(t>0)||t>=K[n-1][0]){o[0]=o[1]=o[2]=0;return o}let i=0;while(t>K[i+1][0])i++;const a=K[i],b=K[i+1],p=K[Math.max(0,i-1)],q=K[Math.min(n-1,i+2)],h=b[0]-a[0],u=(t-a[0])/h,u2=u*u,u3=u2*u;
-  for(let c=1;c<4;c++){const m0=i?(b[c]-p[c])/(b[0]-p[0])*h:0,m1=i<n-2?(q[c]-a[c])/(q[0]-a[0])*h:0;o[c-1]=(2*u3-3*u2+1)*a[c]+(u3-2*u2+u)*m0+(3*u2-2*u3)*b[c]+(u3-u2)*m1}return o}
-const JW={K:JWK,o:[0,0,0],w:[0,0],k:[0,0],h:0,ux:0,uz:1,ax:new V3(),kx:new V3(-1,0,0),d:new V3(),a:new V3(),b:new V3()};
+// impulso do jetpack medido quadro a quadro no vídeo de referência (o anel da mochila mostra o ângulo das costas):
+// o corpo inteiro deita para a frente em 0,15 s, fica reto com as pernas juntas atrás e volta a ficar em pé em 0,15 s
+// [tempo, pernas em relação ao tronco (+ para a frente), joelho dobrado, giro do quadril, inclinação do corpo]
+const JWK=[[0,0,0,0,0],[.035,.35,.4,.1,.18],[.07,.9,.32,.2,.72],[.1,1.02,.14,.2,1.1],[.135,.7,.1,.12,1.26],[.17,.52,.12,.07,1.36],[.21,.43,.14,.05,1.42],[.31,.42,.16,.05,1.42],[.36,.4,.18,.05,1.3],[.41,.42,.3,.06,.95],[.46,.42,.42,.06,.5],[.54,.18,.34,.03,.16],[.64,.02,.1,0,.03],[.8,0,0,0,0]];
+const JWU=JWK.map(k=>[k[0]*1.1,k[1],k[2],k[3],k[4]*.95]);/* subindo: um pouco mais demorado */
+// de lado e para trás: as pernas vão na direção do voo e voltam rápido
+const JWS=[[0,0,0,0,0],[.055,1.2,1.35,.5,0],[.125,.15,.4,.08,0],[.2,-.74,.25,-.4,0],[.275,-.76,.42,-.42,0],[.355,-.25,.5,-.14,0],[.45,.42,.55,.18,0],[.6,-.2,.2,-.1,0],[.77,.16,.18,.07,0],[.95,-.05,0,-.02,0],[1.12,0,0,0,0]];
+function jetWk(K,t,o){const n=K.length;if(!(t>0)||t>=K[n-1][0]){o[0]=o[1]=o[2]=o[3]=0;return o}let i=0;while(t>K[i+1][0])i++;const a=K[i],b=K[i+1],p=K[Math.max(0,i-1)],q=K[Math.min(n-1,i+2)],h=b[0]-a[0],u=(t-a[0])/h,u2=u*u,u3=u2*u;
+  for(let c=1;c<5;c++){const m0=i?(b[c]-p[c])/(b[0]-p[0])*h:0,m1=i<n-2?(q[c]-a[c])/(q[0]-a[0])*h:0;o[c-1]=(2*u3-3*u2+1)*a[c]+(u3-2*u2+u)*m0+(3*u2-2*u3)*b[c]+(u3-u2)*m1}return o}
+const JW={K:JWK,P:JWK,o:[0,0,0,0],w:[0,0],k:[0,0],h:0,ux:0,uz:1,fw:0,fp:0,am:0,jh:0,s:1,p0:0,lT:9,jl:0,side:0,back:false,ax:new V3(),kx:new V3(-1,0,0),d:new V3(),a:new V3(),b:new V3()};
+// inclinação do corpo no impulso (0 = nada). fw: quanto o voo é para a frente · am: mirando ou atirando · jh: arma na mão direita ao lado do corpo
+function jetPulse(dt,air,bk,sdw,hs){const W=JW,T=EMB.jT??9;
+  /* no arranque decide o tipo de voo, contado a partir da câmera: para a frente (e diagonal), de lado ou para trás */if(EMB.jOn&&T<W.lT){W.p0=Math.max(0,EMB.lp||0);const a=wrapA(Math.atan2(P.vx,P.vz)-(S.moveStyle==='livre'&&!(aiming||firing||P.aimT>0)?P.face:camYaw)),b=Math.abs(a);W.side=hs>3&&b>1.13&&b<2.02?Math.sign(a):0;W.back=hs>3&&b>=2.02}W.lT=T;
+  const on=EMB.jOn&&air&&!W.side&&!W.back&&!bk&&T<.95;if(T<.05&&EMB.jOn){W.P=JET.up>0?JWU:JWK;W.s=JET.up>0?.62+.38*clamp((hs-4)/5,0,1):1}
+  const aim=aiming||firing||P.aimT>0?1:0;W.am+=(aim-W.am)*Math.min(1,dt*16);W.fw+=((on?1:0)-W.fw)*Math.min(1,dt*(on?45:16));if(W.fw<.004)W.fw=0;W.fp=T<.6?1:clamp(1-(T-.6)/.3,0,1);
+  const hold=on&&!EMB.free&&T<(W.P===JWU?.46:.43)&&!(reload>0)&&healT<=0?1:0;W.jl=clamp(W.jl+(hold&&!aim?dt/.07:-dt/(aim?.1:.28)),0,1);W.jh=W.jl*W.jl*(3-2*W.jl);if(!W.fw)return 0;
+  const p=Math.max(jetWk(W.P,T,W.o)[3]*W.s,T<.1?W.p0*(1-T/.1):0)*(1-.6*W.am);return Math.max(p,.0001)}
 const VJ={ok:true,on:false,sd:0,lT:9,p:new Float32Array(24),v:new Float32Array(24),d:new Float32Array(24)};
 function jetAnim(dt,cw){const b=EMB.B,A=EMB.jA||0;if(A<.02||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead||cw>.5||!b.LeftUpLeg){VJ.on=false;VJ.sd=0;return}
   const T=EMB.jT||0,t=now*.001,free=EMB.free,air=!P.ground,jet=JET.burst>0||JET.up>0,vf=P.vx*Math.sin(P.face)+P.vz*Math.cos(P.face),vs=P.vx*Math.cos(P.face)-P.vz*Math.sin(P.face),hs=Math.hypot(vf,vs),X=VJ.p,V=VJ.v,D=VJ.d;
   if(!VJ.on){VJ.on=true;JW.w[0]=JW.w[1]=JW.k[0]=JW.k[1]=JW.h=0;for(let i=0;i<24;i++){X[i]=JPO.K[i/3|0][i%3];V[i]=0}}
   // o lado é decidido no arranque (para onde o jato empurra) e se desfaz quando o jato acaba
-  if(T<.07)VJ.s0=hs>3?clamp((Math.abs(vs)/hs-.45)/.4,0,1)*Math.sign(vs):0;VJ.lT=T;VJ.sd+=((jet&&air?VJ.s0||0:0)-VJ.sd)*Math.min(1,dt*(jet?20:5));
+  if(T<.07)VJ.s0=JW.side;VJ.lT=T;VJ.sd+=((jet&&air?VJ.s0||0:0)-VJ.sd)*Math.min(1,dt*(jet?20:5));
   const k=(n,v,r)=>VJ[n]=(VJ[n]||0)+(v-(VJ[n]||0))*Math.min(1,dt*r);
   const sw=Math.abs(VJ.sd),left=VJ.sd>=0,g=k('g',jet&&air?0:1,jet?24:9),up=k('u',clamp((P.vy-3)/7,0,1),12),bk=k('b',jet&&vf<-4?1:0,16),fall=clamp(-P.vy/16,0,1),sit=k('sit',clamp((-P.vy-1)/9,0,1)*(JET.fq?1:.5),9),
-    c0=(1-g)*(1-sw),wT=c0*bk,wF=c0*(1-bk)*(1-up),wU=c0*(1-bk)*up,wL=(1-g)*sw,w=A*A*(3-2*A),fl=Math.sin(t*19)*(1-g),s1=Math.sin(t*3.3),s2=Math.sin(t*4.6+1);
+    c0=(1-g)*(1-sw),wT=c0*bk,wF=c0*(1-bk)*(1-up),wU=c0*(1-bk)*up,wL=(1-g)*sw,w=A*A*(3-2*A),w_=w,fl=Math.sin(t*19)*(1-g),s1=Math.sin(t*3.3),s2=Math.sin(t*4.6+1);
   for(let i=0;i<8;i++){const m=i^2;/* mesmo osso do outro lado, para espelhar */const sg=(i&2)?-1:1,L=left?JPO.L[i]:JPO.L[m];for(let c=0;c<3;c++)D[i*3+c]=JPO.F[i][c]*wF+JPO.U[i][c]*wU+JPO.T[i][c]*wT+L[c]*(c===0&&!left?-1:1)*wL+(JPO.G[i][c]*(1-sit)+JPO.S[i][c]*sit)*g;
     if(i<4){D[i*3+2]+=((i&1)?.06:.03)*fl*sg*(1-sw*.5)+.05*s1*sg*(i&1?1.3:.7);}
     else{D[i*3]+=.03*s2*sg;D[i*3+1]+=.08*fall*g+.04*s1}}
   // molas: cada perna e braço chega na pose com peso e passa um pouco do ponto, em vez de parar seco
   for(let h=Math.min(dt,.05);h>1e-5;h-=.012){const q=Math.min(h,.012);for(let i=0;i<24;i++){const kk=i<12?(g>.5?150:230):130,cc=i<12?(g>.5?18:21):15;V[i]+=((D[i]-X[i])*kk-V[i]*cc)*q;X[i]+=V[i]*q}}
   // chicote: para onde o jato empurra; de lado e para trás é um pouco menor. Subindo é um pouco mais lento
-  {const W=JW,o=W.o;if(T<.05&&hs>1.5){W.ux=vs/hs;W.uz=vf/hs}else if(T<.05){W.ux=0;W.uz=1}if(T<.05)W.K=JET.up>0?JWU:JWK;const am=W.uz>=0?1-.4*Math.abs(W.ux):.62-.02*Math.abs(W.ux),q=Math.min(1,dt*48),hit=air?1:0;
-    for(let i=0;i<2;i++){jetWk(W.K,T-i*.022,o);const e=o[0]>0&&T>.36?i?1.25:.5:i?1:.9;W.w[i]+=(o[0]*am*e*hit-W.w[i])*q;W.k[i]+=(o[1]*(T>.36?i?1.3:.6:i?1.12:.92)*hit-W.k[i])*q}jetWk(W.K,T,o);W.h+=(o[2]*am*hit-W.h)*q;W.ax.set(-W.uz,0,W.ux)}
+  {const W=JW,o=W.o,q=Math.min(1,dt*48),hit=air?1:0;if(T<.05){if(W.side||W.back){W.K=JWS;W.ux=vs/hs;W.uz=vf/hs}else{W.K=W.P;W.ux=0;W.uz=1}}const F_=W.K!==JWS,am=F_?W.s*(1-.45*W.am):W.uz>=0?1-.4*Math.abs(W.ux):.6;
+    for(let i=0;i<2;i++){jetWk(W.K,T-i*(F_?.012:.022),o);const e=F_?1:o[0]>0&&T>.36?i?1.25:.5:i?1:.9,e2=F_?T>.38?i?1.5:.5:T>.14?i?2.3:.5:i?1.1:.9:T>.36?i?1.3:.6:i?1.12:.92;W.w[i]+=(o[0]*am*e*hit-W.w[i])*q;W.k[i]+=(o[1]*e2*(F_?am:1)*hit-W.k[i])*q}jetWk(W.K,T,o);W.h+=(o[2]*am*hit-W.h)*q;W.ax.set(-W.uz,0,W.ux)}
   // tronco: arqueia no voo, e no voo de lado o peito e a cabeça continuam virados para a frente
-  const lp=EMB.lp||0,lr=EMB.lr||0,jy=EMB.jy||0,ky=free?.5:.95;rotM(b.Spine,BX,(-.1*wF-.04*wU+.1*wL+.08*g)*w);rotM(b.Spine1,BX,(-.08*wF+.08*wL+.04*g*s1)*w);
-  if(Math.abs(jy)>.004){rotM(b.Spine,BY,-jy*ky*.34*w);rotM(b.Spine1,BY,-jy*ky*.33*w);rotM(b.Spine2,BY,-jy*ky*.33*w);if(free)rotM(b.Head,BY,-jy*.4*w)}
-  rotM(b.Spine1,BY,-.14*g*w*(free?1:0));rotM(b.Spine1,BZ,(-lr*.35+.03*s1)*w);rotM(b.Head,BX,-lp*.65*w);rotM(b.Head,BZ,-lr*.4*w);EMB.holder.updateMatrixWorld(true);
+  const lp=EMB.lp||0,lr=EMB.lr||0,jy=EMB.jy||0,fw=JW.fw,ky=(free?.5:.95)*(1-fw*(1-JW.am));rotM(b.Spine,BX,(-.1*wF-.04*wU+.1*wL+.08*g)*w);rotM(b.Spine1,BX,(-.08*wF+.08*wL+.04*g*s1)*w);
+  if(Math.abs(jy)>.004){rotM(b.Spine,BY,-jy*ky*.34*w);rotM(b.Spine1,BY,-jy*ky*.33*w);rotM(b.Spine2,BY,-jy*ky*.33*w);if(free||fw>.01)rotM(b.Head,BY,-jy*.4*w)}
+  rotM(b.Spine1,BY,-.14*g*w*(free?1:0));rotM(b.Spine1,BZ,(-lr*.35+.03*s1)*w);rotM(b.Spine2,BX,-lp*.07*fw*w);rotM(b.Neck,BX,-lp*.4*fw*w);rotM(b.Head,BX,-lp*(.65-.21*fw)*w);rotM(b.Head,BZ,-lr*.4*w);EMB.holder.updateMatrixWorld(true);
   /* o quadril gira e a barriga dobra; o peito, a cabeça e a arma ficam firmes no lugar */{const h=JW.h*w;if(Math.abs(h)>.004&&b.Hips&&b.Spine2){const c0=b.Spine2.getWorldPosition(JW.a);rotM(b.Hips,JW.ax,h);rotM(b.Spine,JW.ax,-h*.3);rotM(b.Spine1,JW.ax,-h*.45);rotM(b.Spine2,JW.ax,-h*.25);const c1=b.Spine2.getWorldPosition(JW.b);c0.sub(c1);if(!EMB.hipMod)EMB.hipMod=b.Hips.position.clone();const p=b.Hips.getWorldPosition(JW.b).add(c0);b.Hips.position.copy(b.Hips.parent.worldToLocal(p));EMB.holder.updateMatrixWorld(true)}}
-  for(let i=0;i<(free?8:4);i++)if(b[JPB[i][0]]&&b[JPB[i][1]]){_jd[0]=X[i*3];_jd[1]=X[i*3+1];_jd[2]=X[i*3+2];if(i<4)jetWv(i>>1,i&1);aimBone(b[JPB[i][0]],b[JPB[i][1]],_jd,w)}
-  for(const n of ['Left','Right'])if(b[n+'Foot']&&b[n+'ToeBase']){const i=n==='Left'?0:1;_jd[0]=0;_jd[1]=-.82+.3*g;_jd[2]=.5-.34*wF-.1*wU+.25*g;jetWv(i,1);/* joelho na frente: ponta do pé para cima; pernas atrás: pé esticado */aimBone(b[n+'Foot'],b[n+'ToeBase'],_jd,w*(.85-.35*g*(1-Math.min(1,Math.abs(JW.w[i])*2))))}
+  for(let i=0;i<(free?8:JW.jh>.01?6:4);i++)if(b[JPB[i][0]]&&b[JPB[i][1]]){const w=free||i<4?w_:w_*JW.jh;_jd[0]=X[i*3];_jd[1]=X[i*3+1];_jd[2]=X[i*3+2];if(i<4){_jd[0]-=(i>>1?-1:1)*(i&1?.05:.13)*JW.fw*Math.min(1,lp*1.3);jetWv(i>>1,i&1)}aimBone(b[JPB[i][0]],b[JPB[i][1]],_jd,w)}
+  for(const n of ['Left','Right'])if(b[n+'Foot']&&b[n+'ToeBase']){const i=n==='Left'?0:1;_jd[0]=0;_jd[1]=-.82+.3*g;_jd[2]=.5-.34*wF-.1*wU+.25*g;jetWv(i,1);if(JW.fw>.01){const c=JW.d.set(_jd[0],_jd[1],_jd[2]).applyAxisAngle(JW.kx,.62*JW.fw*Math.min(1,lp));_jd[0]=c.x;_jd[1]=c.y;_jd[2]=c.z}/* joelho na frente: ponta do pé para cima; pernas atrás: pé esticado */aimBone(b[n+'Foot'],b[n+'ToeBase'],_jd,w*(.85-.35*g*(1-Math.min(1,Math.abs(JW.w[i])*2))))}
   EMB.holder.updateMatrixWorld(true)}
 const _jd=[0,0,0];
 // gira a direção de um osso da perna com o chicote (i: 0 esquerda, 1 direita; c: 1 = da canela para baixo, soma a dobra do joelho)
@@ -4307,7 +4320,7 @@ function updJet(dt){{const si=(PROF.jp|0);if(JET.pack&&JET.st!==si){scene.remove
     const pa=R.m.geometry.attributes.position.array,ca=R.m.geometry.attributes.color.array;camera.getWorldPosition(_rc);
     for(let k=0;k<R.N;k++){const q=R.pts[Math.min(k,Math.max(0,R.pts.length-1))];if(!q){pa.fill(0);ca.fill(0);break}
       const q2=R.pts[Math.min(k+1,R.pts.length-1)],q0=R.pts[Math.min(Math.max(k-1,0),R.pts.length-1)];_rd.subVectors(q0.p,q2.p);if(_rd.lengthSq()<1e-6)_rd.set(0,1,0);_rs.subVectors(_rc,q.p).cross(_rd).normalize();
-      const a0=k<R.pts.length?Math.max(0,1-q.t/TL):0,a=dropOn?Math.pow(a0,.8)*(jpStyle().stars?.8:.7):a0,w=(dropOn?.15+.08*(DROP.near||0):.07)*(dropOn?.25+a*.75:.4+a*.6);
+      const a0=k<R.pts.length?Math.max(0,1-q.t/TL):0,a=dropOn?Math.pow(a0,.8)*(jpStyle().stars?.8:.7):a0,w=(dropOn?.15+.08*(DROP.near||0):.034)*(dropOn?.25+a*.75:.4+a*.6);
       for(let sd=0;sd<2;sd++){const o=(k*2+sd)*3,sg=sd?-1:1;pa[o]=q.p.x+_rs.x*w*sg;pa[o+1]=q.p.y+_rs.y*w*sg;pa[o+2]=q.p.z+_rs.z*w*sg;const F=jpStyle().f,c=(k*2+sd)*4;ca[c]=F[0];ca[c+1]=F[1];ca[c+2]=F[2];ca[c+3]=a}}
     R.m.material.blending=jpStyle().stars?THREE.AdditiveBlending:THREE.NormalBlending;R.m.geometry.attributes.position.needsUpdate=true;R.m.geometry.attributes.color.needsUpdate=true})}
 

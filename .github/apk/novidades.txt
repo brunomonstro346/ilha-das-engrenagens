@@ -1,6 +1,6 @@
-# 238
-- Movimento novo do corpo no jetpack: o quadril e as pernas vão para a frente, voltam rápido para trás e balançam até parar, nos quatro personagens
-- A arma das costas desvia das pernas durante o voo
+# 239
+- Movimento do corpo no jetpack refeito igual à referência: o corpo todo deita para a frente, com as pernas juntas atrás e os braços ao lado, e volta rápido a ficar em pé
+- Rastro do jetpack mais fino, para dar para ver o corpo
 
 # 237
 - No online, os outros jogadores veem quando você se abaixa, e os tiros passam por cima
