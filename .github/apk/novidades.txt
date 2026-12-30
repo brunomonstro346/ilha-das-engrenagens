@@ -1,3 +1,10 @@
+# 243
+- Escalada e pulo na parede com as animações novas, nos quatro personagens
+- Os outros jogadores agora veem a escalada e o pulo na parede no online
+- Atirar sem mirar andando: tronco reto, joelhos dobrados e a arma firme apontada para a mira
+- Modo DASH: lados e subir funcionam como antes, com som e rastro, sem nada saindo do jetpack
+- Ping mede a ida e volta até São Paulo; na partida com ligação direta mostra o tempo entre os celulares
+
 # 242
 - Nova opção em Jogabilidade: ligar ou desligar o salto nas paredes
 - Opção de usar ou não o jetpack: desligado, a mochila continua nas costas, o jato não sai e só o DASH funciona
