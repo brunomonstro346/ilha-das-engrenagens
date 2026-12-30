@@ -1,3 +1,8 @@
+# 245
+- Atirando e andando para os lados, o corpo de cima acompanha: quadril e tronco viram juntos
+- A arma acompanha o corpo quando ele vira ou troca de lado, também com a mira aberta
+- Andar de lado atirando ou mirando ficou mais lento
+
 # 244
 - O pulo na parede voltou a ser o de antes da versão 243
 
