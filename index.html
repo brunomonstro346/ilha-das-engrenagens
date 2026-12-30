@@ -546,7 +546,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 237</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 238</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -2594,9 +2594,9 @@ function sling(g,slot,oo,oq){const b=EMB.B,F=torsoFrame(b),B=gunBox(g),sd=1,two=
   _sL.makeBasis(X,Y,Z).setPosition(c);F.multiply(_sL);oo.setFromMatrixPosition(F);oq.setFromRotationMatrix(F);
   // a perna chegou perto do cano (corrida): a arma gira presa na coronha, para o lado de fora, e volta devagar
   const u=SLG,my=(B.min.y+B.max.y)*.5,A=_sA.set(0,my,B.min.z).applyMatrix4(F),D=_sD.set(0,0,1).applyQuaternion(oq),e=_sE.set(-Math.cos(P.face)*sd,0,Math.sin(P.face)*sd);e.addScaledVector(D,-e.dot(D)).normalize();let tg=0;const Rr=CHAR==='tork'?.22:.18;
-  for(const sn2 of ['Left','Right']){b[sn2+'Leg'].getWorldPosition(_sP);b[sn2+'Foot'].getWorldPosition(_sQ);(b[sn2+'ToeBase']||b[sn2+'Foot']).getWorldPosition(_sT);for(let i=0;i<7;i++){const q=i<4?_sS.copy(_sP).lerp(_sQ,i/3):_sS.copy(_sQ).lerp(_sT,(i-3)/2.4);q.sub(A);const t=clamp(q.dot(D),.15,len);q.addScaledVector(D,-t);const de=q.dot(e),k=de*de-q.lengthSq()+Rr*Rr;if(k>0){const m=de+Math.sqrt(k);if(m>0)tg=Math.max(tg,m/t)}}}
+  const jt=(EMB.jA||0)>.3&&!P.ground;for(const sn2 of ['Left','Right']){b[sn2+'Leg'].getWorldPosition(_sP);b[sn2+'Foot'].getWorldPosition(_sQ);(b[sn2+'ToeBase']||b[sn2+'Foot']).getWorldPosition(_sT);for(let i=0;i<(jt?10:7);i++){const q=i<4?_sS.copy(_sP).lerp(_sQ,i/3):i<7?_sS.copy(_sQ).lerp(_sT,(i-3)/2.4):b[sn2+'UpLeg'].getWorldPosition(_sS).lerp(_sP,(i-6)/3.6);q.sub(A);const t=clamp(q.dot(D),.15,len);q.addScaledVector(D,-t);const de=q.dot(e),k=de*de-q.lengthSq()+Rr*Rr;if(k>0){const m=de+Math.sqrt(k);if(m>0)tg=Math.max(tg,m/t)}}}
   // as duas armas giram juntas (o maior desvio vale para as duas)
-  if(u.t!==now){u.dt=clamp((now-u.t)*.001,0,.05);u.t=now;u.tg=u.n;u.n=0}else u.dt=0;tg=P.ground?Math.min(tg,.6):0;u.n=Math.max(u.n,tg);tg=Math.max(tg,u.tg);const dt=u.dt;u.av=(u.av||0)+(tg-(u.av||0))*(tg>(u.av||0)?Math.min(1,dt*30):Math.min(1,dt*(P.ground?3.2:12)));
+  if(u.t!==now){u.dt=clamp((now-u.t)*.001,0,.05);u.t=now;u.tg=u.n;u.n=0}else u.dt=0;tg=P.ground?Math.min(tg,.6):jt?Math.min(tg,.5):0;u.n=Math.max(u.n,tg);tg=Math.max(tg,u.tg);const dt=u.dt;u.av=(u.av||0)+(tg-(u.av||0))*(tg>(u.av||0)?Math.min(1,dt*30):Math.min(1,dt*(P.ground?3.2:jt?6:12)));
   if(u.av>.003){_sq.setFromAxisAngle(_sT.crossVectors(D,e).normalize(),u.av);oo.sub(A).applyQuaternion(_sq).add(A);oq.premultiply(_sq)}}
 // durante o emote as armas ficam presas nas costas, seguindo o tronco
 function emotePin(){const b=EMB.B;if(!b||!b.Hips)return;EMB.holder.updateMatrixWorld(true);EMOTE.L=1;const m=new THREE.Matrix4(),q=new THREE.Quaternion(),o=new V3(),one=new V3(1,1,1);
@@ -4162,10 +4162,17 @@ const JPO={
   G:[[.15,-.97,.17],[.09,-.92,-.38],[-.36,-.66,.66],[-.12,-.97,-.24],[.56,-.8,-.08],[.44,-.72,.52],[-.86,-.48,.06],[-.84,-.18,.5]],
   S:[[.2,-.74,.64],[.12,-.97,-.22],[-.3,-.44,.85],[-.16,-.97,-.16],[.78,-.6,.06],[.74,-.2,.62],[-.96,-.22,.08],[-.93,.1,.34]],  // caindo: joelhos na frente (sentado no ar) e braços abertos
   C:[[.3,-.5,.81],[.1,-.76,-.64],[-.26,-.6,.76],[-.12,-.72,-.68]]};  // pouso: agacha e levanta  // acabou o jato: braço direito abre e o joelho direito sobe
+// chicote da barriga para baixo (vídeo de referência): no arranque o quadril e os joelhos vão para a frente, voltam rápido para trás com os pés no alto e balançam até parar
+// [tempo, giro das pernas (+ na direção do voo, - para trás), joelho dobrado, giro do quadril]
+const JWK=[[0,0,0,0],[.055,1.2,1.35,.5],[.125,.15,.4,.08],[.2,-.74,.25,-.4],[.275,-.76,.42,-.42],[.355,-.25,.5,-.14],[.45,.42,.55,.18],[.6,-.2,.2,-.1],[.77,.16,.18,.07],[.95,-.05,0,-.02],[1.12,0,0,0]];
+const JWU=[[0,0,0,0],[.06,1.2,1.35,.5],[.15,.15,.4,.08],[.24,-.74,.25,-.4],[.335,-.76,.42,-.42],[.435,-.25,.5,-.14],[.555,.8,.85,.3],[.74,-.32,.25,-.15],[.94,.32,.3,.12],[1.14,-.12,.08,-.05],[1.35,0,0,0]];/* subindo: mais tempo no ar, balança mais */
+function jetWk(K,t,o){const n=K.length;if(!(t>0)||t>=K[n-1][0]){o[0]=o[1]=o[2]=0;return o}let i=0;while(t>K[i+1][0])i++;const a=K[i],b=K[i+1],p=K[Math.max(0,i-1)],q=K[Math.min(n-1,i+2)],h=b[0]-a[0],u=(t-a[0])/h,u2=u*u,u3=u2*u;
+  for(let c=1;c<4;c++){const m0=i?(b[c]-p[c])/(b[0]-p[0])*h:0,m1=i<n-2?(q[c]-a[c])/(q[0]-a[0])*h:0;o[c-1]=(2*u3-3*u2+1)*a[c]+(u3-2*u2+u)*m0+(3*u2-2*u3)*b[c]+(u3-u2)*m1}return o}
+const JW={K:JWK,o:[0,0,0],w:[0,0],k:[0,0],h:0,ux:0,uz:1,ax:new V3(),kx:new V3(-1,0,0),d:new V3(),a:new V3(),b:new V3()};
 const VJ={ok:true,on:false,sd:0,lT:9,p:new Float32Array(24),v:new Float32Array(24),d:new Float32Array(24)};
 function jetAnim(dt,cw){const b=EMB.B,A=EMB.jA||0;if(A<.02||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead||cw>.5||!b.LeftUpLeg){VJ.on=false;VJ.sd=0;return}
   const T=EMB.jT||0,t=now*.001,free=EMB.free,air=!P.ground,jet=JET.burst>0||JET.up>0,vf=P.vx*Math.sin(P.face)+P.vz*Math.cos(P.face),vs=P.vx*Math.cos(P.face)-P.vz*Math.sin(P.face),hs=Math.hypot(vf,vs),X=VJ.p,V=VJ.v,D=VJ.d;
-  if(!VJ.on){VJ.on=true;for(let i=0;i<24;i++){X[i]=JPO.K[i/3|0][i%3];V[i]=0}}
+  if(!VJ.on){VJ.on=true;JW.w[0]=JW.w[1]=JW.k[0]=JW.k[1]=JW.h=0;for(let i=0;i<24;i++){X[i]=JPO.K[i/3|0][i%3];V[i]=0}}
   // o lado é decidido no arranque (para onde o jato empurra) e se desfaz quando o jato acaba
   if(T<.07)VJ.s0=hs>3?clamp((Math.abs(vs)/hs-.45)/.4,0,1)*Math.sign(vs):0;VJ.lT=T;VJ.sd+=((jet&&air?VJ.s0||0:0)-VJ.sd)*Math.min(1,dt*(jet?20:5));
   const k=(n,v,r)=>VJ[n]=(VJ[n]||0)+(v-(VJ[n]||0))*Math.min(1,dt*r);
@@ -4176,14 +4183,20 @@ function jetAnim(dt,cw){const b=EMB.B,A=EMB.jA||0;if(A<.02||DROP.mode||P.climb||
     else{D[i*3]+=.03*s2*sg;D[i*3+1]+=.08*fall*g+.04*s1}}
   // molas: cada perna e braço chega na pose com peso e passa um pouco do ponto, em vez de parar seco
   for(let h=Math.min(dt,.05);h>1e-5;h-=.012){const q=Math.min(h,.012);for(let i=0;i<24;i++){const kk=i<12?(g>.5?150:230):130,cc=i<12?(g>.5?18:21):15;V[i]+=((D[i]-X[i])*kk-V[i]*cc)*q;X[i]+=V[i]*q}}
+  // chicote: para onde o jato empurra; de lado e para trás é um pouco menor. Subindo é um pouco mais lento
+  {const W=JW,o=W.o;if(T<.05&&hs>1.5){W.ux=vs/hs;W.uz=vf/hs}else if(T<.05){W.ux=0;W.uz=1}if(T<.05)W.K=JET.up>0?JWU:JWK;const am=W.uz>=0?1-.4*Math.abs(W.ux):.62-.02*Math.abs(W.ux),q=Math.min(1,dt*48),hit=air?1:0;
+    for(let i=0;i<2;i++){jetWk(W.K,T-i*.022,o);const e=o[0]>0&&T>.36?i?1.25:.5:i?1:.9;W.w[i]+=(o[0]*am*e*hit-W.w[i])*q;W.k[i]+=(o[1]*(T>.36?i?1.3:.6:i?1.12:.92)*hit-W.k[i])*q}jetWk(W.K,T,o);W.h+=(o[2]*am*hit-W.h)*q;W.ax.set(-W.uz,0,W.ux)}
   // tronco: arqueia no voo, e no voo de lado o peito e a cabeça continuam virados para a frente
   const lp=EMB.lp||0,lr=EMB.lr||0,jy=EMB.jy||0,ky=free?.5:.95;rotM(b.Spine,BX,(-.1*wF-.04*wU+.1*wL+.08*g)*w);rotM(b.Spine1,BX,(-.08*wF+.08*wL+.04*g*s1)*w);
   if(Math.abs(jy)>.004){rotM(b.Spine,BY,-jy*ky*.34*w);rotM(b.Spine1,BY,-jy*ky*.33*w);rotM(b.Spine2,BY,-jy*ky*.33*w);if(free)rotM(b.Head,BY,-jy*.4*w)}
   rotM(b.Spine1,BY,-.14*g*w*(free?1:0));rotM(b.Spine1,BZ,(-lr*.35+.03*s1)*w);rotM(b.Head,BX,-lp*.65*w);rotM(b.Head,BZ,-lr*.4*w);EMB.holder.updateMatrixWorld(true);
-  for(let i=0;i<(free?8:4);i++)if(b[JPB[i][0]]&&b[JPB[i][1]]){_jd[0]=X[i*3];_jd[1]=X[i*3+1];_jd[2]=X[i*3+2];aimBone(b[JPB[i][0]],b[JPB[i][1]],_jd,w)}
-  for(const n of ['Left','Right'])if(b[n+'Foot']&&b[n+'ToeBase'])aimBone(b[n+'Foot'],b[n+'ToeBase'],[0,-.82+.3*g,.5-.34*wF-.1*wU+.25*g],w*(.85-.35*g));
+  /* o quadril gira e a barriga dobra; o peito, a cabeça e a arma ficam firmes no lugar */{const h=JW.h*w;if(Math.abs(h)>.004&&b.Hips&&b.Spine2){const c0=b.Spine2.getWorldPosition(JW.a);rotM(b.Hips,JW.ax,h);rotM(b.Spine,JW.ax,-h*.3);rotM(b.Spine1,JW.ax,-h*.45);rotM(b.Spine2,JW.ax,-h*.25);const c1=b.Spine2.getWorldPosition(JW.b);c0.sub(c1);if(!EMB.hipMod)EMB.hipMod=b.Hips.position.clone();const p=b.Hips.getWorldPosition(JW.b).add(c0);b.Hips.position.copy(b.Hips.parent.worldToLocal(p));EMB.holder.updateMatrixWorld(true)}}
+  for(let i=0;i<(free?8:4);i++)if(b[JPB[i][0]]&&b[JPB[i][1]]){_jd[0]=X[i*3];_jd[1]=X[i*3+1];_jd[2]=X[i*3+2];if(i<4)jetWv(i>>1,i&1);aimBone(b[JPB[i][0]],b[JPB[i][1]],_jd,w)}
+  for(const n of ['Left','Right'])if(b[n+'Foot']&&b[n+'ToeBase']){const i=n==='Left'?0:1;_jd[0]=0;_jd[1]=-.82+.3*g;_jd[2]=.5-.34*wF-.1*wU+.25*g;jetWv(i,1);/* joelho na frente: ponta do pé para cima; pernas atrás: pé esticado */aimBone(b[n+'Foot'],b[n+'ToeBase'],_jd,w*(.85-.35*g*(1-Math.min(1,Math.abs(JW.w[i])*2))))}
   EMB.holder.updateMatrixWorld(true)}
 const _jd=[0,0,0];
+// gira a direção de um osso da perna com o chicote (i: 0 esquerda, 1 direita; c: 1 = da canela para baixo, soma a dobra do joelho)
+function jetWv(i,c){const W=JW;if(Math.abs(W.w[i])<.002&&W.k[i]<.002)return;W.d.set(_jd[0],_jd[1],_jd[2]).applyAxisAngle(W.ax,W.w[i]);if(c)W.d.applyAxisAngle(W.kx,-W.k[i]);_jd[0]=W.d.x;_jd[1]=W.d.y;_jd[2]=W.d.z}
 // pouso depois do jetpack: os joelhos dobram, o corpo desce e já levanta (os pés ficam onde estavam)
 function jetLand(dt,cw){const b=EMB.B,air=!P.ground;if(air){if((EMB.jA||0)>.5&&(EMB.jT||0)>.3){EMB.lnA=1;EMB.lnV=clamp(-P.vy/20,0,1)}EMB.lnT=9;return}
   if(EMB.lnA){EMB.lnA=0;EMB.lnT=EMB.lnV>.3?0:9}const T=EMB.lnT=(EMB.lnT??9)+dt;if(T>.5||cw>.5||P.crouch||P.down||P.dead||P.slide>0||P.climb||P.hop||P.car||P.swim||DROP.mode||!b.LeftUpLeg)return;
