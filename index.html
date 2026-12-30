@@ -546,7 +546,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 243</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 244</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -4699,10 +4699,10 @@ function startKick(w,fx,fz,sp,mv){WAL.k++;P.jP=null;const vn=P.vx*w.nx+P.vz*w.nz
 function wkStep(dt){const K=P.wk;K.t+=dt;const k=Math.min(1,K.t/K.ct),e=k*(2-k),s=K.fr?0:K.vt*.8*K.t,x=K.wx+K.nx*K.D+K.tx*s,z=K.wz+K.nz*K.D+K.tz*s,X=K.x0+(x-K.x0)*e,Z=K.z0+(z-K.z0)*e;if(!blocked(X,Z,P.y,1.6)){P.x=X;P.z=Z}P.y=Math.max(K.y0-(K.fr?.1:.04)*Math.sin(k*PI/2),groundAt(P.x,P.z,K.y0-.3)+.01);
   if(k<1)return;P.wk=null;const t=K.fr?K.vt*.6:clamp(K.vt,6.4,9),n=K.fr?5.6:4.7;P.vx=K.nx*n+K.tx*t;P.vz=K.nz*n+K.tz*t;P.vy=K.fr?6.5:6.2;mvJa();P.ground=false;P.wkT=K.fr?.55:.45;const l=Math.hypot(P.vx,P.vz);WKJ.dx=P.vx/l;WKJ.dz=P.vz/l;
   wkPuff(WKJ,K);play('jump',.7,1.12);sfx(520,.1,.12)}
-// ---------- animações do dono para a parede (parede.json): esc = subir alternando as mãos (2 braçadas que se repetem), sal = pulo na parede ----------
-const WCL={E:null,S:null,TS:.34};fetch('parede.json?v=1').then(r=>r.json()).then(d=>{for(const k of ['esc','sal']){const D=d[k];D.Q=D.q.map(L=>Float32Array.from(L,v=>v/4096));D.q=null;D.m=D.b.map(n=>D.b.indexOf(/^Left/.test(n)?n.replace('Left','Right'):n.replace('Right','Left')))}WCL.S=d.sal;WCL.E=d.esc}).catch(e=>console.warn('parede',e));
+// ---------- animações do dono para a parede (parede.json): esc = subir alternando as mãos (2 braçadas que se repetem) ----------
+const WCL={E:null,TS:.34};fetch('parede.json?v=2').then(r=>r.json()).then(d=>{{const D=d.esc;D.Q=D.q.map(L=>Float32Array.from(L,v=>v/4096));D.q=null;D.m=D.b.map(n=>D.b.indexOf(/^Left/.test(n)?n.replace('Left','Right'):n.replace('Right','Left')))}WCL.E=d.esc}).catch(e=>console.warn('parede',e));
 const _pqA=new THREE.Quaternion(),_pqB=new THREE.Quaternion(),_pqC=new THREE.Quaternion(),_pvA=new V3(),_pvB=new V3();
-// rotação do osso n no instante t; mir = lado trocado (parede do outro lado)
+// rotação do osso n no instante t
 function wclQ(D,t,n,mir,o){const f=clamp((t-D.a)*D.f,0,D.n-1.001),i=f|0,m=(mir?D.m[n]:n)*4;o.fromArray(D.Q[i],m).slerp(_pqC.fromArray(D.Q[i+1],m),f-i).normalize();if(mir)o.set(o.x,-o.y,-o.z,o.w);return o}
 const wclV=(L,D,t,k)=>{const f=clamp((t-D.a)*D.f,0,D.n-1.001),i=f|0;return L[i][k]+(L[i+1][k]-L[i][k])*(f-i)};
 // p = quantas braçadas já deu. A animação original para entre uma e outra; aqui a pausa vira só a emenda [t0, t1, mistura] entre o fim de uma e o começo da outra
@@ -4723,18 +4723,12 @@ function wclimb(dt){const c=P.climb,R=winRig(),D=WCL.E,h=EMB.holder,b=EMB.B,s=R.
 // a ponta do pé não entra na parede enquanto uma pose vira a outra
 function wclPe(c,O){const b=EMB.B;EMB.holder.updateMatrixWorld(true);for(const n of ['Left','Right']){const T=b[n+'ToeBase'],F=b[n+'Foot'],K=b[n+'Leg'],U=b[n+'UpLeg'];if(!T||!F||!K||!U)continue;T.getWorldPosition(_pvA);const x=(_pvA.x-c.ox)*c.ix+(_pvA.z-c.oz)*c.iz+O+.055;if(x<.004||c.top!=null&&_pvA.y>c.top-.02)continue;
   const t=F.getWorldPosition(new V3());t.x-=c.ix*x;t.z-=c.iz*x;U.getWorldPosition(_pvA);const po=K.getWorldPosition(new V3()).multiplyScalar(2).sub(_pvA).sub(t);po.x-=c.ix*x;po.z-=c.iz*x;F.getWorldQuaternion(_pqA);ik2(U,K,F,t,po,1);setWQ(F,_pqA,1)}}
-// pulo na parede: o final da animação (pé na parede, empurra, recolhe as pernas e abre os braços). Com arma na mão os braços continuam nela
-function wkClip(K,w,free,c){const R=winRig(),D=WCL.S,b=EMB.B,h=EMB.holder;if(!R)return;const mir=!K.fr&&K.ft<0,t=c<0?(K.fr?.4+.12*(1+c/K.ct):.68+.12*(1+c/K.ct)):Math.min(1.12+Math.max(0,c-.45)*.1,K.fr?.52+c*1.5:.8+c*.95);
-  let yw=0;if(!K.fr){const T=Math.atan2(K.tx||K.dx,K.tz||K.dz),ps=(wclV(D.y1||(D.y1=D.y.map(v=>[v])),D,t,0)+1.571)*(mir?-1:1);yw=clamp(wrapA(T+ps-P.face),-1.35,1.35)*w}
-  h.updateMatrixWorld(true);_ax.set(0,1,0);const hq=new THREE.Quaternion().setFromAxisAngle(_ax,yw).multiply(new THREE.Quaternion().setFromAxisAngle(_ax,P.face)),sp0=b.Spine?b.Spine.getWorldQuaternion(new THREE.Quaternion()):null;
-  for(let n=0;n<R.L.length;n++){const e=R.L[n],nm=D.b[n];if(!e||!free&&/Arm|Hand|Shoulder|Spine1|Spine2|Neck|Head/.test(nm))continue;const o=e.b,k=nm==='Head'||nm==='Neck'?.45*w:w;if(!EMB.saved.has(o))EMB.saved.set(o,o.quaternion.clone());wclQ(D,t,n,mir,_pqA).multiply(e.q).premultiply(hq);if(!free&&nm==='Spine')_pqA.slerp(sp0,.7);o.parent.getWorldQuaternion(_pqB);_pqA.premultiply(_pqB.invert());o.quaternion.slerp(_pqA,k);o.updateMatrix();o.matrixWorld.multiplyMatrices(o.parent.matrixWorld,o.matrix)}
-  h.updateMatrixWorld(true)}
 const _wd=new V3(),_wt=new V3();
 function wkPose(dt,cw,K=WKJ){const b=EMB.B;if(!K.on)return;K.t+=dt;if(!RMT.b&&(P.climb||P.hop||P.car||P.swim||P.dead||DROP.mode||P.down)||!b.LeftUpLeg){K.on=false;K.w=0;return}if(!K.end&&(P.ground||!RMT.b&&(JET.burst>0||JET.up>0)||K.t>1.6)&&K.t>K.ct+.05)K.end=1;
   K.w=clamp(K.w+(K.end?-dt/.13:dt/.05),0,1);if(K.end&&K.w<=0){K.on=false;return}const w=K.w*K.w*(3-2*K.w)*(1-cw),h=EMB.holder,A=K.ft>0?'Left':'Right',O=K.ft>0?'Right':'Left',sg=K.ft,free=EMB.free,c=K.t-K.ct,sc=(winRig()?winRig().hy:.96)/.96;h.updateMatrixWorld(true);
   // pé na parede: encosta, dobra o joelho e empurra
   const con=1-smooth(.02,K.fr?.12:.1,c),lx=Math.cos(P.face),lz=-Math.sin(P.face),aw=(n,m,x,y,z,k)=>aimBoneW(b[n],b[m],_wd.set(x,y,z),k);
-  if(WCL.S)wkClip(K,w,free,c);else if(K.fr){const r=smooth(.08,.34,c),L=(a,q)=>[(a[0]+(q[0]-a[0])*r),a[1]+(q[1]-a[1])*r,a[2]+(q[2]-a[2])*r];
+  if(K.fr){const r=smooth(.08,.34,c),L=(a,q)=>[(a[0]+(q[0]-a[0])*r),a[1]+(q[1]-a[1])*r,a[2]+(q[2]-a[2])*r];
     rotM(b.Spine,BX,(.12+.14*smooth(0,.15,c))*w);rotM(b.Spine1,BX,.1*w);rotM(b.Head,BX,-.16*w);
     const t1=L([sg*.14,-.6,.85],[sg*.26,-.16,1]),t2=L([sg*.06,-.75,.75],[sg*.02,-1,-.18]);aimBone(b[A+'UpLeg'],b[A+'Leg'],t1,w);aimBone(b[A+'Leg'],b[A+'Foot'],t2,w);aimBone(b[A+'Foot'],b[A+'ToeBase'],[0,.5-.9*r,1],w);
     const o1=L([-sg*.1,-1,.02],[-sg*.14,-1,-.12]),o2=L([-sg*.04,-1,-.35],[-sg*.05,-.8,-.7]);aimBone(b[O+'UpLeg'],b[O+'Leg'],o1,w);aimBone(b[O+'Leg'],b[O+'Foot'],o2,w);aimBone(b[O+'Foot'],b[O+'ToeBase'],[0,-.75,.55],w);

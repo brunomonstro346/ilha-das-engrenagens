@@ -1,3 +1,6 @@
+# 244
+- O pulo na parede voltou a ser o de antes da versão 243
+
 # 243
 - Escalada e pulo na parede com as animações novas, nos quatro personagens
 - Os outros jogadores agora veem a escalada e o pulo na parede no online
