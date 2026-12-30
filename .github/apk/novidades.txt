@@ -1,3 +1,9 @@
+# 247
+- Tiroteio com muita gente junta mais leve: menos travadas ao atirar com vários inimigos perto
+- Som de tiros e passos com limite quando muitos atiram ao mesmo tempo
+- Gráficos automáticos não trocam mais de nível no meio do tiroteio
+- Link de teste: o teste de desempenho agora mede também tiroteio com 4 e com 9 bots
+
 # 246
 - Modo DASH: efeito de vento dos lados e atrás do personagem ao usar o dash
 - Modo DASH: saiu o rastro laranja dos pés; nada mais sai do jetpack ao subir
