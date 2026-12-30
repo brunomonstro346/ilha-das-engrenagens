@@ -1,3 +1,7 @@
+# 241
+- Escalada nova: toque no pulo em frente a uma parede e o personagem sobe com as mãos se alternando, agarra a beirada e puxa o corpo para cima
+- Pulo na parede: segure o botão de pulo e ele bate o pé na parede (de frente volta para trás, de lado pula para a frente)
+
 # 240
 - O movimento do corpo no jetpack voltou a ser o de antes (igual à versão 237)
 

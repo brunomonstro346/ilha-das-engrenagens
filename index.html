@@ -546,7 +546,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 240</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 241</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3133,7 +3133,7 @@ function updEmber(dt){
   h.updateMatrixWorld(true);
   for(const [bn,q] of EMB.saved)bn.quaternion.copy(q);EMB.saved.clear();if(EMB.gunL){gun.position.copy(EMB.gunL.p);gun.quaternion.copy(EMB.gunL.q)}
   if(POD.me&&DROP.mode){podMe(dt);return}
-  if(P.climb&&P.climb.type==='win'){EMB.climbW=0;EMB.airW=0;EMB.jA=EMB.jB=0;winPose(dt);if(CHAR==='vita')updDrone(dt);return}
+  if(P.climb&&(P.climb.type==='win'||P.climb.type==='wall')){EMB.climbW=0;EMB.airW=0;EMB.jA=EMB.jB=0;if(P.climb.type==='wall')wallPose(dt);else winPose(dt);if(CHAR==='vita')updDrone(dt);return}
   if(P.climb&&P.climb.act){for(const n in A){A[n].weight=0;W[n]=0}if(EMB.JA)EMB.JA.weight=0;EMB.U.weight=0;P.climb.act.weight=1;EMB.climbW=0;EMB.airW=0;EMB.mixer.update(dt);h.updateMatrixWorld(true);return}
   if(EMB.IDL){const lb=LOBBY.on&&!running;const nw=lb&&!!EMB.LBN;EMB.IDL.weight=lb&&!nw?1:0;if(EMB.LBN){if(nw&&!EMB.LBN.weight)EMB.LBN.time=0;EMB.LBN.weight=nw?1:0}if(lb){for(const n in A){A[n].weight=0;W[n]=0}if(EMB.JA)EMB.JA.weight=0;EMB.U.weight=0;if(EMB.RFU)EMB.RFU.weight=0;if(EMB.LF)EMB.LF.weight=0;EMB.mixer.update(dt);h.updateMatrixWorld(true);if(!nw){legNarrow();finUpd(dt)}return}}
   if(EMB.JA){EMB.JA.weight=0;EMB.JA.time=EMB.JAreg?clamp(.8-P.vy*.03,.58,1.08):clamp(1.8-P.vy*.035,1.55,2.08)}
@@ -3205,7 +3205,7 @@ function updEmber(dt){
   winOut(dt);feetGround(dt,cw);
   if(aw>.01&&!DROP.mode&&cw<.5&&EMB.free){const jt=JET.up>0,vy=clamp(P.vy/8,-1,1),o=jt?.5:.34,lift=jt?.05:clamp(-vy*.25,-.15,.2),br=Math.sin(now*.003)*.02;
     for(const [sd,sg] of [['Left',1],['Right',-1]]){aimBone(b[sd+'Arm'],b[sd+'ForeArm'],[o*sg,-.85+lift,jt?-.12:.06+br*sg],aw);aimBone(b[sd+'ForeArm'],b[sd+'Hand'],[(o*.55)*sg,-.55+lift,.45],aw)}h.updateMatrixWorld(true)}
-  jetAnim(dt,cw);jetLand(dt,cw);
+  jetAnim(dt,cw);jetLand(dt,cw);wkPose(dt,cw);
   landPose(dt);downPose(dt);
   EMB.spr=(EMB.spr||0)+(((P.ground&&P.speed>4.6)?1:0)-(EMB.spr||0))*Math.min(1,dt*6);
   if(healT>0&&!DROP.mode&&!P.dead&&EMOTE.w<.5){holdGun(dt,cw);healPose(dt);if(EMB.hT>=.97)emotePin()}else{if(!DROP.mode&&EMOTE.w<.5)holdGun(dt,cw);if(healT<=0)healHideProps()}if(EMOTE.t>0||EMOTE.w>0)emotePin();
@@ -3320,11 +3320,11 @@ function doAct(a){if(a==='rev'){revGo();return}if(P.down&&!['map','ping','mic','
   if(a==='heal'){if(healT>0||S.healMode==='rapido'){hwClose();startHeal()}else hwToggle();return}
   if(a.startsWith('hw_')){hwClose();healWith(a.slice(3));return}
   if(a==='slot0'||a==='slot1'){switchSlot(+a[4]);return}
-  if(P.climb||P.hop)return;
+  if(P.climb||P.hop||P.wk)return;
   if(!running)return;
   if(a==='jump'&&P.crouch){setCrouch(false);return}
   if(a==='jump'){const d=moveDir();const cl=climbCheck(d.x,d.z);
-    if(cl&&(S.climbMode==='trad'||!P.ground||cl.type==='hop')){startClimb(cl,d);return}
+    if(cl&&(S.climbMode==='trad'||!P.ground||cl.type==='hop')){startClimb(cl,d);return}P.jP={e:0};
     if(P.ground||P.slide>0){P.vy=7.3;P.ground=false;if(P.slide>0){P.slide=0;P.slideCd=.3}play('jump',.8,1,()=>sfx(700,.12,.15));P.wantClimb=.35;JET.hop=.6;for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<6;i++)jetEm('jet',_v1.x,_v1.y,_v1.z)}}}
   else if(a==='reload'){const s=curW();if(s&&s.mag<magCap(s.id)&&INV.ammo[WPN[s.id].am]>0&&reload<=0){reload=WPN[s.id].rl;reloadT0=reload;play(s.id==='cobra'||s.id==='nebula'?'reload_pistol':'reload_rifle',.8,1,()=>sfx(4500,.05,.2))}}
   else if(a==='slide'&&false){
@@ -3812,7 +3812,7 @@ function lifeTick(dt){if(P.back>0&&P.dead){P.back-=dt;if(P.back<=0){P.back=0;if(
 function lifeSpot(){const R=Math.max(6,GAS.nr*.7);for(let i=0;i<40;i++){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*R,x=GAS.nx+Math.cos(a)*d,z=GAS.nz+Math.sin(a)*d,h=H(x,z);if(h>.8&&groundAt(x,z,h+2)-h<.6)return [x,z]}return [GAS.nx,GAS.nz]}
 function botLife(b,x,y,z,mode,hp){b.alive=true;b.dead=0;b.dy=0;b.down=false;b.rev=0;b.back=0;b.hp=hp;b.x=x;b.y=b.y0=y;b.z=z;b.vy=0;b.mode=mode;b.pz=1;b.gnd=mode==='ground';b.tgt=b.tgtV=null;b.goal=null;b.fg=null;b.scan=.5;b.react=1;b.inT=0;b.dmgT=1;b.jt=0;b.stuck=0;b.onS=null;b.sw=false;b.sepT=0;b._sd=false;b.crN=b.crT=b.crW=b.crM=0;b.rl=0;b.spd=0;b.dnBy=null;b.pd=b.fo=null;b.l2=mode==='ship'?1:0;
   if(!b.hum){b.lv=hp>=100?2:0;b.shMax=COLCAP[b.lv]||0;b.sh=b.shMax;b.mag=WPN[b.wid].mag}botShow(b,mode!=='ship');b.disc.visible=false;b.tag.visible=false;botTag(b)}
-function lifeReset(){specEnd();$('ctl').classList.remove('dead');P.dead=false;P.down=false;P.back=0;P.rev=0;P.car=null;P.climb=null;P.hop=null;P.slide=0;P.vx=P.vz=P.vy=0;P.lg=null;P.onS=null;P.fuel=P.fuelU=100;P.jetAir=false;JET.up=0;JET.burst=0;JET.dsh=0;P.hol=false;$('bHolster').textContent='GUARDAR';healT=0;healItem=null;reload=0;crouchOff();try{abReset()}catch(e){}closeBag();boxClose();dropEmptyInv();OBR.sT=0}
+function lifeReset(){specEnd();$('ctl').classList.remove('dead');P.dead=false;P.down=false;P.back=0;P.rev=0;P.car=null;P.climb=null;P.hop=null;P.wk=null;P.jP=null;P.wkT=0;P.slide=0;P.vx=P.vz=P.vy=0;P.lg=null;P.onS=null;P.fuel=P.fuelU=100;P.jetAir=false;JET.up=0;JET.burst=0;JET.dsh=0;P.hol=false;$('bHolster').textContent='GUARDAR';healT=0;healItem=null;reload=0;crouchOff();try{abReset()}catch(e){}closeBag();boxClose();dropEmptyInv();OBR.sT=0}
 // 1ª morte: nave nova passando por cima da zona, igual ao começo da partida
 function resDrop(){lifeReset();startDrop(FR.on,1);banner('SUA ÚLTIMA VIDA','Salte da cápsula e caia de novo',3);if(brMates(PENT).length)setTimeout(()=>{if(DROP.mode==='ship')toastMsg('Seus itens ficaram na sua caixa')},3200)}
 // 2ª morte: alguém segurou o botão na caixa até o fim
@@ -4390,7 +4390,7 @@ function dropEmptyInv(){INV.slots=[null,null];INV.cur=0;for(const k in INV.ammo)
 function startDrop(front,re){dropEmptyInv();const cx=front?FR.x:0,cz=front?FR.z:0,ext=front?FR.R+170:650,a=Math.random()*PI*2,off=(Math.random()-.5)*(front?FR.R*.6:300);DROP.len=ext*2;
   DROP.locs=front?FLOCS.map(l=>({n:l.n,x:l.x+FR.x,z:l.z+FR.z})):LOCS;if(DROP.lblF!==!!front){for(const d of DROP.lbl)d.remove();DROP.lbl.length=0;DROP.lblF=!!front}
   LDR.on=false;LDR.sep=false;DROP.t=0;DROP.dx=Math.cos(a);DROP.dz=Math.sin(a);DROP.sx=cx-DROP.dx*ext-DROP.dz*off;DROP.sz=cz-DROP.dz*ext+DROP.dx*off;DROP.u=0;if(re){const L=DROP.len0||1300,o=(Math.random()-.5)*Math.min(GAS.nr,160);DROP.len=L;DROP.sx=GAS.nx-DROP.dx*L/2-DROP.dz*o;DROP.sz=GAS.nz-DROP.dz*L/2+DROP.dx*o;DROP.u=.5-clamp(GAS.nr+190,300,600)/L}else{DROP.len0=DROP.len;if(OBR.on){obrPath();DROP.len0=1300}}
-  crouchOff();DROP.mode='ship';podsStart(!!re);P.climb=null;P.hop=null;P.slide=0;P.sprint=false;aiming=false;firing=false;$('bAim').classList.remove('down');
+  crouchOff();DROP.mode='ship';podsStart(!!re);P.climb=null;P.hop=null;P.wk=null;P.jP=null;P.wkT=0;P.slide=0;P.sprint=false;aiming=false;firing=false;$('bAim').classList.remove('down');
   camYaw=Math.atan2(DROP.dx,DROP.dz);camPitch=.6;camDist=POD.CD;setFogDrop(true);$('ctl').classList.add('drop');$('dropUI').classList.add('on');$('bDrop').style.display='grid';$('bMark').style.display=front?'none':'';clearMark();
   if(!DROP.lbl.length)for(const l of DROP.locs){const d=document.createElement('div');d.className='dlbl';d.innerHTML='<b>'+l.n+'</b><span></span>';$('dropUI').appendChild(d);DROP.lbl.push(d)}
   dropStep(0,0,0,0);sfx(180,.6,.2)}
@@ -4518,7 +4518,7 @@ function startClimb(cl,d){if(prepOn())return;if(cl.type==='win')return startWin(
     if(c.type==='vault')a.timeScale=Math.min(1.2,a.getClip().duration)/.85;else a.timeScale=0;
     a.weight=1;a.play();if(c.type==='vault'&&a.getClip().duration>1.5)a.time=.2;c.act=a}}}
 function endClimb(){const c=P.climb;if(c&&c.act){c.act.stop();c.act.weight=0}if(EMB.bindQ){EMB.saved.clear();for(const [bn,q] of EMB.bindQ)bn.quaternion.copy(q)}P.climb=null;P.vy=0;P.ground=false;emit('dust',P.x,P.y+.05,P.z)}
-function climbStep(dt){const c=P.climb;c.t+=dt;if(c.type==='win'){winStep(dt);return}
+function climbStep(dt){const c=P.climb;if(c.type==='wall'){wallStep(dt);return}c.t+=dt;if(c.type==='win'){winStep(dt);return}
   if(c.type==='vault'){const T=.85,k=Math.min(1,c.t/T);c.k=k;const e=k*k*(3-2*k);P.x=c.x0+(c.lx-c.x0)*e;P.z=c.z0+(c.lz-c.z0)*e;
     const pk=c.top+.12;if(c.onTop)P.y=c.y0+(c.top+.02-c.y0)*Math.sin(Math.min(1,k/.55)*PI/2);
     else P.y=k<.5?c.y0+(pk-c.y0)*Math.sin(k/.5*PI/2):pk+(c.yl-pk)*Math.pow((k-.5)/.5,2);
@@ -4529,6 +4529,119 @@ function climbStep(dt){const c=P.climb;c.t+=dt;if(c.type==='win'){winStep(dt);re
     if(k>=1){c.ph=2;c.t=0;c.x1=P.x;c.z1=P.z;c.y2=P.y;if(EMB.ok&&EMB.V){if(c.act)c.act.weight=0;c.act=EMB.V;EMB.V.reset();EMB.V.play();EMB.V.timeScale=0;EMB.V.weight=1}}}
   else{const T=.55,k=Math.min(1,c.t/T),e=1-Math.pow(1-k,2.2);c.k=.6+k*.4;if(c.act===EMB.V)c.act.time=.1+.42*k;
     const kf=clamp((k-.35)/.65,0,1);P.x=c.x1+(c.tx-c.x1)*kf;P.z=c.z1+(c.tz-c.z1)*kf;P.y=c.y2+(c.top+.02-c.y2)*e;if(k>=1)endClimb()}}
+// ---------- PAREDE: toque curto no pulo escala (as mãos se alternam até a beirada, agarra e sobe); pulo segurado bate o pé e volta ----------
+const WAL={H:5.9,HA:4.9,D:.37,ST:.8,TS:.31,HOLD:.19,n:0,k:0},WKJ={on:false,w:0,t:0};
+// matéria sólida no ponto (pedras e montanhas não são paredes de escalar)
+function wSolid(x,y,z,rk){for(const i of near(x,z,.02)){const b=boxes[i];if(!b.nw&&y>b.min.y&&y<b.max.y&&hitXZ(b,x,z,.01))return b}if(!SHAPES.length)return null;const s=shapeHit(x,y,z,0);return s&&(rk||!s.rk)?s:null}
+// parede na direção (dx,dz): distância, ponto de contato e para onde ela está virada
+function wallAt(dx,dz,y,mx,rk){for(let d=.05;d<=mx;d+=.06){let x=P.x+dx*d,z=P.z+dz*d,o=wSolid(x,y,z,rk);if(!o)continue;let a=d-.06,c=d;for(let i=0;i<4;i++){const m=(a+c)/2;if(wSolid(P.x+dx*m,y,P.z+dz*m,rk))c=m;else a=m}
+    x=P.x+dx*c;z=P.z+dz*c;let nx=0,nz=0;if(o.max&&o.min&&!o.rk){const q=o.ob,cx=q?q.cx:(o.min.x+o.max.x)/2,cz=q?q.cz:(o.min.z+o.max.z)/2,ux=q?q.ux:1,uz=q?q.uz:0,vx=q?q.vx:0,vz=q?q.vz:1,hx=q?q.hx:(o.max.x-o.min.x)/2,hz=q?q.hz:(o.max.z-o.min.z)/2,u=(x-cx)*ux+(z-cz)*uz,v=(x-cx)*vx+(z-cz)*vz;
+      if(hx-Math.abs(u)<hz-Math.abs(v)){const s=Math.sign(u)||1;nx=ux*s;nz=uz*s}else{const s=Math.sign(v)||1;nx=vx*s;nz=vz*s}if(nx*dx+nz*dz>-.05)nx=nz=0}
+    if(!nx&&!nz){for(const q of BDIR)if(!wSolid(x+q[0]*.12,y,z+q[1]*.12,rk)){nx+=q[0];nz+=q[1]}const l=Math.hypot(nx,nz);if(l<.5){nx=-dx;nz=-dz}else{nx/=l;nz/=l}}
+    return {d:c,x,z,nx,nz,D:(P.x-x)*nx+(P.z-z)*nz}}return null}
+// o corpo em pé cabe ali?
+function wallFree(x,z,g){for(const i of near(x,z,.3)){const b=boxes[i];if(!b.nw&&hitXZ(b,x,z,.22)&&b.max.y>g+.4&&b.min.y<g+1.66)return false}
+  if(SHAPES.length&&(shapeHit(x,g+.65,z,.18)||shapeHit(x,g+1.3,z,.18)))return false;if(ROOFS.length&&(inRoof(x,g+.9,z,0)||inRoof(x,g+1.55,z,0)))return false;if(MT.p&&mtIn(x,g+.02,z,1.6))return false;if(ARCHS.length&&(archHit(x,g+.5,z,.25)||archHit(x,g+1.4,z,.25)))return false;return true}
+// estuda a parede antes de subir: saliências, onde ela acaba e se dá para ficar em pé lá em cima
+function wallPlan(w){const y0=P.y,lim=P.jetAir?y0+WAL.HA:Math.min(y0+WAL.HA+.4,(P.gy0??y0)+WAL.H),nx=w.nx,nz=w.nz,at=(o,y)=>wSolid(w.x+nx*o,y,w.z+nz*o);
+  let top=null,stop=lim-1.62,pr=0,L=[];const out=y=>{for(let o=.6;o>-.2;o-=.12)if(at(o,y))return Math.max(0,o);return -1};
+  for(let y=y0+.35;y<=lim+.2;y+=.12){let o=out(y);if(o>.4){stop=Math.min(stop,y-1.95);break}
+    if(o<0){let g=0;for(let q=.12;q<.4;q+=.12)if(out(y+q)>=0){g=1;break}if(g){L.push([y,pr]);continue}if(y<y0+.75)return null;let a=y-.12,c=y;for(let i=0;i<5;i++){const m=(a+c)/2;if(out(m)>=0)a=m;else c=m}top=c;break}
+    pr=o;L.push([y,o])}
+  // telhado com beiral: a beirada é a ponta do beiral, e o corpo contorna ela por fora
+  let bv=0;if(top!==null&&ROOFS.length)for(let o=.9;o>.05;o-=.06){const g=roofAt(w.x+nx*o,w.z+nz*o,top+.4);if(g>top-.6){bv=o;top=g;L.push([g-.12,o]);break}}
+  let land=null;if(top!==null&&top<=lim){const e=bv||(L.length?L[L.length-1][1]:0),ex=w.x+nx*e,ez=w.z+nz*e;for(const q of [.5,.36,.24,.14]){const x=ex-nx*q,z=ez-nz*q,g=groundAt(x,z,top+.2);if(g<top-.12||g>top+.62||!wallFree(x,z,g)||q>.3&&!wallFree(ex-nx*.1,ez-nz*.1,Math.max(top,g-.3)))continue;if(ARCHS.length&&archCut(x,g,z))continue;land={x,z,g,q};break}
+    // mureta fina na beirada: passa por cima e fica no telhado logo atrás
+    if(!land)for(const q of [.55,.75]){const x=ex-nx*q,z=ez-nz*q,g=groundAt(x,z,top+.2);if(g<top-1.35||g>top+.1||!wallFree(x,z,g)||ceilAt(x,z,g+1.7,g+4.5)<1e8||!wallFree(ex-nx*.12,ez-nz*.12,top)||ARCHS.length&&archCut(x,g,z))continue;land={x,z,g,q};break}
+    if(land){land.e=e;land.bv=bv;stop=top-1.62}else stop=Math.min(stop,top-2.1)}
+  // nada pode ficar no caminho do corpo durante a subida
+  const po=WAL.D+.08+(land?bv:0),px=w.x+nx*po,pz=w.z+nz*po;{const c=ceilAt(px,pz,y0+1.7,Math.max(stop,y0)+1.9);if(c<1e8){if(c<stop+1.75){land=null;stop=Math.min(stop,c-1.8)}}}if(ROOFS.length)for(let y=y0+1;y<stop+1.7;y+=.4)if(inRoof(px,y,pz,0)){land=null;stop=Math.min(stop,y-1.9)}
+  if(!land&&stop-y0<.7)return null;return {top:land?top:null,land,stop,L}}
+function wallOff(c,y){let m=0;for(const q of c.L)if(q[0]>y+.1&&q[0]<y+1.75&&q[1]>m)m=q[1];return m}
+// chamado no ar, com o pulo apertado: decide entre escalar e bater o pé
+function wallTick(dt,wx,wz,mag){const J=P.jP;if(J)J.e+=dt;if(P.wkT>0)P.wkT-=dt;if(P.ground){WAL.n=WAL.k=0;P.wkT=0;if(J&&J.e>.1)P.jP=null;return}if(!J||P.climb||P.hop||P.wk||P.swim||P.down||P.dead||P.car||JET.up>0)return;const el=J.e;if(el>1.3){P.jP=null;return}
+  const sp=Math.hypot(P.vx,P.vz),mv=mag>.25,fx=mv?wx:sp>2?P.vx/sp:Math.sin(P.face),fz=mv?wz:sp>2?P.vz/sp:Math.cos(P.face);
+  if(P.jH){if(el<WAL.HOLD||WAL.k>=3)return;let b=null;// indo de frente para uma parede logo adiante: espera chegar nela em vez de chutar a do lado
+    const fw=sp>3?wallAt(P.vx/sp,P.vz/sp,P.y+.75,2.4,1):null;if(fw&&(P.vx*fw.nx+P.vz*fw.nz)/sp<-.8){if(fw.D<=.56)startKick(fw,fx,fz,sp,mv);return}
+    for(const a of [0,.6,-.6,1.2,-1.2,1.57,-1.57]){const c=Math.cos(a),s=Math.sin(a),w=wallAt(fx*c+fz*s,fz*c-fx*s,P.y+.75,.85,1);if(!w||w.D>(Math.abs(a)<.3?.56:.62)||w.D<.05)continue;if(wSolid(w.x-w.nx*.08,P.y+.35,w.z-w.nz*.08,1)&&wSolid(w.x-w.nx*.1,P.y+1.1,w.z-w.nz*.1,1)&&(!b||w.D<b.D-.04))b=w}
+    if(b)startKick(b,fx,fz,sp,mv);return}
+  // toque curto: só escala indo de frente para a parede
+  if(WAL.n>=2||prepOn()||!mv&&(aiming||firing))return;const w=wallAt(fx,fz,P.y+1.05,mv?.8:.6);if(!w||w.D>.72||-(fx*w.nx+fz*w.nz)<.62||inHouse(P.x,P.z))return;const c=wallPlan(w);if(!c){P.jP=null;return}startWall(w,c)}
+function startWall(w,pl){const R=winRig();if(!R)return;WAL.n++;P.jP=null;const c=P.climb={type:'wall',ph:0,t:0,t2:0,k:0,nx:w.nx,nz:w.nz,ix:-w.nx,iz:-w.nz,ox:w.x,oz:w.z,L:pl.L,top:pl.top,land:pl.land,x0:P.x,y0:P.y,z0:P.z,f0:P.face,q0:[],p:0};
+  c.y1=Math.min(P.y+Math.max(0,Math.min(.22,P.vy*.05)),Math.max(P.y,pl.stop));c.rise=Math.max(0,pl.stop-c.y1);c.n=c.rise<.3?0:Math.max(1,Math.round(c.rise/WAL.ST));if(!c.n)c.rise=0;c.T=c.n?Math.max(c.rise/WAL.ST,c.n*.72)*WAL.TS:0;
+  for(const e of R.L)c.q0.push(e?e.b.quaternion.clone():null);EMB.hT=1;if(reload>0)reload=0;P.vx=P.vz=P.vy=0;P.slide=0;P.ground=false;P.wantClimb=0;JET.up=0;JET.dsh=0;JET.burst=0;aiming=false;$('bAim').classList.remove('down');if(P.crouch)setCrouch(false);WKJ.on=false;WKJ.w=0;sfx(1200,.13,.18)}
+function wallEnd(c,fall){const R=winRig();WNJ.out=1;WNJ.oq=R.L.map(e=>e?e.b.quaternion.clone():null);P.climb=null;EMB.hT=1;EMB.climbW=0;P.jP=null;
+  if(fall){P.vx=c.nx*1.6;P.vz=c.nz*1.6;P.vy=0;P.ground=false;P.wkT=.25;return}
+  const g=c.land.g,m=input();P.x=c.land.x;P.z=c.land.z;P.y=g;P.gy0=g;P.vy=0;P.ground=true;P.jetAir=false;shapeTop(P.x,P.z,g+.1);P.onS=shapeTop.S;const v=m.mag>.3?4:.6;P.vx=c.ix*v;P.vz=c.iz*v;EMB.land=.35;EMB.wg=true;WAL.n=WAL.k=0;play('step0',.6,.9)}
+const wEase=(t,n)=>t-.5/(2*PI*n)*Math.sin(2*PI*n*t);// cada braçada puxa mais no meio
+function wallStep(dt){const c=P.climb;c.t+=dt;const f=Math.atan2(c.ix,c.iz);P.face=turnTo(P.face,f,dt*16);const pos=(y,o)=>{const d=WAL.D+(o??wallOff(c,y));P.x=c.ox+c.nx*d;P.z=c.oz+c.nz*d;P.y=y};
+  if(c.ph===0){const T=.14,k=Math.min(1,c.t/T),e=k*(2-k);pos(c.y1);P.x=c.x0+(P.x-c.x0)*e;P.z=c.z0+(P.z-c.z0)*e;P.y=c.y0+(c.y1-c.y0)*e;if(k>=1){c.ph=c.n?1:2;c.t2=0;c.y2=P.y;play('step0',.5,.9)}return}
+  if(c.ph===1){c.t2+=dt;const k=Math.min(1,c.t2/c.T);c.p=k*c.n;c.off=(c.off??wallOff(c,c.y1));c.off+=(wallOff(c,P.y)-c.off)*Math.min(1,dt*14);pos(c.y1+c.rise*wEase(k,c.n),c.off);const s=Math.floor(c.p+.3);if(s!==c.sn){c.sn=s;if(s>0&&k<1)play('step0',.42,.8+.1*(s&1))}
+    // janela no caminho: agarra o peitoril; puxou o analógico para trás: solta
+    if(c.t2>.08&&WNJ.D){const w=winCheck(c.ix,c.iz);if(w&&!w.wait&&w.h>.9){P.climb=null;startWin(w);return}}
+    const m=input();if(m.mag>.5){const F=camFwd(),r=camRight();if((r.x*m.ix+F.x*m.iy)*c.nx+(r.z*m.ix+F.z*m.iy)*c.nz>.6*m.mag&&c.t>.3){wallEnd(c,1);return}}
+    if(k>=1){if(!c.land){wallEnd(c,1);return}c.ph=2;c.t2=0;c.y2=P.y;c.off2=c.off}return}
+  // beirada: junta as duas mãos, puxa o corpo e fica em pé
+  c.t2+=dt;const H0=.13,T=.5,s=winRig().hy/.96;if(c.ph===2){const k=Math.min(1,c.t2/H0),yh=Math.max(c.y2,c.top-1.62*s);const o0=c.off2??wallOff(c,c.y2);pos(c.y2+(yh-c.y2)*k,o0+(Math.max(o0,c.land.e)-.07-o0)*k);if(k>=1){c.ph=3;c.t2=0;c.y3=P.y;c.x3=P.x;c.z3=P.z;c.h0=(P.y-c.top)/s+.96;c.T3=T*clamp((1.02-c.h0)/1.6,.55,1);play('step0',.55,.75);sfx(260,.1,.1)}return}
+  const u=c.k=Math.min(1,c.t2/c.T3);c.u=u;const y=c.top+(wKf(WHY,u,c.h0)-.96)*s,z=wKf(WHZ,u,-WAL.D),kz=clamp((z+WAL.D)/(WAL.D+.5),0,1);P.y=Math.max(c.y3,y+(c.land.g-c.top)*smooth(.6,1,u));P.x=c.x3+(c.land.x-c.x3)*kz;P.z=c.z3+(c.land.z-c.z3)*kz;
+  if(!c.st&&u>.72){c.st=1;play('step1',.5,.9)}if(u>=1)wallEnd(c,0)}
+// quadros-chave [tempo, valor]: interpolação suave; f = valor do primeiro quadro, quando muda conforme a parede
+const WHY=[[0,-.66],[.4,.17],[.68,.6],[1,.96]],WHZ=[[0,-.37],[.38,-.17],[.68,.16],[1,.5]],WPI=[[0,.04],[.28,.5],[.5,.72],[.75,.42],[1,.06]],WSP=[[0,.05],[.3,.3],[.55,.34],[.8,.14],[1,0]];
+function wKf(K,u,f){let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const a=K[i],b=K[i+1],k=clamp((u-a[0])/(b[0]-a[0]),0,1),v=i===0&&f!==undefined?f:a[1];return v+(b[1]-v)*k*k*(3-2*k)}
+const _wk=[0,0,0];function wDir(K,u){let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const a=K[i],b=K[i+1],t=clamp((u-a[0])/(b[0]-a[0]),0,1),k=t*t*(3-2*t);for(let c=0;c<3;c++)_wk[c]=a[1][c]+(b[1][c]-a[1][c])*k;return _wk}
+const WLG={R:[[[0,[-.6,-.5,.45]],[.3,[-.6,-.55,.22]],[.45,[-.22,-.18,1]],[.7,[-.12,-.6,.85]],[1,[-.07,-1,.3]]],[[0,[.25,-1,-.05]],[.26,[.12,-1,-.45]],[.42,[.06,0,-1]],[.52,[.02,-.35,-.9]],[.72,[0,-1,-.12]],[1,[0,-1,-.2]]]],
+  L:[[[0,[.1,-1,.12]],[.4,[.07,-1,-.16]],[.66,[.09,-.95,.12]],[.85,[.11,-.65,.8]],[1,[.07,-1,.12]]],[[0,[.03,-1,-.1]],[.42,[.03,-1,-.22]],[.66,[.03,-.45,-.9]],[.86,[.02,-.85,-.55]],[1,[.02,-1,-.2]]]]};
+function wallPose(dt){const c=P.climb,R=winRig(),h=EMB.holder,b=EMB.B;if(!R)return;if(EMB.fin&&EMB.fin.length&&EMB.fin[0].s===undefined)for(const f of EMB.fin)f.s=/mixamorigLeft/.test(f.b.name)?0:1;const s=R.hy/.96,bl=smooth(0,.13,c.t),m=c.ph===3,u=m?c.u||0:0,p=c.p,hang=c.ph===2?smooth(0,1,c.t2/.13):m?1:0;
+  h.position.set(P.x,P.y,P.z);h.rotation.set(0,P.face,0,'YXZ');h.updateMatrixWorld(true);
+  for(let n=0;n<R.L.length;n++){const e=R.L[n];if(!e)continue;const o=e.b;if(!EMB.saved.has(o))EMB.saved.set(o,o.quaternion.clone());_wA.copy(h.quaternion).multiply(e.q);o.parent.getWorldQuaternion(_wC);_wA.premultiply(_wC.invert());o.quaternion.copy(c.q0[n]).slerp(_wA,bl);o.updateMatrix();o.matrixWorld.multiplyMatrices(o.parent.matrixWorld,o.matrix)}
+  h.updateMatrixWorld(true);
+  // quadril: altura e distância da parede
+  const sw=c.n&&!m?Math.cos(PI*(p+.0))*(1-hang):0,hy=m?c.top+wKf(WHY,u,c.h0)*s+(c.land.g-c.top)*smooth(.6,1,u):P.y+.96*s-.02;b.Hips.getWorldPosition(_hpA);h.position.y+=(hy-_hpA.y)*bl;const hx=(P.x-_hpA.x)*bl,hz=(P.z-_hpA.z)*bl;h.position.x+=hx+c.iz*sw*-.035*s;h.position.z+=hz-c.ix*sw*-.035*s;h.updateMatrixWorld(true);
+  const pi=m?wKf(WPI,u):.04,sp=m?wKf(WSP,u):.05;rotM(b.Hips,BX,pi*bl);rotM(b.Hips,BZ,.07*sw*bl);rotM(b.Spine,BX,sp*.5*bl);rotM(b.Spine1,BX,sp*.5*bl);rotM(b.Spine,BZ,-.07*sw*bl);rotM(b.Spine1,BZ,-.09*sw*bl);rotM(b.Spine1,BY,.12*sw*bl);
+  rotM(b.Head,BX,((m?-(pi+sp)*.55+.12*Math.sin(PI*Math.min(1,u*1.6)):-.28)*(1-hang*.3))*bl);h.updateMatrixWorld(true);
+  const O=c.off2!==undefined&&(c.ph>1)?Math.max(c.off2,c.land?c.land.e:0):c.off??wallOff(c,P.y),W=(sd,fw,y,o)=>{const f=fw-O;return o.set(c.ox+c.iz*sd+c.ix*f,y,c.oz-c.ix*sd+c.iz*f)},f_=new V3(c.ix,0,c.iz);
+  // pernas
+  for(const [sd,sg,of] of [['Right',-1,0],['Left',1,1]]){const U=b[sd+'UpLeg'],K=b[sd+'Leg'],F=b[sd+'Foot'],T=b[sd+'ToeBase'];if(!U||!K||!F)continue;
+    if(m){const D=WLG[sd[0]];aimBone(U,K,wDir(D[0],u),bl);aimBone(K,F,wDir(D[1],u),bl);h.updateMatrixWorld(true);F.getWorldPosition(_hpA);const fw=(_hpA.x-c.ox)*c.ix+(_hpA.z-c.oz)*c.iz+O,yy=_hpA.y-c.top-(c.land.g-c.top)*smooth(.6,1,u);if(fw>-.12&&yy<.09*s&&u>.3){_hpA.y+=(.09*s-yy);ik2(U,K,F,_hpA.clone(),_hpB.set(c.ix,.3,c.iz),1)}const tf=smooth(sg<0?.46:.64,sg<0?.57:.76,u);aimBone(F,T,[0,-1+.95*tf,(sg<0?.3-.8*smooth(.2,.42,u):.35)*(1-tf)+tf],bl);continue}
+    const q=((p+of)%2+2)%2,rs=c.n?c.rise/c.n/s:1,g=q<.7?.52-rs*q:q>1.6?-.05+.57*smooth(1.6,2,q):(.52-rs*.7)+(rs*.7-.57)*smooth(.7,1,q),on=q<.45?1:q>1.6?smooth(1.6,1.95,q):1-smooth(.45,.8,q),lift=q>1.6?Math.sin(PI*(q-1.6)/.4)*.07:0,x=sg*(.1+.13*on)*s;
+    const y=P.y+((g+.1)*(1-hang)+(sg<0?.4:.06)*hang)*s;ik2(U,K,F,W(x,-(.17+lift)*s,y,_wn),_hpB.set(c.ix*.5+c.iz*sg,1,c.iz*.5-c.ix*sg),bl);aimBone(F,T,[sg*.12,-1+1.35*on,.45+.5*on],bl)}
+  h.updateMatrixWorld(true);
+  // mãos: contato fixo na parede enquanto o corpo sobe; na beirada as duas empurram para baixo
+  const rl=m?1-smooth(.56,.72,u):1;let hd=0;for(const [sd,sg,of] of [['R',-1,0],['L',1,1]]){const S=sd==='R'?'Right':'Left';
+    if(hang<1){const q=((p+of)%2+2)%2,sg0=c.ph===0?smooth(0,1,c.t/.14):1,rs=c.n?c.rise/c.n/s:1;let g,o=0;if(q<.86)g=1.95-rs*q;else if(q>1.55){const k=smooth(1.55,1.97,q);g=1.1+.85*k;o=.15*(1-k)+Math.sin(PI*k)*.08}else{const k=smooth(.86,1.15,q);g=(1.95-rs*.86)*(1-k)+1.1*k;o=.15*k}
+      if(c.ph===0&&of===0){g=1.2+.75*sg0;o=.16*(1-sg0)}const y=P.y+g*s,x=sg*(.19+.05*(g<1.5?1:0)*clamp((1.5-g)/.5,0,1)+.03)*s,w=bl;hd=Math.max(hd,w);
+      const pt=W(x,-(.012+o*s),y,new V3());if(hang>0)pt.lerp(W(sg*.27*s,-.01*s,c.top+.015,new V3()),hang);const a=new V3(c.iz*sg*.12+c.ix*.55*hang,1-.45*hang-o*1.2,-c.ix*sg*.12+c.iz*.55*hang);
+      palmFit(sd,pt,a,f_.clone().multiplyScalar(1-.6*hang).add(new V3(0,-.6*hang,0)),new V3(c.iz*sg*1-c.ix*.35,-.55,-c.ix*sg*1-c.iz*.35),w)}
+    else if(rl>.01){const press=smooth(.05,.35,u);palmFit(sd,W(sg*(.27+.01*press)*s,(-.01+.1*press)*s,c.top+.015,new V3()),new V3(c.ix*1+c.iz*-sg*.25,.55*(1-press),c.iz*1+c.ix*sg*.25),new V3(c.ix*.4*(1-press),-1,c.iz*.4*(1-press)),new V3(c.iz*sg-c.ix*(.35+.6*press),-.5*(1-press)+.1,-c.ix*sg-c.iz*(.35+.6*press)),rl);hd=Math.max(hd,rl)}
+    if(rl<1){aimBone(b[S+'Arm'],b[S+'ForeArm'],[sg*.4,-.9,sg<0?.12:-.35],1-rl);aimBone(b[S+'ForeArm'],b[S+'Hand'],[sg*.12,-.75,.65],1-rl)}}
+  WNJ.hand=hd;h.updateMatrixWorld(true);if(curW()||gun2.visible)emotePin();EMOTE.L=null;finUpd(dt);if(hd>.01&&EMB.fin&&EMB.fin.length&&EMB.fin[0].s!==undefined)finPose(EMB.fin,.05,.05,hd)}
+// ---------- pulo na parede ----------
+function startKick(w,fx,fz,sp,mv){WAL.k++;P.jP=null;const vn=P.vx*w.nx+P.vz*w.nz;let tx=P.vx-vn*w.nx,tz=P.vz-vn*w.nz;if(sp<2.5){const d=fx*w.nx+fz*w.nz;tx=mv?(fx-d*w.nx)*5:0;tz=mv?(fz-d*w.nz)*5:0}const vt=Math.hypot(tx,tz),fr=mv?-(fx*w.nx+fz*w.nz)>.76:vt<Math.max(3,-vn*.75),n=Math.hypot(w.nx,w.nz)||1;if(vt>.01){tx/=vt;tz/=vt}
+  const lx=Math.cos(P.face),lz=-Math.sin(P.face),ct=fr?.125:.075;let ft=fr?-1:(w.nx*lx+w.nz*lz<0?1:-1);
+  P.wk={t:0,ct,fr,nx:w.nx,nz:w.nz,tx,tz,vt,wx:w.x,wz:w.z,x0:P.x,y0:P.y,z0:P.z,D:fr?.44:.42};P.vx=P.vz=P.vy=0;P.slide=0;
+  Object.assign(WKJ,{on:true,t:0,ct,fr,ft,nx:w.nx,nz:w.nz,wx:w.x,wz:w.z,tx,tz,fxx:null,fyy:null,fzz:null,fy:P.y+(fr?.42:.36),dx:0,dz:0,end:0});play('land',.55,1.35);sfx(220,.08,.16)}
+function wkStep(dt){const K=P.wk;K.t+=dt;const k=Math.min(1,K.t/K.ct),e=k*(2-k),s=K.fr?0:K.vt*.8*K.t,x=K.wx+K.nx*K.D+K.tx*s,z=K.wz+K.nz*K.D+K.tz*s,X=K.x0+(x-K.x0)*e,Z=K.z0+(z-K.z0)*e;if(!blocked(X,Z,P.y,1.6)){P.x=X;P.z=Z}P.y=Math.max(K.y0-(K.fr?.1:.04)*Math.sin(k*PI/2),groundAt(P.x,P.z,K.y0-.3)+.01);
+  if(k<1)return;P.wk=null;const t=K.fr?K.vt*.6:clamp(K.vt,6.4,9),n=K.fr?5.6:4.7;P.vx=K.nx*n+K.tx*t;P.vz=K.nz*n+K.tz*t;P.vy=K.fr?6.5:6.2;P.ground=false;P.wkT=K.fr?.55:.45;const l=Math.hypot(P.vx,P.vz);WKJ.dx=P.vx/l;WKJ.dz=P.vz/l;
+  for(let i=0;i<8;i++){const o=()=>(Math.random()-.5)*.22,q=emit('dust',(WKJ.fxx??K.wx+K.nx*.12)+o(),(WKJ.fyy??K.y0+.42)-.06+o(),(WKJ.fzz??K.wz+K.nz*.12)+o());if(q){q.s.material.color.setHex(0xf1ece4);q.life=q.max=.36+Math.random()*.22;q.s0=.3;q.s1=1.05;q.a=.34;q.vx=K.nx*.5+(Math.random()-.5)*1.5;q.vz=K.nz*.5+(Math.random()-.5)*1.5;q.vy=(Math.random()-.4)*1.2}}play('jump',.7,1.12);sfx(520,.1,.12)}
+const _wd=new V3(),_wt=new V3();
+function wkPose(dt,cw){const K=WKJ,b=EMB.B;if(!K.on)return;K.t+=dt;if(P.climb||P.hop||P.car||P.swim||P.dead||DROP.mode||P.down||!b.LeftUpLeg){K.on=false;K.w=0;return}if(!K.end&&(P.ground||JET.burst>0||JET.up>0||K.t>1.6)&&K.t>K.ct+.05)K.end=1;
+  K.w=clamp(K.w+(K.end?-dt/.13:dt/.05),0,1);if(K.end&&K.w<=0){K.on=false;return}const w=K.w*K.w*(3-2*K.w)*(1-cw),h=EMB.holder,A=K.ft>0?'Left':'Right',O=K.ft>0?'Right':'Left',sg=K.ft,free=EMB.free,c=K.t-K.ct,sc=(winRig()?winRig().hy:.96)/.96;h.updateMatrixWorld(true);
+  // pé na parede: encosta, dobra o joelho e empurra
+  const con=1-smooth(.02,K.fr?.12:.1,c),lx=Math.cos(P.face),lz=-Math.sin(P.face),aw=(n,m,x,y,z,k)=>aimBoneW(b[n],b[m],_wd.set(x,y,z),k);
+  if(K.fr){const r=smooth(.08,.34,c),L=(a,q)=>[(a[0]+(q[0]-a[0])*r),a[1]+(q[1]-a[1])*r,a[2]+(q[2]-a[2])*r];
+    rotM(b.Spine,BX,(.12+.14*smooth(0,.15,c))*w);rotM(b.Spine1,BX,.1*w);rotM(b.Head,BX,-.16*w);
+    const t1=L([sg*.14,-.6,.85],[sg*.26,-.16,1]),t2=L([sg*.06,-.75,.75],[sg*.02,-1,-.18]);aimBone(b[A+'UpLeg'],b[A+'Leg'],t1,w);aimBone(b[A+'Leg'],b[A+'Foot'],t2,w);aimBone(b[A+'Foot'],b[A+'ToeBase'],[0,.5-.9*r,1],w);
+    const o1=L([-sg*.1,-1,.02],[-sg*.14,-1,-.12]),o2=L([-sg*.04,-1,-.35],[-sg*.05,-.8,-.7]);aimBone(b[O+'UpLeg'],b[O+'Leg'],o1,w);aimBone(b[O+'Leg'],b[O+'Foot'],o2,w);aimBone(b[O+'Foot'],b[O+'ToeBase'],[0,-.75,.55],w);
+    if(free){const f=smooth(-.05,.12,c);for(const [n,g] of [['Left',1],['Right',-1]]){aimBone(b[n+'Arm'],b[n+'ForeArm'],[g*(.5+.4*f),-.75+.33*f,.1-.28*f],w);aimBone(b[n+'ForeArm'],b[n+'Hand'],[g*(.35-.02*f),-.6-.12*f,.75-.1*f],w)}}}
+  else{const dx=K.dx||K.tx,dz=K.dz||K.tz,g=smooth(-.02,.16,c),yw=clamp(wrapA(Math.atan2(dx,dz)-P.face),-1.35,1.35)*w*g,ky=free?.35:1;rotM(b.Hips,BY,yw);for(const n of ['Spine','Spine1','Spine2'])rotM(b[n],BY,-yw*ky/3);
+    // o tronco cai para o lado de onde ele vai, para longe da parede
+    _ax.set(dz,0,-dx);const q=_q1.setFromAxisAngle(_ax,(free?.42:.2)*g*w).clone();applyWorldQ(b.Spine,q);if(b.Head)applyWorldQ(b.Head,q.clone().invert());h.updateMatrixWorld(true);
+    const e=smooth(.42,.72,c);aw(A+'UpLeg',A+'Leg',-dx*.95*(1-.35*e)+K.nx*0,-.5-.45*e,-dz*.95*(1-.35*e),w);aw(A+'Leg',A+'Foot',-dx*(.95),-.42-.35*e,-dz*(.95),w);aw(A+'Foot',A+'ToeBase',-dx*.6,-.9,-dz*.6,w);
+    const f=g;aw(O+'UpLeg',O+'Leg',dx*(.3+.7*f)-K.nx*.0,-1+.72*f+.3*e,dz*(.3+.7*f),w);aw(O+'Leg',O+'Foot',dx*(-.4+.32*f),-1,dz*(-.4+.32*f),w);aw(O+'Foot',O+'ToeBase',dx,-.35,dz,w);
+    if(free){aimBone(b[O+'Arm'],b[O+'ForeArm'],[-sg*.5,-.85,.25],w);aimBone(b[O+'ForeArm'],b[O+'Hand'],[-sg*.1,-.55,.85],w);aimBone(b[A+'Arm'],b[A+'ForeArm'],[sg*.6,-.6,-.6],w);aimBone(b[A+'ForeArm'],b[A+'Hand'],[sg*.3,-.8,.35],w)}}
+  // enquanto encosta, o pé fica preso no ponto de contato
+  if(con>.01){const u=clamp(K.t/.05,0,1),px=K.wx+K.nx*.1+K.tx*(K.fr?0:.12)+(K.fr?lx*sg*.1:0),pz=K.wz+K.nz*.1+K.tz*(K.fr?0:.12)+(K.fr?lz*sg*.1:0);WKJ.fxx=px;WKJ.fyy=K.fy;WKJ.fzz=pz;ik2(b[A+'UpLeg'],b[A+'Leg'],b[A+'Foot'],_wt.set(px,K.fy,pz),_hpB.set(-K.nx*.3+lx*sg*.5,.9,-K.nz*.3+lz*sg*.5),w*con*u);aw(A+'Foot',A+'ToeBase',-K.nx*.35,.95,-K.nz*.35,w*con)}
+  h.updateMatrixWorld(true)}
 // ---------- JANELA: segura o peitoril com as duas mãos, puxa o corpo, passa a perna e desce do outro lado (animação do dono: janela.json) ----------
 const WNJ={D:null,hand:0,q:[],B:null,k0:null,out:0,oq:[],oy:0,hz:new V3()};fetch('janela.json').then(r=>r.json()).then(d=>{d.Q=d.q.map(L=>Float32Array.from(L,v=>v/4096));d.q=null;WNJ.D=d}).catch(e=>console.warn('janela',e));
 function winCheck(dx,dz){if(!WNJ.D||!EMB.ok||P.swim||P.car||P.crouch&&P.down)return null;let best=null,bd=9;const gx=Math.floor(P.x/6),gz=Math.floor(P.z/6);
@@ -4838,7 +4951,7 @@ function step(dt){if(STP.o){P.y-=STP.o;STP.o=0}try{padTick(dt)}catch(e){}landTic
   const {ix,iy,mag}=input();
   const f=camFwd(),r=camRight();
   let wx=0,wz=0;if(mag>.08){const dx=r.x*ix+f.x*iy,dz=r.z*ix+f.z*iy,l=Math.hypot(dx,dz)||1;wx=dx/l;wz=dz/l}
-  if(DROP.mode){dropStep(dt,wx,wz,mag)}else if(P.car){}else if(P.dead){specTick(dt)}else if(P.climb){climbStep(dt)}else if(P.hop){hopStep(dt)}
+  if(DROP.mode){dropStep(dt,wx,wz,mag)}else if(P.car){}else if(P.dead){specTick(dt)}else if(P.climb){climbStep(dt)}else if(P.hop){hopStep(dt)}else if(P.wk){wkStep(dt)}
   else{
     if(P.slide>0){
       P.slide-=dt;let sp=Math.hypot(P.vx,P.vz);const dx=P.vx/(sp||1),dz=P.vz/(sp||1);
@@ -4861,7 +4974,7 @@ function step(dt){if(STP.o){P.y-=STP.o;STP.o=0}try{padTick(dt)}catch(e){}landTic
       if(aiming||P.aimT>0||firing)P.face=turnTo(P.face,camYaw,dt*14);
       else if(P.crouch&&!P.car&&!P.swim||S.moveStyle!=='livre'){if(P.down||P.swim)P.face=mag>.08&&!RV.b?turnTo(P.face,Math.atan2(wx,wz),dt*11):turnTo(P.face,camYaw,dt*7);else bodyTurn(mag>.08&&!RV.b?Math.atan2(wx,wz):null,mag>.08?dt*11:dt*7)}
       else if(mag>.08){const mv=Math.atan2(wx,wz),rb=((mv-camYaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;if(Math.abs(rb)>1.95)P.face=turnTo(P.face,camYaw,dt*14);else{P.face=turnTo(P.face,mv,dt*12);camFollow(mv,dt)}}
-    }else if(mag>.08&&!(JET.up>0)){const jo=false,jl=(P.jetIdle||9)<1.4,sp0=Math.max(Math.hypot(P.vx,P.vz)-(Math.hypot(P.vx,P.vz)>12?4*dt:0),jo?12:jl?7:3);P.vx+=wx*(jo?34:jl?16:7)*dt;P.vz+=wz*(jo?34:jl?16:7)*dt;const sp1=Math.hypot(P.vx,P.vz);if(sp1>sp0){P.vx*=sp0/sp1;P.vz*=sp0/sp1}
+    }else if(mag>.08&&!(JET.up>0)&&!(P.wkT>0)){const jo=false,jl=(P.jetIdle||9)<1.4,sp0=Math.max(Math.hypot(P.vx,P.vz)-(Math.hypot(P.vx,P.vz)>12?4*dt:0),jo?12:jl?7:3);P.vx+=wx*(jo?34:jl?16:7)*dt;P.vz+=wz*(jo?34:jl?16:7)*dt;const sp1=Math.hypot(P.vx,P.vz);if(sp1>sp0){P.vx*=sp0/sp1;P.vz*=sp0/sp1}
       if(S.moveStyle!=='livre'&&(P.jetAir||JET.burst>0)&&!aiming&&!firing&&!(P.aimT>0))bodyTurn(null,dt*10);else if(aiming||P.aimT>0||firing)P.face=turnTo(P.face,camYaw,dt*10);else if(S.moveStyle!=='livre'){if(mag>.08)bodyTurn(Math.atan2(wx,wz),dt*7)}else{const mv=Math.atan2(P.vx,P.vz),rb=((mv-camYaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;if(Math.abs(rb)>1.95)P.face=turnTo(P.face,camYaw,dt*10);else{P.face=turnTo(P.face,mv,dt*6);camFollow(mv,dt)}}}else if(S.moveStyle!=='livre'&&!P.ground&&!P.climb&&!P.swim&&!P.down&&!P.car){const f=wrapA(P.face-camYaw);if(Math.abs(f)>BODY_MAX)P.face=camYaw+clamp(f,-Math.max(BODY_MAX,Math.abs(f)-dt*9),Math.max(BODY_MAX,Math.abs(f)-dt*9))}
     if(P.slideCd>0)P.slideCd-=dt;
     {const rs=roofSurf(P.x,P.z);if(rs>P.y&&rs-P.y<.6&&inRoof(P.x,P.y+.15,P.z,0)){P.y=rs;if(P.vy<0)P.vy=0}}
@@ -4883,8 +4996,8 @@ function step(dt){if(STP.o){P.y-=STP.o;STP.o=0}try{padTick(dt)}catch(e){}landTic
     if(!P.ground)for(const i of [...near(P.x,P.z,PR)]){const b=boxes[i];if(b.nw||b.max.y<P.y+.15||b.min.y>P.y+1.5||!hitXZ(b,P.x,P.z,PR))continue;const pn=boxPen(b,P.x,P.z);if(pn<=0||pn>.4)continue;const e=.04,gx=(boxPen(b,P.x+e,P.z)-boxPen(b,P.x-e,P.z))/(2*e),gz=(boxPen(b,P.x,P.z+e)-boxPen(b,P.x,P.z-e))/(2*e),q=Math.min(pn,3*dt),qx=P.x-gx*q,qz=P.z-gz*q;if(!blocked(qx,qz,P.y,Hh)){P.x=qx;P.z=qz}}
     {const sw=P.ground&&P.y<-.9&&H(P.x,P.z)<-1.35&&!inRange(P.x,P.z);if(sw&&!P.swim)play('land',.5,.6);P.swim=sw}
     // escalada
-    const cd=mag>.08?{x:wx,z:wz}:{x:Math.sin(P.face),z:Math.cos(P.face)};const cl=P.slide>0?null:climbCheck(cd.x,cd.z);P.canClimb=cl?cl.type:false;
-    if(cl&&((S.climbMode==='facil'&&bl&&mag>.3)||(P.wantClimb>0&&bl)||(!P.ground&&P.vy<2&&cl.h>.45&&(mag>.2||P.vy<-2)&&!JET.up))){startClimb(cl,cd)}
+    wallTick(dt,wx,wz,mag);if(!P.climb&&!P.wk){const cd=mag>.08?{x:wx,z:wz}:{x:Math.sin(P.face),z:Math.cos(P.face)};const cl=P.slide>0?null:climbCheck(cd.x,cd.z);P.canClimb=cl?cl.type:false;
+    if(cl&&((S.climbMode==='facil'&&bl&&mag>.3)||(P.wantClimb>0&&bl)||(!P.ground&&P.vy<2&&cl.h>.45&&(mag>.2||P.vy<-2)&&!JET.up))){startClimb(cl,cd)}}
     if(P.wantClimb>0)P.wantClimb-=dt;
   }
   if(DROP.mode!=='ship'&&!P.car){archLock();if(!DROP.mode)mtLock(dt,P.slide>0||P.crouch?1.1:1.6)}
@@ -5029,7 +5142,7 @@ const T={};let fireN=0;const ctl=$('ctl'),joyEl=$('joy'),knob=$('knob');
 function look(dx,dy,k){if(SPEC.on)SPEC.look=now;if(DROP.ci>0&&Math.abs(dx)+Math.abs(dy)>.5)DROP.ci=0;k*=S.sens*(aiming?S['sensX'+S.optic]:1)*(1-(AA.fr||0));camYaw-=dx*k;camPitch=clamp(camPitch+dy*k,-.55,1.1)}
 ctl.addEventListener('touchstart',e=>{e.preventDefault();if(editing)return;sweepT(e.touches);if($('hWheel').classList.contains('on')&&![...e.changedTouches].some(t=>t.target.closest&&t.target.closest('#hWheel,#bHeal')))hwClose();
   for(const t of e.changedTouches){const el=t.target&&t.target.closest?t.target.closest('[data-act]'):null;
-    if(el){const a=el.dataset.act;el.classList.add('down');
+    if(el){const a=el.dataset.act;el.classList.add('down');if(a==='jump')P.jH=1;
       if(a==='fire'||a==='aimfire'){const af=a==='aimfire'||S.fireAim==='tiro';T[t.identifier]={k:'fire',x:t.clientX,y:t.clientY,el,af:af&&!aiming&&running&&!DROP.mode&&!P.car};if(T[t.identifier].af){aiming=true;$('bAim').classList.add('down')}fireN++;firing=true}
       else if(a==='aim'&&S.aimMode==='hold'){T[t.identifier]={k:'aimhold',x:t.clientX,y:t.clientY,el};if(running)aiming=true}
       else if(a==='jump'&&S.jumpCam){T[t.identifier]={k:'lookbtn',x:t.clientX,y:t.clientY,el};doAct(a)}
@@ -5047,7 +5160,7 @@ ctl.addEventListener('touchmove',e=>{e.preventDefault();if(editing)return;sweepT
     else if(o.k==='look'||o.k==='fire'||o.k==='lookbtn'||o.k==='aimhold'){look(t.clientX-o.x,t.clientY-o.y,.0011);o.x=t.clientX;o.y=t.clientY}}
 },{passive:false});
 // solta um toque (botão, joystick, tiro...) pelo id
-function endT(id){const o=T[id];if(!o)return;if(o.el)o.el.classList.remove('down');
+function endT(id){const o=T[id];if(!o)return;if(o.el){o.el.classList.remove('down');if(o.el.dataset.act==='jump')P.jH=0}
   if(o.k==='fire'){fireN--;if(fireN<=0){fireN=0;firing=false}if(o.af){aiming=false;$('bAim').classList.remove('down')}}if(o.k==='aimhold')aiming=false;if(o.k==='jet')jetRelease();if(o.k==='swap'){clearTimeout(o.tm);o.el.classList.remove('held');if(!o.done)doAct('swap')}if(o.k==='move'){joy.x=0;joy.y=0;knob.style.transform='';if(S.joyMode!=='fixed')joyEl.style.display='none'}delete T[id]}
 // toque que sumiu sem aviso de 'soltou' (botão redesenhado embaixo do dedo, notificação, app em segundo plano): solta na hora.
 // Era isso que deixava o tiro preso até reiniciar o jogo.
@@ -5059,12 +5172,12 @@ ctl.addEventListener('touchend',tEnd,{passive:false});ctl.addEventListener('touc
 for(const ev of ['touchstart','touchend','touchcancel'])addEventListener(ev,e=>{if(!ctl.contains(e.target))sweepT(e.touches)},{capture:true,passive:true});
 {const allUp=()=>{sweepT([]);firing=false;fireN=0};addEventListener('blur',allUp);addEventListener('pagehide',allUp);document.addEventListener('visibilitychange',()=>{if(document.hidden)allUp()})}
 // mouse em botões (desktop)
-ctl.addEventListener('mousedown',e=>{if(editing)return;const el=e.target.closest&&e.target.closest('[data-act]');if(el){e.stopPropagation();const a=el.dataset.act;if(a==='fire'||a==='aimfire')return;if(a==='jet'){jetPress();return}if(a==='rev'){RV.ms=true;addEventListener('mouseup',()=>{RV.ms=false},{once:true})}doAct(a)}});
+ctl.addEventListener('mousedown',e=>{if(editing)return;const el=e.target.closest&&e.target.closest('[data-act]');if(el){e.stopPropagation();const a=el.dataset.act;if(a==='fire'||a==='aimfire')return;if(a==='jet'){jetPress();return}if(a==='jump'){P.jH=1;addEventListener('mouseup',()=>{P.jH=0},{once:true})}if(a==='rev'){RV.ms=true;addEventListener('mouseup',()=>{RV.ms=false},{once:true})}doAct(a)}});
 addEventListener('keydown',e=>{keys[e.code]=true;if(!running)return;
-  const m={KeyF:'aim',Space:'jump',KeyR:'reload',KeyM:'map',KeyI:'info',KeyV:'cam',KeyQ:'abtac',KeyX:'abult',KeyZ:'abult',KeyT:'holster',KeyB:'dash'};if(m[e.code]){e.preventDefault();doAct(m[e.code])}
+  const m={KeyF:'aim',Space:'jump',KeyR:'reload',KeyM:'map',KeyI:'info',KeyV:'cam',KeyQ:'abtac',KeyX:'abult',KeyZ:'abult',KeyT:'holster',KeyB:'dash'};if(e.code==='Space'){if(e.repeat&&!P.ground){e.preventDefault();return}P.jH=1}if(m[e.code]){e.preventDefault();doAct(m[e.code])}
   if((e.code==='KeyC'||e.code==='ControlLeft')&&!e.repeat){e.preventDefault();jetPress()}
   if(e.code==='Escape')closeMap()});
-addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyC'||e.code==='ControlLeft')jetRelease()});
+addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space')P.jH=0;if(e.code==='KeyC'||e.code==='ControlLeft')jetRelease()});
 addEventListener('mouseup',()=>{if(P.jetHold&&MOUSE&&document.pointerLockElement)jetRelease()});
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousedown',e=>{if(e.button===2&&running&&MOUSE){aiming=true}});addEventListener('mouseup',e=>{if(e.button===2&&MOUSE)aiming=false});
