@@ -546,7 +546,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 245</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 246</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3828,7 +3828,7 @@ function brTick(DT0){let dt=DT0;if(POD.run&&!DROP.mode)shipMove(DT0);if(!BRB.on)
     if(!b.crS)b.crS=new Map();if(b.crS.size){for(const [o,q] of b.crS)o.quaternion.copy(q);b.crS.clear()}b.upd+=dt;const every=LWB?(dP<14?0:dP<60?1/15:1/6):dP<16?0:dP<40?1/60:dP<90?1/20:1/8;if(b.upd>=every||b.down||now-(b.help||-1e9)<300){b.mixer.update(b.upd);b.upd=0}
     b.y0=b.y;b.holder.position.set(b.x,b.y,b.z);b.fT=(b.fT||0)+((b.alive&&b.mode==='form'?(OBR.on?(b.pz===1?1.15:.18):DROP.mode==='fall'?1.05+.35*(DROP.dive||0):.18):b.mode==='fly'&&b.alive?.5:0)-(b.fT||0))*Math.min(1,dt*6);b.holder.rotation.set(b.fT-b.dy*PI/2*.96,b.face,0,'YXZ');
     b.box.min.set(b.x-.45,b.y,b.z-.45);b.box.max.set(b.x+.45,b.y+botHt(b),b.z+.45);if(b.down){b.box.min.x-=.3;b.box.min.z-=.3;b.box.max.x+=.3;b.box.max.z+=.3};if(b.alive){botDownPose(b);if(b.crW>.01&&b.mode==='ground')crouchBotPose(b);if(b.mv||b.mvo)botPar(b,dt)}if(b.alive&&(b.mode==='form'||b.mode==='fly'))botFallPose(b);else botSwimPose(b,dt);
-    if(b.jf===2&&b.alive&&b.mode==='ground')dashRem(b,dt,dP);
+    if(b.rem&&b.alive&&b.mode==='ground')windRem(b,dt,dP);
     const fl=b.alive&&(b.jt>0||b.mode==='fly'||b.mode==='form');for(const f of b.fl){f.visible=fl;if(fl)f.scale.set(1,.8+Math.random()*.5,1)}
     if(b.hum&&b.alive){if(!b.armed)b.gG.visible=false;}b.tag.visible=b.alive&&(SPEC.pure?dP<160:b.ally?dP<(b.down?400:70):b.down?dP<40:dP<22&&!!b.tgtV);if(b.tag.visible)b.tag.position.set(b.x,b.y+2.15-.6*(b.crW||0),b.z)}}
 // ================= CAÍDOS (trio), CAIXA DE ITENS, NOMES E ABATES NA TELA =================
@@ -4005,15 +4005,14 @@ const JPS=[{n:'DEMÔNIO RUBRO',d:'Vermelho com chifres · rastro vermelho',a:0xf
   {n:'COELHINHO ROSA',d:'Rosa com orelhinhas · rastro de estrelas',a:0xff9ae2,f:[1,.4,.9],img:'items/jp/jp4.png',model:'rosa',stars:1,nz:[[.082,-.195,-.184],[-.082,-.195,-.184]]}];
 // chama do jetpack na cor do modelo (rosa solta estrelas)
 const jetOff=()=>S.jetOn===false;
-// de onde sai o rastro: dos bicos do jetpack ou, no modo DASH, só dos pés (no pouso é sempre o jetpack)
-const _jx=new V3();function jetSrc(){if(!jetOff()||DROP.mode)return JET.noz.map(n=>n.getWorldPosition(new V3()));const o=[],B=EMB.B,fx=Math.sin(P.face),fz=Math.cos(P.face);if(!B)return o;
-  for(const n of ['LeftFoot','RightFoot'])if(B[n]){B[n].getWorldPosition(_jx);o.push(new V3(_jx.x-fx*.04,_jx.y-.07,_jx.z-fz*.04))}return o}
+// de onde sai o rastro: dos bicos do jetpack. No modo DASH não há rastro (quem aparece é o vento); no pouso é sempre o jetpack
+function jetSrc(){return !jetOff()||DROP.mode?JET.noz.map(n=>n.getWorldPosition(new V3())):[]}
 function jetEm(t,x,y,z){const S_=jpStyle(),F=S_.f,q=emit(S_.stars?(t==='jetw'?'starw':'star'):t,x,y,z);if(q&&!S_.stars){const w=t==='jetw'?.35:0;if(!w)q.s.material.blending=THREE.NormalBlending;/* cor cheia mesmo em fundo claro */q.s.material.color.setRGB(F[0]+(1-F[0])*w,F[1]+(1-F[1])*w,F[2]+(1-F[2])*w)}return q}
 function jpStyle(){const i=(PROF&&PROF.jp)|0;return JPS[i]||JPS[0]}
 function jetPress(){if(P.down||!running||DROP.mode||P.climb||P.hop||P.car||P.swim||P.dead)return;const bj=$('bJet');bj.classList.add('down');setTimeout(()=>bj.classList.remove('down'),160);
   if(P.fuelU<99.5){sfx(160,.08,.15);toastMsg('Subida recarregando');return}
   if(P.crouch)setCrouch(false);if(P.ground){P.ground=false;P.y+=.05}P.vy=Math.max(P.vy,0)*.35+JET_UP;{const i=input();let dx=Math.sin(P.face),dz=Math.cos(P.face),jf=JET_FWD0;if(i.mag>.2){jf=JET_FWD;const f=camFwd(),r=camRight();dx=r.x*i.ix+f.x*i.iy;dz=r.z*i.ix+f.z*i.iy;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}JET.fx=dx*jf;JET.fz=dz*jf;P.vx=JET.fx;P.vz=JET.fz;JET.dx=dx;JET.dz=dz}P.fuelU=0;JET.up=.5;JET.br=1;JET.fw=true;JET.dsh=0;JET.fq=1;JET.burst=.45;P.jetIdle=0;EMB.kick=1;EMB.jT=0;EMB.jOn=true;
-  if(!SND.buf.jet)sfx(900,.18,.22);for(const n of JET.noz){n.getWorldPosition(_v1);for(let i=0;i<10;i++)jetEm('jet',_v1.x,_v1.y,_v1.z)}}
+  if(!SND.buf.jet)sfx(900,.18,.22);for(const v of jetSrc())for(let i=0;i<10;i++)jetEm('jet',v.x,v.y,v.z)}
 // ================= HABILIDADES DA ASH =================
 // Passiva  Carga Instantânea: abate recarrega todo o jetpack.
 // Tática   Evasiva Rápida (20 s): avanço rápido para onde você vai, desvia de tiros durante o avanço, fica imune a efeitos de habilidades por 1,5 s e recarrega a arma.
@@ -4328,11 +4327,45 @@ function packFit(root,pack,ig){let sm=null;root.traverse(o=>{if(o.isSkinnedMesh&
 const _pkS=new V3();
 function placePack(){const B=EMB.B,s2=B.Spine2||B.Spine1;if(!s2)return;const k=chKey(CHAR,SKIN)+'_'+JET.st+(JPM[jpStyle().model]?'m':'');if(EMB.pkK!==k){EMB.pkK=k;const o=JET.pack;if(!o.userData.s0)o.userData.s0=o.scale.x;o.position.set(0,0,0);o.quaternion.set(0,0,0,1);o.scale.setScalar(o.userData.s0);const ig=[];for(const n of JET.noz)n.traverse(q=>{if(q!==n)ig.push(q)});EMB.pkM=packFit(EMB.root,o,ig)}
   if(!EMB.pkM)return;_pm.multiplyMatrices(s2.matrixWorld,EMB.pkM);_pm.decompose(JET.pack.position,JET.pack.quaternion,_pkS);JET.pack.scale.copy(_pkS);JET.pack.updateMatrixWorld(true)}
+// ---------- VENTO do modo DASH: linhas de ar dos dois lados do corpo, redemoinho atrás e poeira clara na saída.
+// Tudo em uma malha só (1 desenho), que só existe na tela enquanto o vento dura. No modo Jetpack não aparece: lá é o rastro do jetpack ----------
+const WND={N:WEAK?24:44,K:WEAK?12:16,L:[],m:null,n:0},_w0=new V3(),_w1=new V3(),_w2=new V3(),_w3=new V3(),_wU=new V3(0,1,0);
+function wndMesh(){const {N,K}=WND,g=new THREE.BufferGeometry(),ix=[];for(let s=0;s<N;s++)for(let i=0;i<K-1;i++){const a=(s*K+i)*3;ix.push(a,a+1,a+3,a+1,a+4,a+3,a+1,a+2,a+4,a+2,a+5,a+4)}/* 3 pontos na largura: forte no meio e some nas bordas */
+  g.setIndex(ix);g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*K*9),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*K*12),4));
+  const m=WND.m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.frustumCulled=false;m.renderOrder=3;m.visible=false;scene.add(m);
+  for(let i=0;i<N;i++)WND.L.push({t:9,T:0,k:0,p:new V3(),d:new V3(),a:new V3(),b:new V3(),v:new V3(),q:0,r0:0,r1:0,w:0,l:0,tw:0,o:0})}
+// k: 0 = linha do lado, 1 = redemoinho atrás
+function wndAdd(k,x,y,z,d,v,T){if(!WND.m)wndMesh();let o=WND.L[0],m=-1;for(const q of WND.L){const f=q.t>=q.T?9:q.t/q.T;if(f>m){m=f;o=q;if(f===9)break}}
+  o.k=k;o.t=0;o.T=T;o.p.set(x,y,z);o.d.copy(d);o.a.crossVectors(d,_wU);if(o.a.lengthSq()<.05)o.a.set(Math.cos(P.face),0,-Math.sin(P.face));o.a.normalize();o.b.crossVectors(o.a,d).normalize();o.v.copy(v);return o}
+// S guarda o ritmo de quem está usando; c = meio do corpo
+function windGust(S,x,y,z,vx,vy,vz,dt){const sp=Math.hypot(vx,vy,vz);if(sp<2.5)return;const d=_w0.set(vx/sp,vy/sp,vz/sp),R=Math.random;
+  if(!S.on){S.on=1;S.ac=4;
+    const g=groundAt(x,z,y);if(y-g<1.6)for(let i=0;i<5;i++){const q=emit('dust',x+(R()-.5)*.5,g+.12,z+(R()-.5)*.5);if(q){q.s.material.color.setHex(0xe9f1f6);q.life=q.max=.3+R()*.2;q.s0=.25;q.s1=.95;q.a=.3;q.vx=-vx*.12+(R()-.5)*1.6;q.vz=-vz*.12+(R()-.5)*1.6;q.vy=.4+R()*.6}}}
+  let h;S.ac+=dt*(WEAK?42:78);while(S.ac>=1){S.ac--;S.i=(S.i||0)+1;
+    if(S.i%3){/* laterais: passam rente ao corpo, da frente para trás */const sg=S.i%2?1:-1,f=(R()-.5)*1.7,r=.4+R()*.24,o=wndAdd(0,x+d.x*(h=.6+R()*.5),y+d.y*h,z+d.z*h,d,_w1.set(vx,vy,vz).multiplyScalar(.34+R()*.12),.24+R()*.14);o.q=sg>0?f*.75:PI-f*.75;o.r0=r;o.r1=r*(1.3+R()*.55);o.l=1.5+R()*1.2;o.w=.045+R()*.05;o.o=.85+R()*.15;o.tw=R()*6}
+    else{/* atrás: o ar gira e vai abrindo */const o=wndAdd(1,x-d.x*.3,y-d.y*.3+(R()-.5)*.3,z-d.z*.3,d,_w1.set(vx,vy,vz).multiplyScalar(.42+R()*.1),.34+R()*.18);o.q=R()*2*PI;o.r0=.16+R()*.14;o.r1=.32+R()*.24;o.l=1.2+R()*.9;o.w=.06+R()*.05;o.o=.4+R()*.25;o.tw=(S.i%2?1:-1)*(1.2+R()*1.1)}}}
+function wndTick(dt){const W=WND;if(!W.m)return;let v=false;for(const o of W.L)if(o.t<o.T){o.t+=dt;if(o.t<o.T)v=true}W.m.visible=v;if(!v)return;
+  const pa=W.m.geometry.attributes.position,ca=W.m.geometry.attributes.color,A=pa.array,C=ca.array,K=W.K;camera.getWorldPosition(_w3);
+  for(let s=0;s<W.N;s++){const o=W.L[s],i0=s*K;if(o.t>=o.T){if(!o.z){A.fill(0,i0*9,(i0+K)*9);C.fill(0,i0*12,(i0+K)*12);o.z=1}continue}o.z=0;
+    const u=o.t/o.T,g=.3+.7*Math.min(1,u*2.4),en=Math.min(1,u*5)*Math.pow(1-u,.75);o.p.addScaledVector(o.v,dt);
+    const at=(f,t)=>{let a,r,b;if(o.k===1){a=o.q+o.tw*f+u*o.tw*.45;r=(o.r0+(o.r1-o.r0)*Math.pow(f,.8))*(.75+.45*u);b=f*o.l*g}else{a=o.q;r=o.r0+(o.r1-o.r0)*f*f+Math.sin(f*4+o.tw)*.022;b=f*o.l*g}
+      const c=Math.cos(a)*r,n=Math.sin(a)*r*(o.k===0?1.15:1);return t.set(o.p.x+o.a.x*c+o.b.x*n-o.d.x*b,o.p.y+o.a.y*c+o.b.y*n-o.d.y*b,o.p.z+o.a.z*c+o.b.z*n-o.d.z*b)};
+    for(let i=0;i<K;i++){const f=i/(K-1),q=at(f,_w1),h=at(f+.03,_w2).sub(q),tx=_w3.x-q.x,ty=_w3.y-q.y,tz=_w3.z-q.z,cd=Math.hypot(tx,ty,tz);
+      let nx=h.y*tz-h.z*ty,ny=h.z*tx-h.x*tz,nz=h.x*ty-h.y*tx;const l=Math.hypot(nx,ny,nz)||1,tp=Math.pow(Math.sin(PI*Math.min(1,f*.96+.03)),.7),w=o.w*(.3+.7*tp)/l;nx*=w;ny*=w;nz*=w;
+      const j=(i0+i)*9,c=(i0+i)*12,al=o.o*en*tp*clamp((cd-1)/1.6,0,1);A[j]=q.x+nx;A[j+1]=q.y+ny;A[j+2]=q.z+nz;A[j+3]=q.x;A[j+4]=q.y;A[j+5]=q.z;A[j+6]=q.x-nx;A[j+7]=q.y-ny;A[j+8]=q.z-nz;
+      for(let k=0;k<12;k+=4){C[c+k]=.9;C[c+k+1]=.97;C[c+k+2]=1;C[c+k+3]=k===4?al:0}}}
+  pa.needsUpdate=ca.needsUpdate=true}
+const WNP={};// vento do próprio jogador: só no modo DASH, enquanto o impulso (lados ou subir) empurra
+function windMe(dt,vis){const on=jetOff()&&!DROP.mode&&vis&&(JET.burst>0||JET.up>0)&&!P.dead&&!P.down;if(on)windGust(WNP,P.x,P.y+.95,P.z,P.vx,P.vy*(JET.up>0?1:.35),P.vz,dt);else WNP.on=0}
+// os outros jogadores que estão no modo DASH
+function windRem(b,dt,d){const S=b.wnd||(b.wnd={});const y=b.y;if(S.x!==undefined&&dt>0){const k=Math.min(1,dt*18),c=v=>clamp(v,-30,30);S.vx=(S.vx||0)+(c((b.x-S.x)/dt)-(S.vx||0))*k;S.vy=(S.vy||0)+(c((y-S.y)/dt)-(S.vy||0))*k;S.vz=(S.vz||0)+(c((b.z-S.z)/dt)-(S.vz||0))*k}S.x=b.x;S.y=y;S.z=b.z;
+  if(b.jf===2&&d<70)windGust(S,b.x,y+.95,b.z,S.vx||0,(S.vy||0)*.6,S.vz||0,dt);else S.on=0}
 function updJet(dt){{const si=(PROF.jp|0);if(JET.pack&&JET.st!==si){scene.remove(JET.pack);JET.pack=null}if(!JET.pack&&EMB.ok){JET.noz=[];JET.st=si;JET.pack=buildJetpack(jpStyle(),JET.noz,WEAK);scene.add(JET.pack);if(!JET.rib.length)JET.rib=[makeRibbon(),makeRibbon()]}}
   if(!JET.pack)return;const jVis=EMB.ok&&EMB.holder.visible&&EMB.root.visible&&!(adsT>.5&&(S.adsView==='luneta'||S.optic>2));JET.pack.visible=jVis&&!POD.me;placePack();
   const dropOn=(DROP.mode==='fall'||DROP.mode==='glide')&&!POD.me,on=JET.up>0||JET.burst>0||JET.hop>0||dropOn,TL=dropOn?2.6:.42;if(JET.burst>0)JET.burst-=dt;if(JET.hop>0){JET.hop-=dt;if(P.ground&&JET.hop<.5)JET.hop=0}
   if(!(JET.up>0)||P.ground)P.jetIdle+=dt;{const om=AB.over>0?1+AB.stk:1;if(P.jetIdle>.15){P.fuel=Math.min(100,P.fuel+JET_RD*om*dt)}P.fuelU=Math.min(100,P.fuelU+JET_RU*om*dt)}
   jetHud(dt);
+  windMe(dt,jVis);wndTick(dt);
   const SRC=jetSrc();while(JET.rib.length<SRC.length)JET.rib.push(makeRibbon());
   JET.rib.forEach((R,i)=>{const has=i<SRC.length;if(has)_v1.copy(SRC[i]);if(on&&has&&jVis){const nr=DROP.near||0,p0=R.pts[0],p1=R.pts[1];if(dropOn&&p1&&p1.t-p0.t<.034)p0.p.copy(_v1);else R.pts.unshift({p:_v1.clone(),t:0});if(dropOn){for(let n=dt*(20+75*nr);n>0&&(n>=1||Math.random()<n);n--){const q=jetEm('jet',_v1.x,_v1.y-.1,_v1.z);if(q){q.vy=-7-6*nr-Math.random()*4;q.s0*=1.5+nr*1.3;q.life=q.max=q.max*(1+nr*.6)}}}const ST=jpStyle().stars;if(ST){if(Math.random()<dt*(dropOn?34:26)){const q=emit('star',_v1.x,_v1.y,_v1.z);if(q){q.vy=-2.5-Math.random()*2}}if(Math.random()<dt*18)emit('starw',_v1.x,_v1.y,_v1.z)}else{if(Math.random()<dt*40){const q=jetEm('jet',_v1.x,_v1.y,_v1.z);if(q){q.vy=-5-Math.random()*3}}if(Math.random()<dt*30)jetEm('jetw',_v1.x,_v1.y,_v1.z)}}
     for(const q of R.pts)q.t+=dt;while(R.pts.length&&(R.pts.length>R.N||R.pts[R.pts.length-1].t>TL))R.pts.pop();
@@ -4617,8 +4650,6 @@ function botPar(b,dt){const now_=performance.now();if(!b.alive||b.down){b.mv=b.m
   if(M.k!=='k'){if(b.mv)mvArma(b,1);else mvArma(b,0)}}
 // poeira de quando o pé empurra a parede
 function wkPuff(J,K){for(let i=0;i<8;i++){const o=()=>(Math.random()-.5)*.22,q=emit('dust',(J.fxx??K.wx+K.nx*.12)+o(),(J.fyy??(K.fy??K.y0+.42))-.06+o(),(J.fzz??K.wz+K.nz*.12)+o());if(q){q.s.material.color.setHex(0xf1ece4);q.life=q.max=.36+Math.random()*.22;q.s0=.3;q.s1=1.05;q.a=.34;q.vx=K.nx*.5+(Math.random()-.5)*1.5;q.vz=K.nz*.5+(Math.random()-.5)*1.5;q.vy=(Math.random()-.4)*1.2}}}
-// rastro do modo DASH nos outros jogadores: sai dos pés
-function dashRem(b,dt,d){if(d>70||Math.random()>dt*45)return;const G=b.rgm&&b.rgm.root===b.root?b.rgm:b.rgm=rgMake(b);if(!G)return;const F=(b.st&&b.st.f)||JPS[0].f;for(const n of ['LeftFoot','RightFoot']){const o=G.B[n];if(!o)continue;o.getWorldPosition(_wd);const q=emit('jet',_wd.x,_wd.y-.05,_wd.z);if(q){q.s.material.blending=THREE.NormalBlending;q.s.material.color.setRGB(F[0],F[1],F[2]);q.vy=-2-Math.random()*2}}}
 const WAL={H:5.9,HA:4.9,D:.37,ST:.8,TS:.31,HOLD:.19,n:0,k:0},WKJ={on:false,w:0,t:0};
 // matéria sólida no ponto (pedras e montanhas não são paredes de escalar)
 function wSolid(x,y,z,rk){for(const i of near(x,z,.02)){const b=boxes[i];if(!b.nw&&y>b.min.y&&y<b.max.y&&hitXZ(b,x,z,.01))return b}if(!SHAPES.length)return null;const s=shapeHit(x,y,z,0);return s&&(rk||!s.rk)?s:null}
@@ -6322,7 +6353,7 @@ const TABS=[
    {k:'aimAssist',l:'Modo de mira',o:[['forte','Mira assistida'],['leve','Mira padrão'],['off','Controle total']],note:'Controle total: sem nenhuma ajuda, a mira vai só para onde você mexe. Mira padrão: ajuda leve. Mira assistida: ajuda forte. Na ajuda, Ajuda a mirar nas adversárias: a mira fica mais lenta ao passar por cima delas, puxa de leve para o corpo enquanto você atira ou mira, e tiros que passam raspando contam como acerto.'},
    {k:'fireAim',l:'Atirar e mirar ao mesmo tempo',o:[['off','Desligado'],['tiro','ATIRAR já mira'],['botao','Botão MIRA+TIRO']],note:'ATIRAR já mira: segurar o botão de tiro entra na mira e atira junto, ao soltar sai da mira. Botão MIRA+TIRO: aparece um botão extra que faz as duas coisas, e o ATIRAR normal continua igual.'},
    {k:'aimMode',l:'Modo de mira',o:[['toggle','Tocar'],['hold','Segurar']],note:'Tocar: um toque entra e outro sai da mira. Segurar: mira enquanto o dedo estiver no botão MIRAR.'},
-   {h:'Tela'},{k:'jetOn',l:'Impulso para os lados e para cima',o:[[true,'Jetpack'],[false,'DASH']],note:'Jetpack: o jato e o rastro saem do jetpack. DASH: tudo funciona igual, com o som e o rastro, mas o rastro sai dos pés e nada sai do jetpack. No pouso o jetpack funciona nos dois.'},{k:'mmap',l:'Minimapa na tela',o:ON,note:'Mostra o mapa em volta, a seta de para onde você olha e a zona. Dá para mover e mudar o tamanho em Personalizar HUD.'},{k:'info',l:'Mostrar FPS e ping',o:ON,note:'Mostra só FPS e ping (tempo até o servidor). Dá para mover em Personalizar HUD.'}]},
+   {h:'Tela'},{k:'jetOn',l:'Impulso para os lados e para cima',o:[[true,'Jetpack'],[false,'DASH']],note:'Jetpack: o jato e o rastro saem do jetpack. DASH: tudo funciona igual, com um efeito de vento em volta do corpo, e nada sai do jetpack. No pouso o jetpack funciona nos dois.'},{k:'mmap',l:'Minimapa na tela',o:ON,note:'Mostra o mapa em volta, a seta de para onde você olha e a zona. Dá para mover e mudar o tamanho em Personalizar HUD.'},{k:'info',l:'Mostrar FPS e ping',o:ON,note:'Mostra só FPS e ping (tempo até o servidor). Dá para mover em Personalizar HUD.'}]},
  {id:'jogo',n:'Jogabilidade',rows:[{h:'Cura e escudo'},{k:'healMode',l:'Botão de cura',o:[['roda','Roda de itens'],['rapido','Modo rápido']],note:'Roda de itens: o botão abre uma roda com seringa, kit médico, célula e bateria de escudo, e você escolhe. Modo rápido: um toque já usa o melhor item (escudo primeiro, depois vida).'},{h:'Mover'},{k:'jumpCam',l:'Usar o botão Pular para girar a câmera',o:ON},
    {h:'Escalar'},{k:'climbMode',l:'Escalada automática',o:[['trad','Não'],['facil','Sim']],note:'Não: perto de uma parede o botão PULAR vira ESCALAR, e você escolhe quando subir. Sim: ela sobe sozinha ao correr contra a parede.'},
    {k:'climbHint',l:'Aviso de escalada',o:ON},{k:'wallJump',l:'Saltar nas paredes',o:ON,note:'Sim: segurando o botão PULAR, o personagem bate o pé na parede e salta (de frente volta para trás, de lado vai para a frente). Não: na parede o pulo só serve para escalar.'}]},

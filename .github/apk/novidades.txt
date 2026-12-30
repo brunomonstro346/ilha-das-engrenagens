@@ -1,3 +1,8 @@
+# 246
+- Modo DASH: efeito de vento dos lados e atrás do personagem ao usar o dash
+- Modo DASH: saiu o rastro laranja dos pés; nada mais sai do jetpack ao subir
+- Os outros jogadores também veem o vento no online
+
 # 245
 - Atirando e andando para os lados, o corpo de cima acompanha: quadril e tronco viram juntos
 - A arma acompanha o corpo quando ele vira ou troca de lado, também com a mira aberta
