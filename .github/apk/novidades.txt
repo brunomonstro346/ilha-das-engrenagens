@@ -1,3 +1,8 @@
+# 242
+- Nova opção em Jogabilidade: ligar ou desligar o salto nas paredes
+- Opção de usar ou não o jetpack: desligado, a mochila continua nas costas, o jato não sai e só o DASH funciona
+- Jogo mais leve: a placa de vídeo só recebe a parte do mapa que aparece na tela
+
 # 241
 - Escalada nova: toque no pulo em frente a uma parede e o personagem sobe com as mãos se alternando, agarra a beirada e puxa o corpo para cima
 - Pulo na parede: segure o botão de pulo e ele bate o pé na parede (de frente volta para trás, de lado pula para a frente)
