@@ -563,7 +563,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 253</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 254</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3317,9 +3317,9 @@ function loopV(n,v,rate,bus){const b=SND.buf[n];if(!ac||!b)return;let L=SND.lp[n
 // ================= VOZES DOS PERSONAGENS =================
 // Um arquivo por personagem com todas as falas coladas; aqui fica onde cada uma começa e o tamanho (em bytes). Só abre a fala que vai tocar, para não encher a memória.
 const VOZ={ash:{f:'voz_ash',matou:[[0,19226],[19226,18390],[37616,16300],[53916,15673],[69589,16091]],ajuda:[[85680,17972],[103652,19853],[123505,19226],[142731,12538],[155269,22569]],inimigo:[[177838,9404],[187242,20062],[207304,16091]],local:[[223395,23405],[246800,20688]],escolha:[[267488,16927],[284415,26540],[310955,26331],[337286,17554],[354840,27794]],tatica:[[382634,5433],[388067,13165],[401232,11702],[412934,10448],[423382,9404]],suprema:[[432786,21733],[454519,20688],[475207,14837],[490044,24868],[514912,18808]],vida:[[533720,21524],[555244,17345],[603935,17763]],escudo:[[572589,11911],[584500,19435],[603935,17763]]},
-vita:{f:'voz_vita',ajuda:[[0,19017],[19017,25495],[44512,22360],[66872,20480],[87352,21315]],inimigo:[[108667,20480],[129147,18599],[147746,15673]],local:[[163419,15882],[179301,20688]],escolha:[[299670,24659],[324329,21524],[345853,29466],[375319,19226],[394545,21315]],vida:[[199989,25286],[225275,23823],[283788,15882]],escudo:[[249098,17345],[266443,17345],[283788,15882]]},
-tork:{f:'voz_tork',matou:[[0,14210],[14210,21315],[35525,18808],[54333,11284],[65617,7105]],ajuda:[[72722,21315],[94037,27376],[121413,21315],[142728,29048],[171776,24659]],inimigo:[[196435,13583],[210018,20062],[230080,20688]],local:[[250768,14837],[265605,19435]],escolha:[[383885,22151],[406036,35735],[441771,23196],[464967,21524],[486491,15673]],vida:[[285040,26331],[311371,21106],[366122,17763]],escudo:[[332477,19017],[351494,14628],[366122,17763]]},
-kai:{f:'voz_kai',ajuda:[[0,25913],[25913,19017],[44930,20688],[65618,20062],[85680,21733]],inimigo:[[107413,10240],[117653,22778],[140431,25286]],local:[[165717,15255],[180972,19435]],escolha:[[302387,19853],[322240,15046],[337286,11911],[349197,17763],[366960,18390]],vida:[[200407,23405],[223812,23614],[284415,17972]],escudo:[[247426,19017],[266443,17972],[284415,17972]]}};
+vita:{f:'voz_vita',matou:[[415860,19644],[435504,19644],[455148,20480],[475628,15673],[491301,17972]],ajuda:[[0,19017],[19017,25495],[44512,22360],[66872,20480],[87352,21315]],inimigo:[[108667,20480],[129147,18599],[147746,15673]],local:[[163419,15882],[179301,20688]],escolha:[[299670,24659],[324329,21524],[345853,29466],[375319,19226],[394545,21315]],tatica:[[509273,17136],[526409,12747],[539156,13374],[552530,13792],[566322,17136]],suprema:[[583458,22151],[605609,18599],[624208,22778],[646986,24659],[671645,21733]],vida:[[199989,25286],[225275,23823],[283788,15882]],escudo:[[249098,17345],[266443,17345],[283788,15882]]},
+tork:{f:'voz_tork',matou:[[0,14210],[14210,21315],[35525,18808],[54333,11284],[65617,7105]],ajuda:[[72722,21315],[94037,27376],[121413,21315],[142728,29048],[171776,24659]],inimigo:[[196435,13583],[210018,20062],[230080,20688]],local:[[250768,14837],[265605,19435]],escolha:[[383885,22151],[406036,35735],[441771,23196],[464967,21524],[486491,15673]],tatica:[[502164,12329],[514493,17554],[532047,13583],[545630,15673],[561303,19644]],suprema:[[580947,23405],[604352,22151],[626503,24450],[650953,24450],[675403,25286]],vida:[[285040,26331],[311371,21106],[366122,17763]],escudo:[[332477,19017],[351494,14628],[366122,17763]]},
+kai:{f:'voz_kai',matou:[[385350,14210],[399560,21942],[421502,17554],[439056,12747],[451803,19644]],ajuda:[[0,25913],[25913,19017],[44930,20688],[65618,20062],[85680,21733]],inimigo:[[107413,10240],[117653,22778],[140431,25286]],local:[[165717,15255],[180972,19435]],escolha:[[302387,19853],[322240,15046],[337286,11911],[349197,17763],[366960,18390]],tatica:[[471447,11284],[482731,10240],[492971,14001],[506972,10657],[517629,15673]],suprema:[[533302,12120],[545422,17136],[562558,19853],[582411,17763],[600174,16300]],vida:[[200407,23405],[223812,23614],[284415,17972]],escudo:[[247426,19017],[266443,17972],[284415,17972]]}};
 // quem fala mais importante interrompe; repete: espera em ms antes de falar de novo na mesma situação
 const VZK={ajuda:[6,8e3],suprema:[5,0],tatica:[4,0],inimigo:[3,1800],local:[3,1800],vida:[3,2500],escudo:[3,2500],matou:[2,3500],escolha:[1,0]};
 const VZ={ab:{},ld:{},nx:{},ul:{},t:{},sp:{},dT:0,sel:null,bt:0};
@@ -4097,10 +4097,10 @@ function vitaHealAll(cx,cz,r,hp,sh,onlyMe){let n=0;const near=Math.hypot(P.x-cx,
   if(near){if(INV.hp<100&&hp){INV.hp=Math.min(100,INV.hp+hp);n++}else if(sh&&INV.shMax&&INV.sh<INV.shMax){INV.sh=Math.min(INV.shMax,INV.sh+sh);n++}}
   const m=ARN.match;if(!onlyMe&&m)for(const b of m.bots){if(b.dead||b.team!=='blue'||Math.hypot(b.x-cx,b.z-cz)>r)continue;if(b.hp<100){b.hp=Math.min(100,b.hp+(hp||sh));n++}}
   if(n)updInvHud();return near}
-function vitaTac(){if(!running||DROP.mode||P.car||P.dead)return;if(AB.tac.t>0){sfx(160,.06,.1);return}AB.tac.t=AB.tac.cd;vitaFx();
+function vitaTac(){if(!running||DROP.mode||P.car||P.dead)return;if(AB.tac.t>0){sfx(160,.06,.1);return}AB.tac.t=AB.tac.cd;vitaFx();vzEu('tatica',150);
   const f=Math.sin(P.face),c=Math.cos(P.face),x=P.x+f*2.2,z=P.z+c*2.2;VITA.dp.set(x,groundAt(x,z,P.y+1.5),z);VITA.dT=8;VITA.tick=0;
   play('heal',.8,1.2,()=>sfx(880,.15,.15));toastMsg('DRONE MÉDICO');abHud(true)}
-function vitaUlt(){if(!running||DROP.mode||P.car||P.dead)return;if(AB.ult.ch<1){sfx(160,.06,.1);return}AB.ult.ch--;if(AB.ult.t<=0)AB.ult.t=AB.ult.cd;vitaFx();
+function vitaUlt(){if(!running||DROP.mode||P.car||P.dead)return;if(AB.ult.ch<1){sfx(160,.06,.1);return}AB.ult.ch--;if(AB.ult.t<=0)AB.ult.t=AB.ult.cd;vitaFx();vzEu('suprema',150);
   INV.hp=100;if(INV.shMax)INV.sh=Math.min(INV.shMax,INV.sh+50);const m=ARN.match;if(m)for(const b of m.bots)if(!b.dead&&b.team==='blue'&&Math.hypot(b.x-P.x,b.z-P.z)<15){b.hp=100;b.dr=6}
   VITA.dr=6;VITA.waveT=.8;VITA.wave.position.set(P.x,P.y+1,P.z);VITA.wave.visible=true;updInvHud();for(let i=0;i<40;i++)emit('heal',P.x+(Math.random()-.5)*3,P.y+Math.random()*2,P.z+(Math.random()-.5)*3);
   play('heal',1,.8,()=>sfx(500,.4,.25));banner('PULSO VITAL','Vida cheia · +50 escudo · 30% menos dano por 6 s',1.8);abHud(true)}
@@ -4141,7 +4141,7 @@ function shieldBlock(a,b){for(const w of TORK.walls){if(w.t<=0)continue;const da
   return null}
 function shieldHitFx(p){for(let i=0;i<3;i++)emit('spark',p.x,p.y,p.z);const dP=Math.hypot(p.x-P.x,p.z-P.z);if(dP<40)sfx(1800+Math.random()*600,.04,clamp(.12-dP/400,.02,.1));
   for(const w of TORK.walls)if(Math.hypot(p.x-w.x,p.z-w.z)<w.hw+.5)w.hit=.15;if(TORK.domeT>0&&p.distanceTo(TORK.dc)<6.5)TORK.dhit=.15}
-function torkTac(){if(!running||DROP.mode||P.car||P.dead)return;if(AB.tac.t>0){sfx(160,.06,.1);return}AB.tac.t=AB.tac.cd;
+function torkTac(){if(!running||DROP.mode||P.car||P.dead)return;if(AB.tac.t>0){sfx(160,.06,.1);return}AB.tac.t=AB.tac.cd;vzEu('tatica',150);
   const f=Math.sin(P.face),c=Math.cos(P.face),x=P.x+f*2.6,z=P.z+c*2.6,y0=groundAt(x,z,P.y+1.2);
   let w=TORK.walls[0];if(!w){const g=new THREE.Group(),m=new THREE.Mesh(new THREE.PlaneGeometry(5,2.6),shieldMat(3.2,1.7));m.position.y=1.3;g.add(m);
     const em=new THREE.MeshBasicMaterial({color:0xb8ffb0,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
@@ -4150,7 +4150,7 @@ function torkTac(){if(!running||DROP.mode||P.car||P.dead)return;if(AB.tac.t>0){s
     scene.add(g);w={g,m,em,t:0,hw:2.5,h:2.6};TORK.walls.push(w)}
   w.x=x;w.z=z;w.y0=y0;w.nx=f;w.nz=c;w.t=10;w.up=0;w.g.position.set(x,y0,z);w.g.rotation.y=P.face;w.g.visible=true;w.g.scale.set(1,.01,1);
   for(let i=0;i<14;i++)emit('spark',x+(Math.random()-.5)*5*c,y0+.1,z-(Math.random()-.5)*5*f);play('steam',.6,1.8,()=>sfx(600,.2,.2));toastMsg('MURALHA DE ENERGIA');abHud(true)}
-function torkUlt(){if(!running||DROP.mode||P.car||P.dead)return;if(AB.ult.ch<1){sfx(160,.06,.1);return}AB.ult.ch--;if(AB.ult.t<=0)AB.ult.t=AB.ult.cd;
+function torkUlt(){if(!running||DROP.mode||P.car||P.dead)return;if(AB.ult.ch<1){sfx(160,.06,.1);return}AB.ult.ch--;if(AB.ult.t<=0)AB.ult.t=AB.ult.cd;vzEu('suprema',150);
   if(!TORK.dome){const geo=new THREE.SphereGeometry(6,40,20,0,PI*2,0,PI/2);TORK.dome=new THREE.Mesh(geo,shieldMat(10,3));TORK.dome.renderOrder=3;scene.add(TORK.dome)}
   const y=groundAt(P.x,P.z,P.y+1);TORK.dc.set(P.x,y,P.z);TORK.dome.position.copy(TORK.dc);TORK.dome.visible=true;TORK.dome.scale.setScalar(.05);TORK.domeT=12;
   if(INV.shMax)INV.sh=INV.shMax;else INV.hp=Math.min(100,INV.hp+25);updInvHud();for(let i=0;i<30;i++){const a=Math.random()*PI*2;emit('spark',P.x+Math.cos(a)*6,y+.2,P.z+Math.sin(a)*6)}
@@ -4180,12 +4180,12 @@ function kaiMk(b){if(b.kmk)return b.kmk;if(!KAI.mkTex){const c=document.createEl
 function kaiReveal(b,t){if(CHAR!=='kai')return;const o=KAI.marks.get(b)||0;if(t>o)KAI.marks.set(b,t);kaiMk(b)}
 function kaiPrint(x,y,z,a,side){let p=KAI.prints[KAI.pi];if(!p){const m=new THREE.Mesh(new THREE.PlaneGeometry(.16,.3),new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));m.rotation.order='YXZ';m.rotation.x=-PI/2;scene.add(m);p={m,t:0};KAI.prints[KAI.pi]=p}
   KAI.pi=(KAI.pi+1)%70;p.t=6;p.m.visible=true;p.m.rotation.y=a;p.m.position.set(x+Math.cos(a)*.13*side,y+.04,z-Math.sin(a)*.13*side)}
-function kaiTac(){if(!running||DROP.mode||P.car||P.dead)return;if(AB.tac.t>0){sfx(160,.06,.1);return}AB.tac.t=AB.tac.cd;
+function kaiTac(){if(!running||DROP.mode||P.car||P.dead)return;if(AB.tac.t>0){sfx(160,.06,.1);return}AB.tac.t=AB.tac.cd;vzEu('tatica',150);
   const fx=Math.sin(camYaw),fz=Math.cos(camYaw);let n=0;for(const b of kaiFoes()){const dx=b.x-P.x,dz=b.z-P.z,d=Math.hypot(dx,dz);if(d>60||d<.1)continue;if((dx*fx+dz*fz)/d<Math.cos(65*PI/180)&&d>6)continue;kaiReveal(b,6);n++}
   kaiWave(60,0xff8a2a);play('click',.8,.6,()=>sfx(1400,.25,.15));setTimeout(()=>sfx(2200,.12,.08),250);toastMsg(n?n+(n>1?' INIMIGOS DETECTADOS':' INIMIGO DETECTADO'):'NENHUM INIMIGO NA VARREDURA');abHud(true)}
 function kaiWave(R,col){if(!KAI.wave){KAI.wave=new THREE.Mesh(new THREE.RingGeometry(.92,1,96),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false}));KAI.wave.rotation.x=-PI/2;scene.add(KAI.wave)}
   KAI.wave.material.color.set(col);KAI.wave.position.set(P.x,P.y+.15,P.z);KAI.wave.visible=true;KAI.waveT=.9;KAI.waveR=R}
-function kaiUlt(){if(!running||DROP.mode||P.car||P.dead)return;if(AB.ult.ch<1){sfx(160,.06,.1);return}AB.ult.ch--;if(AB.ult.t<=0)AB.ult.t=AB.ult.cd;KAI.eye=10;kaiWave(200,0xff3a2a);
+function kaiUlt(){if(!running||DROP.mode||P.car||P.dead)return;if(AB.ult.ch<1){sfx(160,.06,.1);return}AB.ult.ch--;if(AB.ult.t<=0)AB.ult.t=AB.ult.cd;KAI.eye=10;kaiWave(200,0xff3a2a);vzEu('suprema',150);
   let n=0;for(const b of kaiFoes())if(Math.hypot(b.x-P.x,b.z-P.z)<200)n++;play('steam',.7,1.4,()=>sfx(900,.3,.2));banner('OLHO DO CAÇADOR',n+' inimigos à vista · +15% velocidade por 10 s',1.8);abHud(true)}
 function kaiTick(dt){if(KAI.eye>0){KAI.eye-=dt;for(const b of kaiFoes())if(Math.hypot(b.x-P.x,b.z-P.z)<200)kaiReveal(b,.4)}
   // pegadas
