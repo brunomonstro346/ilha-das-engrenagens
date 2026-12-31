@@ -1,3 +1,8 @@
+# 255
+- Vita: o drone e o Pulso Vital curam a equipe toda (jogadores e bots)
+- Tork: no online todos veem a muralha e a cúpula; elas seguram tiros das outras equipes e deixam passar os da equipe dele
+- Kai: os inimigos revelados aparecem para os companheiros, e os companheiros não são mais marcados como inimigos
+
 # 254
 - Vita, Tork e Kai falam ao usar as habilidades, e a Vita e o Kai também ao eliminar
 - Vozes completas: 35 falas para cada personagem
