@@ -1,3 +1,8 @@
+# 250
+- A Ash agora fala: quando mata, cai e pede ajuda, marca adversário ou local, usa as habilidades e é escolhida para a partida
+- No trio online os companheiros também escutam as falas
+- Volume "Vozes dos personagens" nos ajustes de áudio
+
 # 249
 - Fim da partida novo: a equipe aparece no campo com o título (TRIO CAMPEÃO, CAMPEÃO, VOCÊS FALHARAM ou VOCÊ FALHOU), nome, kills e dano de cada um
 - 8 emotes para o seu personagem e botão VOLTAR AO LOBBY
