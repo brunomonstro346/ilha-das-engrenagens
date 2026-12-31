@@ -1,3 +1,7 @@
+# 252
+- Trio online: a marcação de local e de adversário aparece na tela e no mapa dos companheiros, com o nome de quem marcou
+- Marcar um local pelo mapa também tem fala
+
 # 251
 - A Ash também fala ao usar kits de vida e de escudo
 
