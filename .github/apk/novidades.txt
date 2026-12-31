@@ -1,3 +1,9 @@
+# 256
+- Jogo mais leve no processador: o corpo do personagem é calculado uma vez por quadro, e não dezenas de vezes
+- Menos trabalho para a placa de vídeo: mapa, árvores, caixas e pegadas do Kai com menos comandos por quadro
+- Celular fraco: a arma da mão e a das costas usam metade dos detalhes, sem diferença na tela
+- A primeira muralha, cúpula, cura ou varredura da partida não trava mais o jogo
+
 # 255
 - Vita: o drone e o Pulso Vital curam a equipe toda (jogadores e bots)
 - Tork: no online todos veem a muralha e a cúpula; elas seguram tiros das outras equipes e deixam passar os da equipe dele
