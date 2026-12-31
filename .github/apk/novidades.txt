@@ -1,3 +1,6 @@
+# 251
+- A Ash também fala ao usar kits de vida e de escudo
+
 # 250
 - A Ash agora fala: quando mata, cai e pede ajuda, marca adversário ou local, usa as habilidades e é escolhida para a partida
 - No trio online os companheiros também escutam as falas

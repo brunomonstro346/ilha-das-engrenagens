@@ -563,7 +563,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 250</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 251</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3316,12 +3316,12 @@ function loopV(n,v,rate,bus){const b=SND.buf[n];if(!ac||!b)return;let L=SND.lp[n
   if(Math.abs(L.v-v)>.004){L.g.gain.setTargetAtTime(v,ac.currentTime,n==='queda'?(v<L.v?.7:.25):.12);L.v=v}if(rate)L.src.playbackRate.value=rate}
 // ================= VOZES DOS PERSONAGENS =================
 // Um arquivo por personagem com todas as falas coladas; aqui fica onde cada uma começa e o tamanho (em bytes). Só abre a fala que vai tocar, para não encher a memória.
-const VOZ={ash:{f:'voz_ash',matou:[[0,19226],[19226,18390],[37616,16300],[53916,15673],[69589,16091]],ajuda:[[85680,17972],[103652,19853],[123505,19226],[142731,12538],[155269,22569]],inimigo:[[177838,9404],[187242,20062],[207304,16091]],local:[[223395,23405],[246800,20688]],escolha:[[267488,16927],[284415,26540],[310955,26331],[337286,17554],[354840,27794]],tatica:[[382634,5433],[388067,13165],[401232,11702],[412934,10448],[423382,9404]],suprema:[[432786,21733],[454519,20688],[475207,14837],[490044,24868],[514912,18808]]}};
+const VOZ={ash:{f:'voz_ash',matou:[[0,19226],[19226,18390],[37616,16300],[53916,15673],[69589,16091]],ajuda:[[85680,17972],[103652,19853],[123505,19226],[142731,12538],[155269,22569]],inimigo:[[177838,9404],[187242,20062],[207304,16091]],local:[[223395,23405],[246800,20688]],escolha:[[267488,16927],[284415,26540],[310955,26331],[337286,17554],[354840,27794]],tatica:[[382634,5433],[388067,13165],[401232,11702],[412934,10448],[423382,9404]],suprema:[[432786,21733],[454519,20688],[475207,14837],[490044,24868],[514912,18808]],vida:[[533720,21524],[555244,17345],[603935,17763]],escudo:[[572589,11911],[584500,19435],[603935,17763]]}};
 // quem fala mais importante interrompe; repete: espera em ms antes de falar de novo na mesma situação
 const VZK={ajuda:[6,8e3],suprema:[5,0],tatica:[4,0],inimigo:[3,1800],local:[3,1800],vida:[3,2500],escudo:[3,2500],matou:[2,3500],escolha:[1,0]};
 const VZ={ab:{},ld:{},nx:{},ul:{},t:{},sp:{},dT:0,sel:null,bt:0};
 const vzTem=(c,k)=>!!(VOZ[c]&&VOZ[c][k]&&VOZ[c][k].length);
-function vzLoad(c){if(!VOZ[c]||VZ.ld[c]||!ac)return;VZ.ld[c]=1;fetch('sfx/'+VOZ[c].f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{VZ.ab[c]=b}).catch(()=>{setTimeout(()=>{VZ.ld[c]=0},8e3)})}
+function vzLoad(c){if(!VOZ[c]||VZ.ld[c]||!ac)return;VZ.ld[c]=1;fetch('sfx/'+VOZ[c].f+'.mp3',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{VZ.ab[c]=b}).catch(()=>{setTimeout(()=>{VZ.ld[c]=0},8e3)})}
 function vzOpen(c,k,i){const e=VOZ[c]&&VOZ[c][k]&&VOZ[c][k][i],b=VZ.ab[c];if(!e||!b||!ac)return Promise.resolve(null);return new Promise(ok=>{try{ac.decodeAudioData(b.slice(e[0],e[0]+e[1]),ok,()=>ok(null))}catch(x){ok(null)}})}
 // sorteia sem repetir as duas últimas e já deixa a próxima aberta, para a voz sair na hora
 function vzNext(c,k){const q=c+k,L=VOZ[c][k],u=VZ.ul[q]||(VZ.ul[q]=[]);let A=L.map((_,i)=>i).filter(i=>!u.includes(i));if(!A.length)A=[0];const i=A[Math.random()*A.length|0];u.push(i);while(u.length>Math.min(2,L.length-1))u.shift();return VZ.nx[q]={i,b:vzOpen(c,k,i)}}
