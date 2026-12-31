@@ -1,3 +1,8 @@
+# 249
+- Fim da partida novo: a equipe aparece no campo com o título (TRIO CAMPEÃO, CAMPEÃO, VOCÊS FALHARAM ou VOCÊ FALHOU), nome, kills e dano de cada um
+- 8 emotes para o seu personagem e botão VOLTAR AO LOBBY
+- Quem ganha fica 15 segundos parado no lugar da vitória fazendo emotes, e quem está assistindo vê
+
 # 248
 - Levar tiro de vários inimigos ao mesmo tempo não trava mais: setas, vida, números de dano e vermelho das bordas ficaram leves
 - Celular fraco: menos trabalho para a placa de vídeo no tiroteio
