@@ -1,3 +1,7 @@
+# 253
+- Vita, Tork e Kai também falam: escolha, pedido de ajuda, marcação e kits (o Tork também ao eliminar)
+- Os bots da sua equipe também usam a voz do personagem deles
+
 # 252
 - Trio online: a marcação de local e de adversário aparece na tela e no mapa dos companheiros, com o nome de quem marcou
 - Marcar um local pelo mapa também tem fala

@@ -563,7 +563,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 252</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 253</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3316,7 +3316,10 @@ function loopV(n,v,rate,bus){const b=SND.buf[n];if(!ac||!b)return;let L=SND.lp[n
   if(Math.abs(L.v-v)>.004){L.g.gain.setTargetAtTime(v,ac.currentTime,n==='queda'?(v<L.v?.7:.25):.12);L.v=v}if(rate)L.src.playbackRate.value=rate}
 // ================= VOZES DOS PERSONAGENS =================
 // Um arquivo por personagem com todas as falas coladas; aqui fica onde cada uma começa e o tamanho (em bytes). Só abre a fala que vai tocar, para não encher a memória.
-const VOZ={ash:{f:'voz_ash',matou:[[0,19226],[19226,18390],[37616,16300],[53916,15673],[69589,16091]],ajuda:[[85680,17972],[103652,19853],[123505,19226],[142731,12538],[155269,22569]],inimigo:[[177838,9404],[187242,20062],[207304,16091]],local:[[223395,23405],[246800,20688]],escolha:[[267488,16927],[284415,26540],[310955,26331],[337286,17554],[354840,27794]],tatica:[[382634,5433],[388067,13165],[401232,11702],[412934,10448],[423382,9404]],suprema:[[432786,21733],[454519,20688],[475207,14837],[490044,24868],[514912,18808]],vida:[[533720,21524],[555244,17345],[603935,17763]],escudo:[[572589,11911],[584500,19435],[603935,17763]]}};
+const VOZ={ash:{f:'voz_ash',matou:[[0,19226],[19226,18390],[37616,16300],[53916,15673],[69589,16091]],ajuda:[[85680,17972],[103652,19853],[123505,19226],[142731,12538],[155269,22569]],inimigo:[[177838,9404],[187242,20062],[207304,16091]],local:[[223395,23405],[246800,20688]],escolha:[[267488,16927],[284415,26540],[310955,26331],[337286,17554],[354840,27794]],tatica:[[382634,5433],[388067,13165],[401232,11702],[412934,10448],[423382,9404]],suprema:[[432786,21733],[454519,20688],[475207,14837],[490044,24868],[514912,18808]],vida:[[533720,21524],[555244,17345],[603935,17763]],escudo:[[572589,11911],[584500,19435],[603935,17763]]},
+vita:{f:'voz_vita',ajuda:[[0,19017],[19017,25495],[44512,22360],[66872,20480],[87352,21315]],inimigo:[[108667,20480],[129147,18599],[147746,15673]],local:[[163419,15882],[179301,20688]],escolha:[[299670,24659],[324329,21524],[345853,29466],[375319,19226],[394545,21315]],vida:[[199989,25286],[225275,23823],[283788,15882]],escudo:[[249098,17345],[266443,17345],[283788,15882]]},
+tork:{f:'voz_tork',matou:[[0,14210],[14210,21315],[35525,18808],[54333,11284],[65617,7105]],ajuda:[[72722,21315],[94037,27376],[121413,21315],[142728,29048],[171776,24659]],inimigo:[[196435,13583],[210018,20062],[230080,20688]],local:[[250768,14837],[265605,19435]],escolha:[[383885,22151],[406036,35735],[441771,23196],[464967,21524],[486491,15673]],vida:[[285040,26331],[311371,21106],[366122,17763]],escudo:[[332477,19017],[351494,14628],[366122,17763]]},
+kai:{f:'voz_kai',ajuda:[[0,25913],[25913,19017],[44930,20688],[65618,20062],[85680,21733]],inimigo:[[107413,10240],[117653,22778],[140431,25286]],local:[[165717,15255],[180972,19435]],escolha:[[302387,19853],[322240,15046],[337286,11911],[349197,17763],[366960,18390]],vida:[[200407,23405],[223812,23614],[284415,17972]],escudo:[[247426,19017],[266443,17972],[284415,17972]]}};
 // quem fala mais importante interrompe; repete: espera em ms antes de falar de novo na mesma situação
 const VZK={ajuda:[6,8e3],suprema:[5,0],tatica:[4,0],inimigo:[3,1800],local:[3,1800],vida:[3,2500],escudo:[3,2500],matou:[2,3500],escolha:[1,0]};
 const VZ={ab:{},ld:{},nx:{},ul:{},t:{},sp:{},dT:0,sel:null,bt:0};
@@ -3339,7 +3342,7 @@ function vzAl(b,k,i,d){const dx=b.x-P.x,dz=b.z-P.z,l=Math.hypot(dx,dz);return vz
 function vzBot(b,k){if(!b||!b.ally||b.hum||!vzTem(b.ch,k))return;const t=performance.now();if(t<VZ.bt&&k!=='ajuda')return;if(vzAl(b,k,null,250)!=null)VZ.bt=t+11e3}
 function vzPrep(L){for(const c of L)if(VOZ[c])vzLoad(c)}
 // caído: chama de novo de tempos em tempos enquanto ninguém está levantando
-function vzTick(dt){VZ.dT-=dt;if(VZ.dT>0)return;VZ.dT=.5;const c=CHAR;if(VOZ[c]&&!VZ.ab[c])vzLoad(c);if(P.down&&!P.dead){const t=performance.now();if(!VZ.dn)VZ.dn=t+300;if(t>VZ.dn&&now-(P.revAt||0)>600){VZ.dn=t+11e3;vzEu('ajuda')}}else VZ.dn=0}
+function vzTick(dt){VZ.dT-=dt;if(VZ.dT>0)return;VZ.dT=.5;const c=CHAR;if(VOZ[c]&&!VZ.ab[c])vzLoad(c);if(BRB.on)for(const b of BRB.list)if(b.ally&&VOZ[b.ch]&&!VZ.ld[b.ch])vzLoad(b.ch);if(P.down&&!P.dead){const t=performance.now();if(!VZ.dn)VZ.dn=t+300;if(t>VZ.dn&&now-(P.revAt||0)>600){VZ.dn=t+11e3;vzEu('ajuda')}}else VZ.dn=0}
 function audioTick(dt){if(!ac)return;if(!running){for(const n in SND.lp)loopV(n,0);return}const inShip=DROP.mode==='ship',fall=DROP.mode==='fall'||DROP.mode==='glide';
   const jetOn=(JET.up>0||JET.burst>0)||DROP.mode==='glide';if(!P.car){const nr=DROP.near||0;loopV('jet',DROP.mode==='fall'?.35*clamp(1-((DROP.alt||999)-34)/50,0,1):jetOn?(DROP.mode==='glide'?.45+.85*nr:.7):0,DROP.mode==='glide'?1+.3*nr:1)}
   if(SND.fuel0>0&&P.fuel<=0)play('steam',.7);SND.fuel0=P.fuel;
