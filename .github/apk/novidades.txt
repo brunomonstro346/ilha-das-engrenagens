@@ -1,3 +1,6 @@
+# 259
+Idioma do jogo: português, inglês e espanhol latino, nos ajustes e na tela de entrada
+
 # 258
 - Controle (gamepad) por Bluetooth ou cabo, da nave até o fim da partida
 - Ajustes, Controles: tela para testar o controle, trocar cada botão e mudar a sensibilidade
