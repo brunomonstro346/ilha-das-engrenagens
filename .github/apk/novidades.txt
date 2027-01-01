@@ -1,3 +1,6 @@
+# 257
+- PC: tecla Z para agachar e levantar
+
 # 256
 - Jogo mais leve no processador: o corpo do personagem é calculado uma vez por quadro, e não dezenas de vezes
 - Menos trabalho para a placa de vídeo: mapa, árvores, caixas e pegadas do Kai com menos comandos por quadro

@@ -563,7 +563,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 256</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 257</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -766,7 +766,7 @@ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='Mac
 let MOUSE=!isTouch;addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')MOUSE=true},true);
 $('tip').textContent=isTouch
   ?'Jogue com o celular deitado. Esquerda: andar (empurre tudo para correr). Direita: girar a câmera. JATO: segure para voar, toque com o analógico empurrado para dar um impulso.'
-  :'WASD andar · Shift caminhar devagar · mouse girar câmera (clique para travar) · clique atirar · Espaço pular · C/Q/Ctrl jetpack (segure para voar) · R recarregar · M mapa · I info · V câmera';
+  :'WASD andar · Shift caminhar devagar · mouse girar câmera (clique para travar) · clique atirar · Espaço pular · Z agachar · C/Ctrl jetpack (segure para voar) · R recarregar · M mapa · I info · V câmera';
 
 if(!window.THREE){$('load').textContent='Não consegui carregar o motor 3D. Confira a internet e abra a página de novo.';}
 else setTimeout(init,30);
@@ -5456,7 +5456,8 @@ for(const ev of ['touchstart','touchend','touchcancel'])addEventListener(ev,e=>{
 // mouse em botões (desktop)
 ctl.addEventListener('mousedown',e=>{if(editing)return;const el=e.target.closest&&e.target.closest('[data-act]');if(el){e.stopPropagation();const a=el.dataset.act;if(a==='fire'||a==='aimfire')return;if(a==='jet'){jetPress();return}if(a==='jump'){P.jH=1;addEventListener('mouseup',()=>{P.jH=0},{once:true})}if(a==='rev'){RV.ms=true;addEventListener('mouseup',()=>{RV.ms=false},{once:true})}doAct(a)}});
 addEventListener('keydown',e=>{keys[e.code]=true;if(!running)return;
-  const m={KeyF:'aim',Space:'jump',KeyR:'reload',KeyM:'map',KeyI:'info',KeyV:'cam',KeyQ:'abtac',KeyX:'abult',KeyZ:'abult',KeyT:'holster',KeyB:'dash'};if(e.code==='Space'){if(e.repeat&&!P.ground){e.preventDefault();return}P.jH=1}if(m[e.code]){e.preventDefault();doAct(m[e.code])}
+  const m={KeyF:'aim',Space:'jump',KeyR:'reload',KeyM:'map',KeyI:'info',KeyV:'cam',KeyQ:'abtac',KeyX:'abult',KeyT:'holster',KeyB:'dash'};if(e.code==='Space'){if(e.repeat&&!P.ground){e.preventDefault();return}P.jH=1}if(m[e.code]){e.preventDefault();doAct(m[e.code])}
+  if(e.code==='KeyZ'&&!e.repeat){e.preventDefault();doAct('crouch')}/* PC: um toque agacha, outro levanta (segurar a tecla não fica repetindo) */
   if((e.code==='KeyC'||e.code==='ControlLeft')&&!e.repeat){e.preventDefault();jetPress()}
   if(e.code==='Escape')closeMap()});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space')P.jH=0;if(e.code==='KeyC'||e.code==='ControlLeft')jetRelease()});
