@@ -1,3 +1,7 @@
+# 258
+- Controle (gamepad) por Bluetooth ou cabo, da nave até o fim da partida
+- Ajustes, Controles: tela para testar o controle, trocar cada botão e mudar a sensibilidade
+
 # 257
 - PC: tecla Z para agachar e levantar
 
