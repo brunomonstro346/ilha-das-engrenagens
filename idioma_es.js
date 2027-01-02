@@ -1143,4 +1143,11 @@ var CCD={
 "JOGADORES DERRUBADOS":"JUGADORES DERRIBADOS",
 "JOGADORES LEVANTADOS":"JUGADORES LEVANTADOS",
 "Emotes":"Emotes",
+"LOCAL":"LUGAR",
+"EXCLUIR":"BORRAR",
+"Fechar o mapa":"Cerrar el mapa",
+"Aproximar":"Acercar",
+"Afastar":"Alejar",
+"Zoom do mapa":"Zoom del mapa",
+"Centralizar em mim":"Centrar en mí",
 };
