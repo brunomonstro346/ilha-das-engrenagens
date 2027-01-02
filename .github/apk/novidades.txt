@@ -1,3 +1,5 @@
+# 267
+Aranha com vidro que protege, atropela inimigos e a saída planando.
 # 266
 Sons novos da aranha e conserto do som do jogo que sumia.
 # 265
