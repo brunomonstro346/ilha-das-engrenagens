@@ -1,3 +1,5 @@
+# 266
+Sons novos da aranha e conserto do som do jogo que sumia.
 # 265
 Aranha robótica: o primeiro veículo do jogo (em teste), com lugar para o trio.
 # 264

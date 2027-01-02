@@ -645,7 +645,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 265</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 266</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3382,8 +3382,13 @@ const SND={buf:{},lp:{},n:{},fx:null,amb:null,stepT:0,fuel0:100,cat:{}};
 const SCAT_AMB={agua:1,deserto:1,neve:1,pantano:1,fabrica:1};
 function sndCat(n){return /^w_|^reload|^cock/.test(n)?'armas':/^step|^jump|^land/.test(n)?'passos':n==='jet'||n==='steam'?'jetpack':n==='wind'?'vento':n==='queda'||n==='ship'||n==='intro'?'queda':n==='amb_river'?'agua':n==='amb_desert'?'deserto':n==='amb_snow'?'neve':n==='amb_swamp'?'pantano':n==='amb_factory'?'fabrica':n==='heal'||n==='shield'||n==='pickup'||n==='click'||n==='caixa'?'itens':'outros'}
 function catBus(c){let g=SND.cat[c];if(!g&&ac){g=SND.cat[c]=ac.createGain();const v=S['vc_'+c];g.gain.value=v==null?1:v;g.connect(SCAT_AMB[c]?SND.amb:SND.fx)}return g}
-const SNDF=['ar_motor','ar_passo','ar_pulo','ar_cai','ar_liga','ar_boom','ar_bala','vitoria','caixa','esc_ash','esc_vita','esc_tork','esc_kai','w_vespa','w_nebula','w_furia','w_orion','w_rino','w_falcao','w_cobra','kill','reload_rifle','reload_pistol','cock','steam','jump','land','step0','step1','step2','intro','heal','shield','click','pickup','jet','ship','wind','queda','amb_desert','amb_snow','amb_swamp','amb_factory','amb_river'];
-function loadSounds(){if(SND.ld)return;SND.ld=1;for(const n of SNDF)fetch('sfx/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(d=>{SND.buf[n]=SEAM[n]?seam(d,SEAM[n]):d}).catch(()=>{})}
+const SNDF=['click','pickup','step0','step1','step2','jump','land','jet','steam','cock','w_vespa','w_nebula','w_furia','w_orion','w_rino','w_falcao','w_cobra','reload_rifle','reload_pistol','ship','wind','queda','intro','caixa','kill','heal','shield','esc_ash','esc_vita','esc_tork','esc_kai','vitoria','ar_motor','ar_passo','ar_passo2','ar_pulo','ar_liga','ar_boom','ar_bala','amb_desert','amb_snow','amb_swamp','amb_factory','amb_river'];
+// poucos pedidos por vez e, se a internet falhar, espera um pouco e tenta de novo até carregar: antes era uma tentativa só, e uma falha no começo deixava o jogo só com as vozes
+const SNL={q:[],on:0,cf:0,w:0,tm:0};
+function loadSounds(){if(SND.ld)return;SND.ld=1;SNL.q=SNDF.slice();sndVai()}
+function sndVai(){const e=SNL.w-performance.now();if(e>0){if(!SNL.tm)SNL.tm=setTimeout(()=>{SNL.tm=0;sndVai()},e+20);return}while(ac&&SNL.on<5&&SNL.q.length)sndPega(SNL.q.shift())}
+function sndPega(n){SNL.on++;const ct=window.AbortController?new AbortController():null,tm=ct&&setTimeout(()=>ct.abort(),25e3);
+  fetch('sfx/'+n+'.mp3',Object.assign(SNL.cf?{cache:'reload'}:{},ct?{signal:ct.signal}:{})).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(d=>{SND.buf[n]=SEAM[n]?seam(d,SEAM[n]):d;SNL.cf=0}).catch(()=>{SNL.cf++;SNL.q.push(n);SNL.w=performance.now()+Math.min(15e3,500*Math.pow(1.5,SNL.cf/3))}).then(()=>{clearTimeout(tm);SNL.on--;sndVai()})}
 // loop sem emenda: corta o silêncio das pontas do mp3 e mistura o fim no começo
 const SEAM={ar_motor:.25,wind:.8,jet:.35,ship:.6,queda:.9};
 function seam(b,xf){try{const sr=b.sampleRate,a=Math.floor(.06*sr),e=b.length-Math.floor(.09*sr),X=Math.floor(xf*sr),L=e-a-X;if(L<X*2)return b;const o=ac.createBuffer(b.numberOfChannels,L,sr);
@@ -5860,7 +5865,7 @@ async function gooBack(url){let q;try{const i=url.indexOf('?');q=new URLSearchPa
     let nick=cleanNick(m.nick);if(!nick){nick=o&&o.nick&&!/^(Convidado|Guest|Invitado)\d*$/.test(o.nick)?o.nick:cleanNick(String(m.full_name||m.name||(u.email||'').split('@')[0]).split(' ')[0])||TX('Jogador');sbAuth('user',{data:{nick}},j.access_token).catch(()=>{})}
     iniMsg('');loginDone({tipo:'conta',prov:'google',nick,email:u.email||'',tok:j.access_token,ref:j.refresh_token})}catch(e){iniMsg(TX('Não deu certo entrar com o Google. Tente de novo.'),1)}}
 // ---- som da tela de entrada: abertura + trilha em laço (o navegador só libera som depois do primeiro toque; no app toca sozinho) ----
-const iniSnd={b:{},g:null,st:0,async load(){if(this.ld||!ac)return;this.ld=1;for(const n of['menu_abre','menu_ok','menu'])try{const q=await fetch('sfx/'+n+'.mp3');if(!q.ok)continue;const x=await q.arrayBuffer();this.b[n]=await new Promise((ok,no)=>ac.decodeAudioData(x,ok,no));this.play()}catch(e){}},
+const iniSnd={b:{},g:null,st:0,async load(){if(this.ld||!ac)return;this.ld=1;let f=0;for(const n of['menu_abre','menu_ok','menu'])if(!this.b[n])try{const q=await fetch('sfx/'+n+'.mp3');if(!q.ok){f=1;continue}const x=await q.arrayBuffer();this.b[n]=await new Promise((ok,no)=>ac.decodeAudioData(x,ok,no));this.play()}catch(e){f=1}if(f&&(this.tn=(this.tn|0)+1)<9)setTimeout(()=>{this.ld=0;this.load()},2500*this.tn)},
   one(n,v,at=0){const b=this.b[n];if(!b||!ac||ac.state!=='running')return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g);g.connect(master);s.start(ac.currentTime+at);return true},
   play(){if(!INI.on||!ac||ac.state!=='running')return;if(!this.op&&this.b.menu_abre){this.op=ac.currentTime;this.one('menu_abre',.6)}
     if(!this.g&&this.b.menu){const s=ac.createBufferSource(),g=ac.createGain(),t0=Math.max(ac.currentTime,(this.op||0)+.95);s.buffer=this.b.menu;s.loop=true;s.loopStart=.5;s.loopEnd=16.5;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.5,t0+1.2);s.connect(g);g.connect(master);s.start(t0,.5);this.g=g;this.s=s}},
@@ -6670,7 +6675,7 @@ function azAgua(v){if(v===P.car&&now-AZ.hint>3500){AZ.hint=now;toastMsg(TX('A ar
 const azFor=v=>{const k=v.hp/AZ.HP;return k<.5?.72+.56*k:1};
 function azPula(v){if(v.air||v.pj>0||v.jc>0||v.sink)return;v.pj=.17;azSom('ar_pulo',v,.8)}
 function azSom(n,v,g,r){const d=Math.hypot(v.x-P.x,v.z-P.z);if(d<70)play(n,g/(1+d*(v===P.car?0:.09)),r||1)}
-function azBate(v,k){v.sv-=3.4*k;azSom('ar_cai',v,.35+.55*k,1.05-.15*k);for(const L of v.L)if(Math.random()<.4+k)for(let j=0;j<2;j++)emit('dust',L.x+(Math.random()-.5)*.6,L.y+.12,L.z+(Math.random()-.5)*.6)}
+function azBate(v,k){v.sv-=3.4*k;azSom('ar_passo',v,.55+.5*k,.72-.14*k);for(const L of v.L)if(Math.random()<.4+k)for(let j=0;j<2;j++)emit('dust',L.x+(Math.random()-.5)*.6,L.y+.12,L.z+(Math.random()-.5)*.6)}
 // quem dirige: o analógico manda a direção em relação à câmera
 function azPilota(v,dt,wx,wz,mag){const on=mag>.08&&!v.sink,tg=on?Math.atan2(wx,wz):v.yaw,df=azW(tg-v.yaw);if(v.jc>0&&!v.air)v.jc-=dt;
   const wy=on?clamp(df*5,-2.9,2.9)*(v.air?.5:1):0;v.wy+=(wy-v.wy)*Math.min(1,dt*9);if(Math.abs(v.wy)>.01){const y=v.yaw+v.wy*dt;let ok=v.air||!azCabe(v,v.x,v.z,y);if(!ok){const n=AZ.nb;ok=azCabe(v,v.x,v.z,v.yaw)>0&&AZ.nb>=n}if(ok)v.yaw=azW(y);else v.wy=0}
@@ -6710,7 +6715,7 @@ function azPatas(v,dt){const cs=Math.cos(v.yaw),sn=Math.sin(v.yaw),sp=Math.hypot
 function azNo(v,L){if((L.n=(L.n||0)+1)%9)return L.y;return azChao(v,L.x,L.z)}
 // escolhe onde o pé vai cravar: se cair dentro de uma parede alta demais, recolhe na direção do corpo
 function azPlanta(v,X,Z,i){const cs=Math.cos(v.yaw),sn=Math.sin(v.yaw),h=AZ.H[i],hx=v.x+cs*h[0]+sn*h[2],hz=v.z-sn*h[0]+cs*h[2];for(const k of [1,.78,.56,.38]){const x=hx+(X-hx)*k,z=hz+(Z-hz)*k,y=azChao(v,x,z);if(k>.4&&(y<-.5||cxSol(x,y+.25,z)))continue;return [x,Math.max(y,-.5),z]}return [hx,v.y,hz]}
-function azPasso(v,L){const d=Math.hypot(v.x-P.x,v.z-P.z);if(d<42)play('ar_passo',(.16+.02*Math.min(12,v.m))/(1+(v===P.car||P.vr&&P.vr.v===v?0:d*.11)),.86+Math.random()*.3);if(d<30&&Math.random()<.35&&v.m>3)emit('dust',L.x,L.y+.08,L.z)}
+function azPasso(v,L){const d=Math.hypot(v.x-P.x,v.z-P.z);/* três patas pisam quase juntas: um som por vez; correndo, a pisada é a curta */if(d<42&&now-(v.pt||-1e9)>90){v.pt=now;play(v.m>4.5?'ar_passo2':'ar_passo',(.24+.014*Math.min(12,v.m))/(1+(v===P.car||P.vr&&P.vr.v===v?0:d*.11)),.92+Math.random()*.16)}if(d<30&&Math.random()<.35&&v.m>3)emit('dust',L.x,L.y+.08,L.z)}
 // matrizes do corpo e das 18 peças das patas (quadril, joelho e pé resolvidos por geometria)
 function azPose(v,dt){const b=v.m*.0024*Math.sin(v.ph*4*PI)+(v.m<.4?Math.sin(now*.0016+v.i)*.012:0),w=clamp(v.m*.0022,0,.022)*Math.sin(v.ph*2*PI);v.lift=AZ.LI+v.sq+b;v.q.setFromEuler(_ze.set(v.pitch,v.yaw,v.roll+w,'YXZ'));
   _zm.compose(_zv.set(v.x,v.y+v.lift,v.z),v.q,_zs).toArray(v.M,0);_zq2.copy(v.q).invert();
@@ -6779,7 +6784,7 @@ function vehUpdate(dt,wx,wz,mag){if(!VEH.length||LOBBY.on&&!running)return;if(P.
   AZ.near=null;if(!P.vr&&!DROP.mode&&!P.dead&&!P.down&&running){let bd=13;for(const v of VEH){if(v.sink||!(v.hp>0))continue;const dx=P.x-v.x,dz=P.z-v.z,d=dx*dx+dz*dz;if(d<bd&&Math.abs(P.y-v.y)<2.6){const q=azQuem(v,0),s=q?azQuem(v,1)?azQuem(v,2)?-1:2:1:0;if(q&&!(q.isP||q.ally)||s<0)continue;bd=d;AZ.near=v;AZ.ns=s}}}
   azBotao();azRuido(dt);azVida()}
 // engrenagens: uma só fonte de som, a da aranha mais perto que está se mexendo
-function azRuido(dt){let g=0,r=1;if(!DROP.mode)for(const v of VEH){if(v.dorme>1.5||!(v.hp>0))continue;const d=P.vr&&P.vr.v===v?0:Math.hypot(v.x-P.x,v.z-P.z);if(d>60)continue;const q=azQuem(v,0),a=Math.min(1,v.m/AZ.TOP),k=(v.m>.3?.16+.3*a:q?.05:0)*(v.air?.5:1)*(1-d/60)**1.6;if(k>g){g=k;r=.62+.62*a+(v.pj>0?.3:0)}}AZ.w+=(g-AZ.w)*Math.min(1,dt*7);if(AZ.w>.004||SND.lp.ar_motor)loopV('ar_motor',AZ.w<.004?0:AZ.w,r)}
+function azRuido(dt){let g=0,r=1;if(!DROP.mode)for(const v of VEH){if(v.dorme>1.5||!(v.hp>0))continue;const d=P.vr&&P.vr.v===v?0:Math.hypot(v.x-P.x,v.z-P.z);if(d>60)continue;const q=azQuem(v,0),a=Math.min(1,v.m/AZ.TOP),k=(v.m>.3?.34+.34*a:q?.07:0)*(v.air?.45:1)*(1-d/60)**1.6;if(k>g){g=k;r=.9+.2*a+(v.pj>0?.15:0)}}AZ.w+=(g-AZ.w)*Math.min(1,dt*7);if(AZ.w>.004||SND.lp.ar_motor)loopV('ar_motor',AZ.w<.004?0:AZ.w,r)}
 function vehAct(a){const R=P.vr;if(a==='veh'){if(R)exitVeh();else if(AZ.near)azMonta(AZ.near,AZ.ns);return true}if(!R)return false;
   if(a==='jump'){if(!R.s)azPula(R.v);return true}if(a==='crouch'){exitVeh();return true}if(['jet','dash','slide','sprint'].includes(a))return true;
   return !R.s&&/^(aim|optic|reload|heal|hw_|holster|swap|slot|abtac|abult)/.test(a)}
