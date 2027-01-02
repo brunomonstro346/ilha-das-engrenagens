@@ -1,3 +1,6 @@
+# 260
+Animação nova de vitória
+
 # 259
 Idioma do jogo: português, inglês e espanhol latino, nos ajustes e na tela de entrada
 

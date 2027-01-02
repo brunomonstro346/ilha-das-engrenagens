@@ -1123,4 +1123,8 @@ var CCD={
 "Tática: Evasiva Rápida":"Tactical: Quick Evade",
 "Suprema: Sobrecarga":"Ultimate: Overload",
 "Mirar e atirar juntos":"Aim and fire together",
+"SUA EQUIPE É":"YOUR TEAM IS THE",
+"VENCEDORA":"WINNER",
+"VOCÊ É":"YOU ARE THE",
+"VENCEDOR":"WINNER",
 };
