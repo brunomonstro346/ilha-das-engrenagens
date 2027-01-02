@@ -17,7 +17,7 @@
 // idioma do jogo: pt (original), en ou es. Na primeira vez segue o idioma do aparelho; a escolha fica em cc_lang
 var CCI=(function(){var q='';try{q=localStorage.getItem('cc_lang')||''}catch(e){}if(/^(pt|en|es)$/.test(q))return q;
   q=String((navigator.languages&&navigator.languages[0])||navigator.language||'pt').toLowerCase();return q.indexOf('pt')===0?'pt':q.indexOf('es')===0?'es':'en'})();
-if(CCI!=='pt')document.write('<script src="idioma_'+CCI+'.js?v='+({en:'b9bdc171',es:'b705251a'})[CCI]+'"><\/script>');
+if(CCI!=='pt')document.write('<script src="idioma_'+CCI+'.js?v='+({en:'5a1b1c53',es:'61b97660'})[CCI]+'"><\/script>');
 </script>
 <script>
 // TX('texto') ou TX`modelo ${valor}`: devolve o texto no idioma escolhido. Em português (ou sem o arquivo) devolve o original.
@@ -645,7 +645,7 @@ input[type=range]{flex:1;accent-color:var(--br);height:30px}
 <div id="set"><div class="sp">
  <div class="sbody" id="sBody"></div>
  <nav class="snav"><div class="sh">AJUSTES <button id="setClose" aria-label="Fechar ajustes">✕</button></div><div id="sTabs"></div></nav>
- <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 268</span><button id="sReset">Redefinir configurações</button></div>
+ <div class="sfoot"><span id="sVer" style="margin-right:auto;align-self:center;opacity:.55;font-size:12px">Versão 269</span><button id="sReset">Redefinir configurações</button></div>
 </div></div>
 <div id="editBar"><div class="eh" id="eHandle"><span>⠿ PERSONALIZAR HUD</span><button id="eMin" aria-label="Minimizar painel">▲</button></div>
  <div id="eBody"><div class="erow"><span>Botão: <span id="eName">toque num botão</span></span><div id="ePad"><button data-n="l" aria-label="Mover para a esquerda">◀</button><button data-n="u" aria-label="Mover para cima">▲</button><button data-n="d" aria-label="Mover para baixo">▼</button><button data-n="r" aria-label="Mover para a direita">▶</button></div></div>
@@ -3382,7 +3382,7 @@ const SND={buf:{},lp:{},n:{},fx:null,amb:null,stepT:0,fuel0:100,cat:{}};
 const SCAT_AMB={agua:1,deserto:1,neve:1,pantano:1,fabrica:1};
 function sndCat(n){return /^w_|^reload|^cock/.test(n)?'armas':/^step|^jump|^land/.test(n)?'passos':n==='jet'||n==='steam'?'jetpack':n==='wind'?'vento':n==='queda'||n==='ship'||n==='intro'?'queda':n==='amb_river'?'agua':n==='amb_desert'?'deserto':n==='amb_snow'?'neve':n==='amb_swamp'?'pantano':n==='amb_factory'?'fabrica':n==='heal'||n==='shield'||n==='pickup'||n==='click'||n==='caixa'?'itens':'outros'}
 function catBus(c){let g=SND.cat[c];if(!g&&ac){g=SND.cat[c]=ac.createGain();const v=S['vc_'+c];g.gain.value=v==null?1:v;g.connect(SCAT_AMB[c]?SND.amb:SND.fx)}return g}
-const SNDF=['click','pickup','step0','step1','step2','jump','land','jet','steam','cock','w_vespa','w_nebula','w_furia','w_orion','w_rino','w_falcao','w_cobra','reload_rifle','reload_pistol','ship','wind','queda','intro','caixa','kill','heal','shield','esc_ash','esc_vita','esc_tork','esc_kai','vitoria','ar_motor','ar_passo','ar_passo2','ar_pulo','ar_boom','ar_bala','amb_desert','amb_snow','amb_swamp','amb_factory','amb_river'];
+const SNDF=['click','pickup','step0','step1','step2','jump','land','jet','steam','cock','w_vespa','w_nebula','w_furia','w_orion','w_rino','w_falcao','w_cobra','reload_rifle','reload_pistol','ship','wind','queda','intro','caixa','kill','heal','shield','esc_ash','esc_vita','esc_tork','esc_kai','vitoria','ar_motor','ar_passo','ar_passo2','ar_pulo','ar_boom','ar_bala','ar_vidro','amb_desert','amb_snow','amb_swamp','amb_factory','amb_river'];
 // poucos pedidos por vez e, se a internet falhar, espera um pouco e tenta de novo até carregar: antes era uma tentativa só, e uma falha no começo deixava o jogo só com as vozes
 const SNL={q:[],on:0,cf:0,w:0,tm:0};
 function loadSounds(){if(SND.ld)return;SND.ld=1;SNL.q=SNDF.slice();sndVai()}
@@ -6820,7 +6820,7 @@ const azDono=v=>{if(!OBR.on)return true;const q=azQuem(v,0);return q?!!q.isP||!q
 function azDano(v,d,by,rede,g){if(!(v.hp>0)||!(d>0))return;v.by=by;v.hT=now;if(g){if(v.vq)return;if(!rede&&OBR.on){v.dg+=d;v.db=by}v.vg-=d;if(v.vg<=0)azQuebra(v);return}if(!rede&&OBR.on){v.dn+=d;v.db=by}v.hp-=d;if(P.vr&&P.vr.v===v){play('ar_bala',.35,.8+Math.random()*.2);if(by&&by.x!=null)dmgDirShow(by.x,by.z)}if(v.hp<=0){if(azDono(v)){if(OBR.on){if(v.dn){NET.send('vd',{i:v.i,d:+v.dn.toFixed(1),by:obSid(by)});v.dn=0}NET.send('vx',{i:v.i,by:obSid(by)})}azExplode(v,by)}else v.hp=1}}
 function azDanoNet(p){const v=p&&OBR.on&&VEH[p.i|0];if(!v)return;if(p.g>0&&p.g<900)azDano(v,+p.g,obBy(p.by),1,1);if(p.d>0&&p.d<900)azDano(v,+p.d,obBy(p.by),1)}
 // vidro quebrado: some, e quem está dentro fica exposto até ela voltar nova
-function azQuebra(v){if(v.vq)return;v.vq=1;v.vg=0;v.gl=0;AZ.k='';const d=Math.hypot(v.x-P.x,v.z-P.z);if(d<90){const q_=1/(1+d*.05);play('ar_bala',.9*q_,1.75);play('click',.7*q_,.6);const c=Math.cos(v.yaw),s=Math.sin(v.yaw);for(let i=0;i<18;i++){const lz=-2.2+Math.random()*3,lx=(Math.random()-.5)*1.6,q=emit('spark',v.x+c*lx+s*lz,v.y+v.lift+1.5+Math.random()*.8,v.z-s*lx+c*lz);if(q){q.s.material.color.setHex(0xd8f6ff);q.vy=1.5+Math.random()*3;q.life=q.max=.6+Math.random()*.4;q.s0=.16;q.s1=.05}}}if(P.vr&&P.vr.v===v)toastMsg(TX('O vidro da aranha quebrou: vocês estão expostos'))}
+function azQuebra(v){if(v.vq)return;v.vq=1;v.vg=0;v.gl=0;AZ.k='';const d=Math.hypot(v.x-P.x,v.z-P.z);if(d<90){play('ar_vidro',Math.min(1,1.1/(1+d*.045)),.96+Math.random()*.08);const c=Math.cos(v.yaw),s=Math.sin(v.yaw);for(let i=0;i<18;i++){const lz=-2.2+Math.random()*3,lx=(Math.random()-.5)*1.6,q=emit('spark',v.x+c*lx+s*lz,v.y+v.lift+1.5+Math.random()*.8,v.z-s*lx+c*lz);if(q){q.s.material.color.setHex(0xd8f6ff);q.vy=1.5+Math.random()*3;q.life=q.max=.6+Math.random()*.4;q.s0=.16;q.s1=.05}}}if(P.vr&&P.vr.v===v)toastMsg(TX('O vidro da aranha quebrou: vocês estão expostos'))}
 function azExpNet(p){const v=p&&OBR.on&&VEH[p.i|0];if(v&&v.hp>0)azExplode(v,obBy(p.by))}
 function azExplode(v,by){v.hp=0;v.bm=0;v.net=null;v.dn=0;const d=Math.hypot(v.x-P.x,v.z-P.z),y=v.y+1.1;if(d<260){play('ar_boom',1/(1+d*.018),.94+Math.random()*.1);if(d<160){for(let i=0;i<16;i++)emit('fire',v.x+(Math.random()-.5)*3.4,y+(Math.random()-.3)*1.6,v.z+(Math.random()-.5)*3.4);for(let i=0;i<14;i++){const q=emit('spark',v.x+(Math.random()-.5)*2,y,v.z+(Math.random()-.5)*2);if(q){q.vx*=3;q.vz*=3;q.vy=3+Math.random()*6;q.life=q.max=.7;q.s0=.34}}for(let i=0;i<4;i++){const q=emit('smoke',v.x+(Math.random()-.5)*2,y+.5,v.z+(Math.random()-.5)*2);if(q){q.life=q.max=2.6;q.s0=2;q.s1=6}}const f=emit('flash',v.x,y,v.z);if(f){f.life=f.max=.16;f.s0=9;f.s1=4}}}
   /* as peças voam cada uma para um lado */v.pc=[];for(let i=0;i<19;i++){const q={p:new V3(),q:new THREE.Quaternion(),v:new V3(),w:new V3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize(),g:0};_zm.fromArray(v.M,i*16).decompose(q.p,q.q,_zv);const ax=i?q.p.x-v.x:0,az=i?q.p.z-v.z:0,l=Math.hypot(ax,az)||1,u=i?4+Math.random()*6:0;q.v.set(ax/l*u+v.vx*.4,i?5+Math.random()*7:3.4,az/l*u+v.vz*.4);q.g=i?4+Math.random()*9:.9;v.pc.push(q)}
