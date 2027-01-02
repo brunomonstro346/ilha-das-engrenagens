@@ -1160,5 +1160,6 @@ var CCD={
 "ARANHA":"SPIDER",
 "SUBIR":"GET ON",
 "PILOTAR":"DRIVE",
-"Aranha: subir / descer":"Spider: get on / off"
+"Aranha: subir / descer":"Spider: get on / off",
+"O vidro da aranha quebrou: vocês estão expostos":"The spider glass broke: you are exposed"
 };

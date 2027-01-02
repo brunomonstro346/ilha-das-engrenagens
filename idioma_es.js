@@ -1160,5 +1160,6 @@ var CCD={
 "ARANHA":"ARAÑA",
 "SUBIR":"SUBIR",
 "PILOTAR":"CONDUCIR",
-"Aranha: subir / descer":"Araña: subir / bajar"
+"Aranha: subir / descer":"Araña: subir / bajar",
+"O vidro da aranha quebrou: vocês estão expostos":"El vidrio de la araña se rompió: están expuestos"
 };
