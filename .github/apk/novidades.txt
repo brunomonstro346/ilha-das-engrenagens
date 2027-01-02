@@ -1,3 +1,5 @@
+# 265
+Aranha robótica: o primeiro veículo do jogo (em teste), com lugar para o trio.
 # 264
 Lista nas caixas de itens, marcas de 10 segundos e jogo mais leve
 

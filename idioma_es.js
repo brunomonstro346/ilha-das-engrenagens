@@ -1153,4 +1153,12 @@ var CCD={
 "CAIXA DE ITENS":"CAJA DE OBJETOS",
 "VER ITENS":"VER OBJETOS",
 "Botão: ao abrir a caixa aparece a lista e você escolhe o que pegar. Automático: a lista também aparece, mas a personagem pega sozinha o que falta para você, um item de cada vez (os limites ficam em Coleta).":"Botón: al abrir la caja aparece la lista y eliges qué tomar. Automático: la lista también aparece, pero el personaje toma solo lo que te falta, un objeto a la vez (los límites están en Recolección).",
+"A aranha afunda na água: ela não pode passar por aqui":"La araña se hunde en el agua: no puede pasar por aquí",
+"PULAR: salto · SAIR: descer":"SALTAR: salto · SALIR: bajar",
+"a aranha explodiu com você dentro":"la araña explotó contigo adentro",
+"· a aranha explodiu com você dentro":"· la araña explotó contigo adentro",
+"ARANHA":"ARAÑA",
+"SUBIR":"SUBIR",
+"PILOTAR":"CONDUCIR",
+"Aranha: subir / descer":"Araña: subir / bajar"
 };

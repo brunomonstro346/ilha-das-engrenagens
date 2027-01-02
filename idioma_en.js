@@ -1153,4 +1153,12 @@ var CCD={
 "CAIXA DE ITENS":"ITEM CRATE",
 "VER ITENS":"VIEW ITEMS",
 "Botão: ao abrir a caixa aparece a lista e você escolhe o que pegar. Automático: a lista também aparece, mas a personagem pega sozinha o que falta para você, um item de cada vez (os limites ficam em Coleta).":"Button: when you open the crate the list appears and you choose what to take. Automatic: the list also appears, but the character picks up what you are missing on its own, one item at a time (the limits are in Pickup).",
+"A aranha afunda na água: ela não pode passar por aqui":"The spider sinks in water: it can't go this way",
+"PULAR: salto · SAIR: descer":"JUMP: leap · EXIT: get off",
+"a aranha explodiu com você dentro":"the spider exploded with you inside",
+"· a aranha explodiu com você dentro":"· the spider exploded with you inside",
+"ARANHA":"SPIDER",
+"SUBIR":"GET ON",
+"PILOTAR":"DRIVE",
+"Aranha: subir / descer":"Spider: get on / off"
 };
