@@ -1,3 +1,6 @@
+# 264
+Lista nas caixas de itens, marcas de 10 segundos e jogo mais leve
+
 # 263
 Mapa com zoom, microfone no HUD e jetpack dos parceiros no lobby
 

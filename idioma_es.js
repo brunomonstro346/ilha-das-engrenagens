@@ -1150,4 +1150,7 @@ var CCD={
 "Afastar":"Alejar",
 "Zoom do mapa":"Zoom del mapa",
 "Centralizar em mim":"Centrar en mí",
+"CAIXA DE ITENS":"CAJA DE OBJETOS",
+"VER ITENS":"VER OBJETOS",
+"Botão: ao abrir a caixa aparece a lista e você escolhe o que pegar. Automático: a lista também aparece, mas a personagem pega sozinha o que falta para você, um item de cada vez (os limites ficam em Coleta).":"Botón: al abrir la caja aparece la lista y eliges qué tomar. Automático: la lista también aparece, pero el personaje toma solo lo que te falta, un objeto a la vez (los límites están en Recolección).",
 };
