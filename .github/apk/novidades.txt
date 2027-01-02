@@ -1,3 +1,6 @@
+# 262
+Painel novo do resultado da partida
+
 # 261
 Depois da vitória, 10 segundos livres antes do resultado
 
